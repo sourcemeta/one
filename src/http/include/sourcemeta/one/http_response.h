@@ -29,10 +29,6 @@ public:
     this->response_->writeHeader(name, value);
   }
 
-  auto handle() noexcept -> uWS::HttpResponse<true> * {
-    return this->response_;
-  }
-
   auto send_without_content() -> void { this->response_->end(); }
 
   template <typename Request>

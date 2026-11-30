@@ -1,233 +1,257 @@
 #ifndef SOURCEMETA_ONE_HTTP_SERVER_H
 #define SOURCEMETA_ONE_HTTP_SERVER_H
 
+#include <sourcemeta/one/http_error.h>
 #include <sourcemeta/one/http_request.h>
 #include <sourcemeta/one/http_response.h>
 #include <sourcemeta/one/http_uwebsockets.h>
 
-#include <algorithm>   // std::max
-#include <atomic>      // std::atomic
-#include <cassert>     // assert
-#include <chrono>      // std::chrono::milliseconds
-#include <csignal>     // std::signal, SIGINT, SIGTERM
-#include <cstdint>     // std::uint16_t
-#include <latch>       // std::latch
-#include <memory>      // std::unique_ptr, std::make_unique
-#include <mutex>       // std::mutex, std::scoped_lock
-#include <string_view> // std::string_view
-#include <thread>      // std::thread, std::thread::hardware_concurrency
-#include <unistd.h>    // write, STDERR_FILENO
-#include <vector>      // std::vector
+#include <algorithm>  // std::max
+#include <atomic>     // std::atomic
+#include <cassert>    // assert
+#include <chrono>     // std::chrono::milliseconds
+#include <cstddef>    // std::ptrdiff_t
+#include <cstdint>    // std::uint16_t
+#include <functional> // std::function
+#include <latch>      // std::latch
+#include <memory>     // std::unique_ptr, std::make_unique
+#include <mutex>      // std::mutex, std::scoped_lock
+#include <thread>     // std::thread, std::thread::hardware_concurrency
+#include <utility>    // std::move
+#include <vector>     // std::vector
 
 namespace sourcemeta::one {
 
-// POSIX.1-2017 §2.4.3 limits signal handlers to a fixed function set,
-// and C++ only allows `std::atomic<T>::store` from one when the type
-// is lock-free. The vast majority of targets we care about make
-// `std::atomic<bool>` lock-free, but assert it at compile time so
-// porting to anything exotic fails loud instead of silently.
-static_assert(std::atomic<bool>::is_always_lock_free,
-              "HTTPServer's signal handler stores into "
-              "std::atomic<bool>, which must be lock-free for the "
-              "store to be async-signal-safe on this target");
-
 class HTTPServer {
 public:
-  template <typename RequestHandler, typename ListenCallback,
-            typename ErrorCallback>
-  HTTPServer(const std::uint16_t port, RequestHandler on_request,
-             ListenCallback on_listen, ErrorCallback on_error) {
-    HTTPServer::concurrency = std::max(1u, std::thread::hardware_concurrency());
-    HTTPServer::round_robin.store(0, std::memory_order_relaxed);
-    HTTPServer::should_stop.store(false, std::memory_order_relaxed);
-    HTTPServer::workers_alive.store(HTTPServer::concurrency,
-                                    std::memory_order_relaxed);
-    // std::atomic is neither copyable nor movable, so std::vector
-    // operations on it are awkward. A heap-allocated array sized
-    // once at construction is the cleanest owning shape.
-    HTTPServer::apps =
+  // Every worker answers out of the same one at the same time, so what
+  // answers is called through a `const` operator and may not change by being
+  // called. Erasing the type here rather than templating the server on it is
+  // what lets one be held, passed, and stood up beside another
+  using RequestHandler = std::function<void(HTTPRequest &, HTTPResponse &)>;
+
+  // Comes up and returns once it is listening, which is what lets whoever
+  // stood it up do anything else at all afterwards. A port of 0 asks for any
+  // free one, which `port` then reports. A concurrency of 0 asks for a worker
+  // per hardware thread. Throws if nothing could be bound
+  HTTPServer(const std::uint16_t port, const unsigned int concurrency,
+             RequestHandler on_request)
+      : concurrency_{concurrency == 0
+                         ? std::max(1U, std::thread::hardware_concurrency())
+                         : concurrency},
+        on_request_{std::move(on_request)},
+        setup_barrier_{static_cast<std::ptrdiff_t>(this->concurrency_ + 1)},
+        // std::atomic is neither copyable nor movable, so std::vector
+        // operations on it are awkward. A heap-allocated array sized
+        // once at construction is the cleanest owning shape.
         // NOLINTNEXTLINE(modernize-avoid-c-arrays)
-        std::make_unique<std::atomic<uWS::SSLApp *>[]>(HTTPServer::concurrency);
-    for (unsigned int index{0}; index < HTTPServer::concurrency; ++index) {
-      HTTPServer::apps[index].store(nullptr, std::memory_order_relaxed);
+        apps_{std::make_unique<std::atomic<uWS::SSLApp *>[]>(
+            this->concurrency_)} {
+    if (port == 0 && this->concurrency_ > 1) {
+      throw HTTPServerConcurrencyError{
+          "A server that asks for any free port must have one worker",
+          this->concurrency_};
     }
 
-    // Take ownership of SIGINT and SIGTERM for the lifetime of this
-    // constructor. RAII keeps the previous dispositions restored on
-    // any exit from the scope, including an exception thrown later
-    // during thread creation.
-    class SignalGuard {
-    public:
-      SignalGuard()
-          : previous_int_{std::signal(SIGINT, HTTPServer::on_signal)},
-            previous_term_{std::signal(SIGTERM, HTTPServer::on_signal)} {}
-      ~SignalGuard() {
-        std::signal(SIGINT, this->previous_int_);
-        std::signal(SIGTERM, this->previous_term_);
-      }
-      SignalGuard(const SignalGuard &) = delete;
-      SignalGuard(SignalGuard &&) = delete;
-      auto operator=(const SignalGuard &) -> SignalGuard & = delete;
-      auto operator=(SignalGuard &&) -> SignalGuard & = delete;
-
-    private:
-      void (*previous_int_)(int);
-      void (*previous_term_)(int);
-    };
-    const SignalGuard signal_guard;
-
-    // The latch starts at `concurrency + 1`: each worker arrives
-    // once after publishing its `apps[index]` pointer, and this
-    // thread also arrives so it waits until every worker has reached
-    // that point. Polling for shutdown only starts after that wait,
-    // which guarantees the close sweep below sees every app.
-    std::latch setup_barrier{
-        static_cast<std::ptrdiff_t>(HTTPServer::concurrency + 1)};
-    std::mutex setup_mutex;
-
-    std::vector<std::unique_ptr<std::thread>> threads;
-    threads.reserve(HTTPServer::concurrency);
-    for (unsigned int index{0}; index < HTTPServer::concurrency; ++index) {
-      threads.emplace_back(std::make_unique<std::thread>(
-          [index, port, &on_request, &on_listen, &on_error, &setup_barrier,
-           &setup_mutex]() -> void {
-            // uWS provides slow-loris protection out of the box, so
-            // we don't have to configure any of it ourselves.
-            uWS::SocketContextOptions options{};
-            auto *app{new uWS::SSLApp(options)};
-
-            app->any(
-                "/*",
-                // NOLINTNEXTLINE(bugprone-exception-escape)
-                [&on_request](auto *const raw_response,
-                              auto *const raw_request) noexcept -> void {
-                  HTTPResponse response{raw_response};
-                  HTTPRequest request{raw_request, raw_response};
-                  try {
-                    on_request(request, response);
-                  } catch (...) {
-                    response.write_status(
-                        sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR);
-                    response.send_without_content();
-                    request.observation().record(
-                        sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR
-                            .code);
-                  }
-                });
-
-            {
-              std::scoped_lock guard{setup_mutex};
-              app->listen(
-                  static_cast<int>(port),
-                  [port, &on_listen,
-                   &on_error](us_listen_socket_t *const socket) -> void {
-                    if (socket) {
-                      const auto bound_port{
-                          static_cast<std::uint16_t>(us_socket_local_port(
-                              true,
-                              reinterpret_cast<struct us_socket_t *>(socket)))};
-                      assert(bound_port > 0);
-                      assert(port == bound_port);
-                      on_listen(bound_port);
-                    } else {
-                      on_error(port);
-                    }
-                  });
-            }
-
-            // Install preOpen for round-robin load balancing before
-            // signaling readiness, so no connections arrive without
-            // the hook active
-            app->preOpen(HTTPServer::load_balance);
-
-            // Publish this app and wait for all threads to finish
-            // setup before entering the event loop
-            HTTPServer::apps[index].store(app, std::memory_order_release);
-            setup_barrier.arrive_and_wait();
-
-            app->run();
-            // Null out before deleting so preOpen never hits a freed
-            // pointer. The acquire/release pair pairs with the load
-            // in `load_balance`.
-            HTTPServer::apps[index].store(nullptr, std::memory_order_release);
-            delete app;
-            HTTPServer::workers_alive.fetch_sub(1, std::memory_order_release);
-          }));
+    for (unsigned int index{0}; index < this->concurrency_; ++index) {
+      this->apps_[index].store(nullptr, std::memory_order_relaxed);
     }
 
-    // Arrive on the setup barrier and wait until every worker has
-    // published its app pointer before polling for shutdown. Without
-    // this gate, a signal arriving during setup could let the close
-    // sweep run while some `apps` slots are still nullptr, leaving
-    // the corresponding `app->run()` loops without a deferred close
-    // and the `thread->join()` below hanging forever.
-    setup_barrier.arrive_and_wait();
+    this->workers_alive_.store(this->concurrency_, std::memory_order_relaxed);
+    this->threads_.reserve(this->concurrency_);
 
-    // Poll on this thread so there is no separate watcher thread to
-    // schedule. Exits when a stop was requested or every worker has
-    // already exited on its own. The predicate is checked before
-    // each sleep so the failure path does not pay a poll tick.
-    while (true) {
-      if (HTTPServer::should_stop.load(std::memory_order_acquire)) {
-        break;
+    unsigned int started{0};
+    try {
+      while (started < this->concurrency_) {
+        this->threads_.emplace_back(std::make_unique<std::thread>(
+            [this, index = started, port]() -> void {
+              this->work(index, port);
+            }));
+        ++started;
       }
-      if (HTTPServer::workers_alive.load(std::memory_order_acquire) == 0) {
-        break;
+    } catch (...) {
+      // A worker nobody could start will never arrive on the barrier, and the
+      // workers already waiting on it would wait forever. Arriving on behalf
+      // of the ones that do not exist is what lets the rest through to where
+      // they can be stopped, so a server that could not be built leaves
+      // nothing of itself behind either
+      for (unsigned int index{started}; index < this->concurrency_; ++index) {
+        this->workers_alive_.fetch_sub(1, std::memory_order_release);
+        this->setup_barrier_.count_down();
       }
-      std::this_thread::sleep_for(std::chrono::milliseconds{50});
+
+      this->setup_barrier_.arrive_and_wait();
+      this->stop();
+      throw;
     }
 
-    if (HTTPServer::should_stop.load(std::memory_order_acquire)) {
-      this->stopped_gracefully_ = true;
-      // Give any preOpen call already in flight time to finish
-      // against the old listen sockets before they disappear.
-      std::this_thread::sleep_for(std::chrono::milliseconds{50});
-      for (unsigned int index{0}; index < HTTPServer::concurrency; ++index) {
-        auto *app{HTTPServer::apps[index].load(std::memory_order_acquire)};
-        if (app != nullptr) {
-          // `us_socket_context_close` must run on the loop's thread.
-          app->getLoop()->defer([app]() -> void { app->close(); });
-        }
-      }
-    }
+    // Wait until every worker has listened and published its app pointer.
+    // Without this gate a stop could run its close sweep while some `apps_`
+    // slots are still nullptr, leaving the corresponding `app->run()` loops
+    // without a deferred close and the join below hanging forever
+    this->setup_barrier_.arrive_and_wait();
 
-    for (auto &thread : threads) {
-      thread->join();
+    if (this->setup_failures_.load(std::memory_order_acquire) > 0) {
+      this->stop();
+      throw HTTPServerListenError{"Could not listen on the given port", port};
     }
   }
 
-  // Returns true when the server exited because SIGINT or SIGTERM
-  // arrived. False means every worker exited on its own (e.g. nothing
-  // bound the port).
-  [[nodiscard]] auto stopped_gracefully() const noexcept -> bool {
-    return this->stopped_gracefully_;
+  ~HTTPServer() { this->stop(); }
+
+  HTTPServer(const HTTPServer &) = delete;
+  HTTPServer(HTTPServer &&) = delete;
+  auto operator=(const HTTPServer &) -> HTTPServer & = delete;
+  auto operator=(HTTPServer &&) -> HTTPServer & = delete;
+
+  // The port actually bound, which is the one that was asked for unless any
+  // free one was
+  [[nodiscard]] auto port() const noexcept -> std::uint16_t {
+    return this->port_.load(std::memory_order_acquire);
+  }
+
+  // Whether any worker is still serving. False once a stop has swept them, and
+  // also once they have all gone on their own
+  [[nodiscard]] auto running() const noexcept -> bool {
+    return this->workers_alive_.load(std::memory_order_acquire) > 0;
+  }
+
+  // Stops accepting, closes every listen socket, and returns once every worker
+  // has gone. Saying it more than once says nothing the second time. Said from
+  // whichever thread stood the server up, never from a handler, since a worker
+  // cannot wait for itself to finish.
+  //
+  // This cannot fail. A close that could not be handed to a loop would leave
+  // that loop running with nothing able to stop it, so there is no answer
+  // better than going down loudly, and nothing is left serving either way
+  auto stop() noexcept -> void {
+    if (this->stopped_) {
+      return;
+    }
+
+    this->stopped_ = true;
+    this->should_stop_.store(true, std::memory_order_release);
+    // Give any preOpen call already in flight time to finish against the old
+    // listen sockets before they disappear
+    std::this_thread::sleep_for(std::chrono::milliseconds{50});
+    for (unsigned int index{0}; index < this->concurrency_; ++index) {
+      auto *app{this->apps_[index].load(std::memory_order_acquire)};
+      if (app != nullptr) {
+        // `us_socket_context_close` must run on the loop's thread
+        app->getLoop()->defer([app]() -> void { app->close(); });
+      }
+    }
+
+    for (auto &thread : this->threads_) {
+      if (thread->joinable()) {
+        thread->join();
+      }
+    }
   }
 
 private:
-  // POSIX.1-2017 §2.4.3: limited to the async-signal-safe set.
-  // `write(2)` is on it, and an atomic store on a lock-free type is
-  // safe in practice. No formatting, no allocation, no locks.
-  static auto on_signal(int /* signal */) noexcept -> void {
-    constexpr std::string_view MESSAGE{"Terminating on requested signal\n"};
-    (void)::write(STDERR_FILENO, MESSAGE.data(), MESSAGE.size());
-    HTTPServer::should_stop.store(true, std::memory_order_release);
+  // Builds this worker's app and starts it listening. Answers nullptr when
+  // anything could not be set up, which is counted so whoever stood the server
+  // up refuses rather than being handed one with a worker missing
+  auto build(const std::uint16_t port) noexcept -> uWS::SSLApp * {
+    try {
+      // uWS provides slow-loris protection out of the box, so
+      // we don't have to configure any of it ourselves.
+      uWS::SocketContextOptions options{};
+      auto app{std::make_unique<uWS::SSLApp>(options)};
+
+      app->any(
+          "/*",
+          // NOLINTNEXTLINE(bugprone-exception-escape)
+          [this](auto *const raw_response,
+                 auto *const raw_request) noexcept -> void {
+            HTTPResponse response{raw_response};
+            HTTPRequest request{raw_request, raw_response};
+            try {
+              this->on_request_(request, response);
+            } catch (...) {
+              response.write_status(
+                  sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR);
+              response.send_without_content();
+              request.observation().record(
+                  sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR.code);
+            }
+          });
+
+      {
+        const std::scoped_lock guard{this->setup_mutex_};
+        app->listen(
+            static_cast<int>(port),
+            [this, port](us_listen_socket_t *const socket) -> void {
+              if (socket) {
+                const auto bound_port{
+                    static_cast<std::uint16_t>(us_socket_local_port(
+                        true, reinterpret_cast<struct us_socket_t *>(socket)))};
+                assert(bound_port > 0);
+                assert(port == 0 || port == bound_port);
+                this->port_.store(bound_port, std::memory_order_release);
+              } else {
+                this->setup_failures_.fetch_add(1, std::memory_order_release);
+              }
+            });
+      }
+
+      // Install preOpen for round-robin load balancing before
+      // signaling readiness, so no connections arrive without
+      // the hook active
+      app->preOpen(HTTPServer::load_balance);
+      return app.release();
+    } catch (...) {
+      this->setup_failures_.fetch_add(1, std::memory_order_release);
+      return nullptr;
+    }
+  }
+
+  // Cannot fail, which is what keeps a server from being left half standing. A
+  // worker that threw its way out before arriving on the barrier would leave
+  // whoever waits on it waiting for a worker that no longer exists, so a
+  // worker that cannot be built arrives anyway and says so
+  auto work(const unsigned int index, const std::uint16_t port) noexcept
+      -> void {
+    // What `load_balance` has to find its way back through, since the hook
+    // uWebSockets takes is a plain function pointer carrying nothing of its
+    // own. A worker thread serves one server for as long as it lives
+    HTTPServer::current = this;
+
+    auto *app{this->build(port)};
+    this->apps_[index].store(app, std::memory_order_release);
+    this->setup_barrier_.arrive_and_wait();
+
+    if (app != nullptr) {
+      app->run();
+      // Null out before deleting so preOpen never hits a freed
+      // pointer. The acquire/release pair pairs with the load
+      // in `load_balance`.
+      this->apps_[index].store(nullptr, std::memory_order_release);
+      delete app;
+    }
+
+    this->workers_alive_.fetch_sub(1, std::memory_order_release);
   }
 
   static auto load_balance(struct us_socket_context_t *,
                            LIBUS_SOCKET_DESCRIPTOR descriptor, char *, int)
       -> LIBUS_SOCKET_DESCRIPTOR {
+    auto *server{HTTPServer::current};
+    assert(server != nullptr);
+
     // Drop new accepts once shutdown has been requested. The kernel
     // can hand us connections for a short window before listen
     // sockets actually close, and dispatching them to apps that are
     // about to disappear is wasted work.
-    if (HTTPServer::should_stop.load(std::memory_order_acquire)) {
+    if (server->should_stop_.load(std::memory_order_acquire)) {
       return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
     }
+
     const auto target{
-        HTTPServer::round_robin.fetch_add(1, std::memory_order_relaxed) %
-        HTTPServer::concurrency};
-    auto *receiving_app{
-        HTTPServer::apps[target].load(std::memory_order_acquire)};
+        server->round_robin_.fetch_add(1, std::memory_order_relaxed) %
+        server->concurrency_};
+    auto *receiving_app{server->apps_[target].load(std::memory_order_acquire)};
     if (receiving_app != nullptr) {
       receiving_app->getLoop()->defer([descriptor, receiving_app]() -> void {
         receiving_app->adoptSocket(descriptor);
@@ -236,13 +260,21 @@ private:
     return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
   }
 
-  bool stopped_gracefully_{false};
+  static inline thread_local HTTPServer *current{nullptr};
+
+  const unsigned int concurrency_;
+  const RequestHandler on_request_;
+  std::latch setup_barrier_;
   // NOLINTNEXTLINE(modernize-avoid-c-arrays)
-  static inline std::unique_ptr<std::atomic<uWS::SSLApp *>[]> apps;
-  static inline std::atomic<unsigned int> round_robin{0};
-  static inline std::atomic<unsigned int> workers_alive{0};
-  static inline std::atomic<bool> should_stop{false};
-  static inline unsigned int concurrency{0};
+  const std::unique_ptr<std::atomic<uWS::SSLApp *>[]> apps_;
+  std::vector<std::unique_ptr<std::thread>> threads_;
+  std::mutex setup_mutex_;
+  std::atomic<std::uint16_t> port_{0};
+  std::atomic<unsigned int> setup_failures_{0};
+  std::atomic<unsigned int> round_robin_{0};
+  std::atomic<unsigned int> workers_alive_{0};
+  std::atomic<bool> should_stop_{false};
+  bool stopped_{false};
 };
 
 } // namespace sourcemeta::one
