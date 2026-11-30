@@ -134,11 +134,18 @@ public:
     // Give any preOpen call already in flight time to finish against the old
     // listen sockets before they disappear
     std::this_thread::sleep_for(std::chrono::milliseconds{50});
-    for (unsigned int index{0}; index < this->concurrency_; ++index) {
-      auto *app{this->apps_[index].load(std::memory_order_acquire)};
-      if (app != nullptr) {
-        // `us_socket_context_close` must run on the loop's thread
-        app->getLoop()->defer([app]() -> void { app->close(); });
+
+    // A worker whose `listen` failed returns from `run` straight away and
+    // tears its own app down, so reading a pointer here and then deferring
+    // onto it has to exclude that, or the close lands on a freed app
+    {
+      const std::scoped_lock guard{this->teardown_mutex_};
+      for (unsigned int index{0}; index < this->concurrency_; ++index) {
+        auto *app{this->apps_[index].load(std::memory_order_acquire)};
+        if (app != nullptr) {
+          // `us_socket_context_close` must run on the loop's thread
+          app->getLoop()->defer([app]() -> void { app->close(); });
+        }
       }
     }
 
@@ -150,6 +157,15 @@ public:
   }
 
 private:
+  // This server is not going to serve, so it stops accepting right away. That
+  // is what keeps `load_balance` from reaching for the app of a worker that is
+  // already on its way out, which it reads without the teardown lock so that
+  // accepting a connection costs nothing
+  auto refuse() noexcept -> void {
+    this->setup_failures_.fetch_add(1, std::memory_order_release);
+    this->should_stop_.store(true, std::memory_order_release);
+  }
+
   // Builds this worker's app and starts it listening. Answers nullptr when
   // anything could not be set up, which is counted so whoever stood the server
   // up refuses rather than being handed one with a worker missing
@@ -191,7 +207,7 @@ private:
                 assert(port == 0 || port == bound_port);
                 this->port_.store(bound_port, std::memory_order_release);
               } else {
-                this->setup_failures_.fetch_add(1, std::memory_order_release);
+                this->refuse();
               }
             });
       }
@@ -202,7 +218,7 @@ private:
       app->preOpen(HTTPServer::load_balance);
       return app.release();
     } catch (...) {
-      this->setup_failures_.fetch_add(1, std::memory_order_release);
+      this->refuse();
       return nullptr;
     }
   }
@@ -224,9 +240,11 @@ private:
 
     if (app != nullptr) {
       app->run();
-      // Null out before deleting so preOpen never hits a freed
-      // pointer. The acquire/release pair pairs with the load
-      // in `load_balance`.
+
+      // An app is linked into the loop of the thread that ran it and has to be
+      // torn down from that same thread. Under the teardown lock, so that a
+      // stop cannot be holding this pointer and about to defer a close onto it
+      const std::scoped_lock guard{this->teardown_mutex_};
       this->apps_[index].store(nullptr, std::memory_order_release);
       delete app;
     }
@@ -269,6 +287,7 @@ private:
   const std::unique_ptr<std::atomic<uWS::SSLApp *>[]> apps_;
   std::vector<std::unique_ptr<std::thread>> threads_;
   std::mutex setup_mutex_;
+  std::mutex teardown_mutex_;
   std::atomic<std::uint16_t> port_{0};
   std::atomic<unsigned int> setup_failures_{0};
   std::atomic<unsigned int> round_robin_{0};

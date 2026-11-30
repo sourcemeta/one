@@ -143,6 +143,13 @@ auto main(int argc, char *argv[]) noexcept -> int {
     sourcemeta::one::Router actions{base, router,
                                     sourcemeta::one::CONSTRUCTORS};
 
+    // Owned before anything can be accepted. A caller that waits for the
+    // readiness line and then asks this process to go away would otherwise be
+    // able to land in the window before these are installed, where the default
+    // disposition kills it outright rather than letting it stop gracefully
+    std::signal(SIGINT, on_signal);
+    std::signal(SIGTERM, on_signal);
+
     std::optional<sourcemeta::one::HTTPServer> server;
     try {
       server.emplace(
@@ -162,9 +169,6 @@ auto main(int argc, char *argv[]) noexcept -> int {
     sourcemeta::one::http_log("Listening on port " +
                               std::to_string(server->port()) + " in " +
                               std::to_string(duration.count()) + " ms");
-
-    std::signal(SIGINT, on_signal);
-    std::signal(SIGTERM, on_signal);
 
     // Poll on this thread so there is no separate watcher thread to
     // schedule. Exits when a signal arrived or every worker has

@@ -142,7 +142,7 @@ TEST(an_observation_on_a_boundary_lands_in_the_bucket_it_names) {
   metrics.observe(0, 200, 0.25);
   metrics.observe(0, 200, 1.0);
 
-  const Buckets expected{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0};
+  const Buckets expected{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0}};
   EXPECT_EQ(metrics.snapshot().buckets[0], expected);
 }
 
@@ -151,7 +151,7 @@ TEST(an_observation_under_every_boundary_lands_in_the_first_bucket) {
   metrics.start(1);
   metrics.observe(0, 200, 0.00001);
 
-  const Buckets expected{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  const Buckets expected{{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
   EXPECT_EQ(metrics.snapshot().buckets[0], expected);
 }
 
@@ -160,7 +160,7 @@ TEST(an_observation_between_boundaries_lands_in_the_upper_one) {
   metrics.start(1);
   metrics.observe(0, 200, 0.0002);
 
-  const Buckets expected{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  const Buckets expected{{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
   EXPECT_EQ(metrics.snapshot().buckets[0], expected);
 }
 
@@ -169,7 +169,7 @@ TEST(an_observation_over_every_boundary_lands_in_the_last_bucket) {
   metrics.start(1);
   metrics.observe(0, 200, 2.0);
 
-  const Buckets expected{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+  const Buckets expected{{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}};
   EXPECT_EQ(metrics.snapshot().buckets[0], expected);
 }
 
