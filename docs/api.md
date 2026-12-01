@@ -295,6 +295,41 @@ GET /self/v1/api/metadata/{path}
 
     There is nothing at this URL.
 
+### Positions
+
+*This endpoint retrieves line and column position information for every token
+in the resource located at the specified `{path}` parameter, which may be a
+JSON Schema or an OpenAPI description alike.*
+
+```
+GET /self/v1/api/positions/{path}
+```
+
+The result is a JSON object where every property is a JSON Pointer into the
+resource.
+
+=== "200"
+
+    | Property | Type | Required | Description |
+    |----------|------|----------|-------------|
+    | `/*/0` | Integer | Yes | Starting line number |
+    | `/*/1` | Integer | Yes | Starting column number |
+    | `/*/2` | Integer | Yes | Ending line number |
+    | `/*/3` | Integer | Yes | Ending column number |
+
+=== "400"
+
+    The query carries a parameter this endpoint does not read. It declares
+    none, so any name at all is refused rather than ignored.
+
+=== "404"
+
+    The resource does not exist.
+
+=== "405"
+
+    The HTTP method is not `GET` or `HEAD`.
+
 ### Static
 
 *This endpoint serves static assets such as stylesheets, scripts, icons, and
@@ -661,7 +696,7 @@ property reports none for that schema.
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ### Evaluate
 
@@ -691,7 +726,8 @@ Format](https://json-schema.org/draft/2020-12/json-schema-core#name-output-struc
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this schema, or the [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -750,7 +786,8 @@ insight into the validation engine's behavior and logic flow.
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this schema, or the [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -826,9 +863,8 @@ contexts are not fetched.
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this
-    schema, or the [configuration file](configuration.md) marks the schema
-    collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -981,7 +1017,7 @@ GET /self/v1/api/schemas/locations/{path}
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ### Stats
 
@@ -1009,41 +1045,7 @@ GET /self/v1/api/schemas/stats/{path}
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
-
-### Positions
-
-*This endpoint retrieves line and column position information for every token
-in the JSON Schema located at the specified `{path}` parameter.*
-
-```
-GET /self/v1/api/schemas/positions/{path}
-```
-
-The result is a JSON object where every property is JSON Pointer to the given
-schema.
-
-=== "200"
-
-    | Property | Type | Required | Description |
-    |----------|------|----------|-------------|
-    | `/*/0` | Integer | Yes | Starting line number |
-    | `/*/1` | Integer | Yes | Starting column number |
-    | `/*/2` | Integer | Yes | Ending line number |
-    | `/*/3` | Integer | Yes | Ending column number |
-
-=== "400"
-
-    The query carries a parameter this endpoint does not read. It declares
-    none, so any name at all is refused rather than ignored.
-
-=== "404"
-
-    The schema does not exist.
-
-=== "405"
-
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ## Playground
 
