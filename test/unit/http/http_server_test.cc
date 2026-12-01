@@ -5,6 +5,7 @@
 
 #include <chrono>      // std::chrono::milliseconds
 #include <cstdint>     // std::uint16_t
+#include <memory>      // std::unique_ptr, std::make_unique
 #include <stdexcept>   // std::runtime_error
 #include <string>      // std::string, std::to_string
 #include <string_view> // std::string_view
@@ -36,6 +37,20 @@ auto answer_hello(sourcemeta::one::HTTPRequest &request,
 auto free_port() -> std::uint16_t {
   const sourcemeta::one::HTTPServer probe{0, 1, answer_hello};
   return probe.port();
+}
+
+// A server on a port somebody named, where the name comes from whatever was
+// free a moment ago. Nothing holds that port in between, so something else can
+// take it first, and the kernel names a different one when asked again
+auto serve_on_a_free_port(const unsigned int concurrency)
+    -> std::unique_ptr<sourcemeta::one::HTTPServer> {
+  try {
+    return std::make_unique<sourcemeta::one::HTTPServer>(
+        free_port(), concurrency, answer_hello);
+  } catch (const sourcemeta::one::HTTPServerListenError &) {
+    return std::make_unique<sourcemeta::one::HTTPServer>(
+        free_port(), concurrency, answer_hello);
+  }
 }
 
 } // namespace
@@ -70,23 +85,49 @@ TEST(every_path_and_method_reaches_the_handler) {
       0, 1,
       [](sourcemeta::one::HTTPRequest &request,
          sourcemeta::one::HTTPResponse &response) -> void {
+        const auto echo{std::string{request.method()} + " " +
+                        std::string{request.path()}};
         response.write_status(sourcemeta::core::HTTP_STATUS_OK);
-        response.send(request, std::string{request.path()},
-                      sourcemeta::one::Encoding::Identity);
+        response.send(request, echo, sourcemeta::one::Encoding::Identity);
         request.observation().record(sourcemeta::core::HTTP_STATUS_OK.code);
       }};
 
-  EXPECT_EQ(fetch(server.port(), "/one").body, "/one");
-  EXPECT_EQ(fetch(server.port(), "/two/three").body, "/two/three");
+  EXPECT_EQ(fetch(server.port(), "/one").body, "get /one");
+  EXPECT_EQ(fetch(server.port(), "/two/three").body, "get /two/three");
+  EXPECT_EQ(
+      fetch(server.port(), "/one", sourcemeta::core::HTTPMethod::POST).body,
+      "post /one");
+  EXPECT_EQ(
+      fetch(server.port(), "/one", sourcemeta::core::HTTPMethod::PUT).body,
+      "put /one");
+  EXPECT_EQ(
+      fetch(server.port(), "/one", sourcemeta::core::HTTPMethod::DELETE).body,
+      "delete /one");
+  EXPECT_EQ(
+      fetch(server.port(), "/one", sourcemeta::core::HTTPMethod::PATCH).body,
+      "patch /one");
+  EXPECT_EQ(
+      fetch(server.port(), "/one", sourcemeta::core::HTTPMethod::OPTIONS).body,
+      "options /one");
+}
+
+// Naming a port is what sets SO_REUSEPORT, so this one can stand beside a
+// server already holding it rather than having to find a port nothing holds,
+// which is also what keeps the assertion below free of a race
+TEST(a_port_somebody_named_is_reported_as_given) {
+  const auto holder{serve_on_a_free_port(1)};
+  const sourcemeta::one::HTTPServer server{holder->port(), 1, answer_hello};
+  EXPECT_EQ(server.port(), holder->port());
 }
 
 // Several workers share one named port, and whichever accepts hands the
 // connection on through `load_balance`. A port is named here rather than asked
 // for, since the kernel would give each worker a different one
 TEST(several_workers_all_answer_on_one_named_port) {
-  const auto port{free_port()};
-  const sourcemeta::one::HTTPServer server{port, 4, answer_hello};
-  EXPECT_EQ(server.port(), port);
+  const auto server{serve_on_a_free_port(4)};
+  const auto port{server->port()};
+  EXPECT_GT(port, std::uint16_t{0});
+  EXPECT_TRUE(server->running());
 
   // One request per worker and then some, so that a round robin handing a
   // connection to a worker that cannot serve it would be caught

@@ -11,7 +11,6 @@
 #include <chrono>      // std::chrono::steady_clock, std::chrono::milliseconds
 #include <csignal>     // std::signal, SIGINT, SIGTERM
 #include <cstddef>     // std::size_t
-#include <cstdint>     // std::uint16_t
 #include <cstdio>      // std::setvbuf, stderr, _IOLBF
 #include <cstdlib>     // EXIT_FAILURE, EXIT_SUCCESS
 #include <filesystem>  // std::filesystem
@@ -158,6 +157,11 @@ auto main(int argc, char *argv[]) noexcept -> int {
                               sourcemeta::one::HTTPResponse &response) {
             dispatch(actions, router, request, response);
           });
+    } catch (const sourcemeta::one::HTTPServerListenError &error) {
+      sourcemeta::one::http_log("Failed to listen on port " +
+                                std::to_string(error.port()));
+      sourcemeta::one::http_log("The server could not start");
+      return EXIT_FAILURE;
     } catch (const sourcemeta::core::Error &error) {
       sourcemeta::one::http_log(error.what());
       sourcemeta::one::http_log("The server could not start");

@@ -24,10 +24,13 @@ namespace sourcemeta::one {
 
 class HTTPServer {
 public:
-  // Every worker answers out of the same one at the same time, so what
-  // answers is called through a `const` operator and may not change by being
-  // called. Erasing the type here rather than templating the server on it is
-  // what lets one be held, passed, and stood up beside another
+  // Every worker calls the same handler at the same time, so whoever hands one
+  // over owes it that calling it concurrently is safe. Nothing here can hold
+  // them to that, since calling a `std::function` does not reach through to
+  // whatever it wraps, and a handler that keeps state of its own would have
+  // every worker changing it at once. Erasing the type rather than templating
+  // the server on it is what lets one be held, passed, and stood up beside
+  // another
   using RequestHandler = std::function<void(HTTPRequest &, HTTPResponse &)>;
 
   // Comes up and returns once it is listening, which is what lets whoever
@@ -41,6 +44,7 @@ public:
                          : concurrency},
         on_request_{std::move(on_request)},
         setup_barrier_{static_cast<std::ptrdiff_t>(this->concurrency_ + 1)},
+        teardown_barrier_{static_cast<std::ptrdiff_t>(this->concurrency_)},
         // std::atomic is neither copyable nor movable, so std::vector
         // operations on it are awkward. A heap-allocated array sized
         // once at construction is the cleanest owning shape.
@@ -78,6 +82,7 @@ public:
       for (unsigned int index{started}; index < this->concurrency_; ++index) {
         this->workers_alive_.fetch_sub(1, std::memory_order_release);
         this->setup_barrier_.count_down();
+        this->teardown_barrier_.count_down();
       }
 
       this->setup_barrier_.arrive_and_wait();
@@ -121,9 +126,12 @@ public:
   // whichever thread stood the server up, never from a handler, since a worker
   // cannot wait for itself to finish.
   //
-  // This cannot fail. A close that could not be handed to a loop would leave
-  // that loop running with nothing able to stop it, so there is no answer
-  // better than going down loudly, and nothing is left serving either way
+  // Reports nothing back, and is `noexcept` on purpose even though taking the
+  // lock, handing a close to a loop, and joining can each throw. There is no
+  // answer to a close that could not be delivered other than going down
+  // loudly, since the alternative is a process carrying a loop that nothing
+  // can stop any more. The destructor says this too, so it could not throw
+  // its way out either way
   auto stop() noexcept -> void {
     if (this->stopped_) {
       return;
@@ -240,7 +248,16 @@ private:
 
     if (app != nullptr) {
       app->run();
+    }
 
+    // `load_balance` only ever runs from inside a loop callback, so a worker
+    // that has come back out of its loop is not in it. Waiting here until
+    // every worker is out means no worker can still be holding the app of
+    // another by the time any of them is freed, which is what lets the accept
+    // path read `apps_` without taking a lock
+    this->teardown_barrier_.arrive_and_wait();
+
+    if (app != nullptr) {
       // An app is linked into the loop of the thread that ran it and has to be
       // torn down from that same thread. Under the teardown lock, so that a
       // stop cannot be holding this pointer and about to defer a close onto it
@@ -266,6 +283,9 @@ private:
       return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
     }
 
+    // No lock here, and none is needed. Reaching this point means this
+    // worker's loop is still running the callback that led here, so the
+    // teardown barrier in `work` has not let anybody through to free an app
     const auto target{
         server->round_robin_.fetch_add(1, std::memory_order_relaxed) %
         server->concurrency_};
@@ -283,6 +303,7 @@ private:
   const unsigned int concurrency_;
   const RequestHandler on_request_;
   std::latch setup_barrier_;
+  std::latch teardown_barrier_;
   // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   const std::unique_ptr<std::atomic<uWS::SSLApp *>[]> apps_;
   std::vector<std::unique_ptr<std::thread>> threads_;
