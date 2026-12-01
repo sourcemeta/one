@@ -696,7 +696,7 @@ property reports none for that schema.
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ### Evaluate
 
@@ -726,7 +726,8 @@ Format](https://json-schema.org/draft/2020-12/json-schema-core#name-output-struc
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this schema, or the [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -785,7 +786,8 @@ insight into the validation engine's behavior and logic flow.
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this schema, or the [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -861,9 +863,8 @@ contexts are not fetched.
 
 === "405"
 
-    The [configuration file](configuration.md) excludes evaluation for this
-    schema, or the [configuration file](configuration.md) marks the schema
-    collection as listed but not served.
+    The HTTP method is not `POST`, or the [configuration
+    file](configuration.md) excludes evaluation for this schema.
 
 === "413"
 
@@ -1016,7 +1017,7 @@ GET /self/v1/api/schemas/locations/{path}
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ### Stats
 
@@ -1044,7 +1045,7 @@ GET /self/v1/api/schemas/stats/{path}
 
 === "405"
 
-    The [configuration file](configuration.md) marks the schema collection as listed but not served.
+    The HTTP method is not `GET` or `HEAD`.
 
 ## Playground
 
