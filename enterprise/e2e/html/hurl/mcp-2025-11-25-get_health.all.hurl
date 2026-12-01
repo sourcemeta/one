@@ -240,6 +240,150 @@ header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
 
+# An OpenAPI description is scored through the Schema Objects it holds
+POST {{base}}/self/v1/mcp
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+Content-Type: application/json
+```
+{
+  "jsonrpc": "2.0",
+  "id": 403,
+  "method": "tools/call",
+  "params": {
+    "name": "get_health",
+    "arguments": { "uri": "{{base}}/test/openapi-split-entry" }
+  }
+}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: {{base}}
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/mcp/response>; rel="describedby"
+MCP-Protocol-Version: 2025-11-25
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+text: jsonpath "$.result.content[0].text"
+structured_content: body regex "(?s)\"structuredContent\": ((?:\\{.*?\n    \\})|(?:\\[.*?\n    \\]))"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.jsonrpc" == "2.0"
+jsonpath "$.id" == 403
+jsonpath "$.result.isError" == false
+jsonpath "$.result.content" count == 1
+jsonpath "$.result.content[0].type" == "text"
+jsonpath "$.result.structuredContent.score" == 60
+variable "text" jsonpath "$.score" == 60
+jsonpath "$.result.structuredContent.errors" count == 6
+variable "text" jsonpath "$.errors" count == 6
+jsonpath "$.result.structuredContent.errors[0].name" == "top_level_title"
+variable "text" jsonpath "$.errors[0].name" == "top_level_title"
+jsonpath "$.result.structuredContent.errors[0].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
+variable "text" jsonpath "$.errors[0].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
+jsonpath "$.result.structuredContent.errors[0].description" == null
+variable "text" jsonpath "$.errors[0].description" == null
+jsonpath "$.result.structuredContent.errors[0].custom" == false
+variable "text" jsonpath "$.errors[0].custom" == false
+jsonpath "$.result.structuredContent.errors[0].pointers" count == 1
+variable "text" jsonpath "$.errors[0].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[0].pointers[0]" == "/components/schemas/Any"
+variable "text" jsonpath "$.errors[0].pointers[0]" == "/components/schemas/Any"
+jsonpath "$.result.structuredContent.errors[1].name" == "top_level_description"
+variable "text" jsonpath "$.errors[1].name" == "top_level_description"
+jsonpath "$.result.structuredContent.errors[1].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
+variable "text" jsonpath "$.errors[1].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
+jsonpath "$.result.structuredContent.errors[1].description" == null
+variable "text" jsonpath "$.errors[1].description" == null
+jsonpath "$.result.structuredContent.errors[1].custom" == false
+variable "text" jsonpath "$.errors[1].custom" == false
+jsonpath "$.result.structuredContent.errors[1].pointers" count == 1
+variable "text" jsonpath "$.errors[1].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[1].pointers[0]" == "/components/schemas/Any"
+variable "text" jsonpath "$.errors[1].pointers[0]" == "/components/schemas/Any"
+jsonpath "$.result.structuredContent.errors[2].name" == "top_level_examples"
+variable "text" jsonpath "$.errors[2].name" == "top_level_examples"
+jsonpath "$.result.structuredContent.errors[2].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
+variable "text" jsonpath "$.errors[2].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
+jsonpath "$.result.structuredContent.errors[2].description" == null
+variable "text" jsonpath "$.errors[2].description" == null
+jsonpath "$.result.structuredContent.errors[2].custom" == false
+variable "text" jsonpath "$.errors[2].custom" == false
+jsonpath "$.result.structuredContent.errors[2].pointers" count == 1
+variable "text" jsonpath "$.errors[2].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[2].pointers[0]" == "/components/schemas/Any"
+variable "text" jsonpath "$.errors[2].pointers[0]" == "/components/schemas/Any"
+jsonpath "$.result.structuredContent.errors[3].name" == "top_level_title"
+variable "text" jsonpath "$.errors[3].name" == "top_level_title"
+jsonpath "$.result.structuredContent.errors[3].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
+variable "text" jsonpath "$.errors[3].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
+jsonpath "$.result.structuredContent.errors[3].description" == null
+variable "text" jsonpath "$.errors[3].description" == null
+jsonpath "$.result.structuredContent.errors[3].custom" == false
+variable "text" jsonpath "$.errors[3].custom" == false
+jsonpath "$.result.structuredContent.errors[3].pointers" count == 1
+variable "text" jsonpath "$.errors[3].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[3].pointers[0]" == "/components/schemas/Dog"
+variable "text" jsonpath "$.errors[3].pointers[0]" == "/components/schemas/Dog"
+jsonpath "$.result.structuredContent.errors[4].name" == "top_level_description"
+variable "text" jsonpath "$.errors[4].name" == "top_level_description"
+jsonpath "$.result.structuredContent.errors[4].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
+variable "text" jsonpath "$.errors[4].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
+jsonpath "$.result.structuredContent.errors[4].description" == null
+variable "text" jsonpath "$.errors[4].description" == null
+jsonpath "$.result.structuredContent.errors[4].custom" == false
+variable "text" jsonpath "$.errors[4].custom" == false
+jsonpath "$.result.structuredContent.errors[4].pointers" count == 1
+variable "text" jsonpath "$.errors[4].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[4].pointers[0]" == "/components/schemas/Dog"
+variable "text" jsonpath "$.errors[4].pointers[0]" == "/components/schemas/Dog"
+jsonpath "$.result.structuredContent.errors[5].name" == "top_level_examples"
+variable "text" jsonpath "$.errors[5].name" == "top_level_examples"
+jsonpath "$.result.structuredContent.errors[5].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
+variable "text" jsonpath "$.errors[5].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
+jsonpath "$.result.structuredContent.errors[5].description" == null
+variable "text" jsonpath "$.errors[5].description" == null
+jsonpath "$.result.structuredContent.errors[5].custom" == false
+variable "text" jsonpath "$.errors[5].custom" == false
+jsonpath "$.result.structuredContent.errors[5].pointers" count == 1
+variable "text" jsonpath "$.errors[5].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[5].pointers[0]" == "/components/schemas/Dog"
+variable "text" jsonpath "$.errors[5].pointers[0]" == "/components/schemas/Dog"
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
+```
+{{structured_content}}
+```
+HTTP 200
+Cache-Control: no-store
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
 MCP-Protocol-Version: 2025-11-25

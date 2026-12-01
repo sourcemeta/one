@@ -15,8 +15,8 @@ namespace sourcemeta::one {
 
 auto make_search(std::vector<SearchEntry> &&entries)
     -> std::vector<std::uint8_t> {
-  // A description holds a title and a summary by construction, so it still
-  // wins the richness tiebreaker below more often than a schema does
+  // An OpenAPI description is required to carry a title, and usually carries
+  // prose beside it, so it tends to win the richness tiebreaker below
   std::ranges::sort(
       entries, [](const SearchEntry &left, const SearchEntry &right) -> bool {
         if (left.priority != right.priority) {
