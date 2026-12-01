@@ -1,7 +1,7 @@
 # Every per-schema API is gated on the schema it describes, not on the public
 # /self URL it is reached through, so wrapping a private schema in a /self API
 # path does not bypass the gate. Each one is closed to an anonymous caller.
-GET {{base}}/self/v1/api/schemas/health/private/secret
+GET {{base}}/self/v1/api/health/private/secret
 HTTP 404
 Content-Type: application/problem+json
 
@@ -31,10 +31,10 @@ Content-Type: application/problem+json
 
 # The same API for a public schema is anonymous, and validates against its
 # output schema
-GET {{base}}/self/v1/api/schemas/health/public/string
+GET {{base}}/self/v1/api/health/public/string
 HTTP 200
 Content-Type: application/json
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 public_health: body
 public_health_schema: header "Link" regex "<([^>]+)>"
@@ -51,12 +51,12 @@ jsonpath "$.valid" == true
 
 # With the right credential the apiKey schema's health is served and validates,
 # marked private so shared caches do not store it
-GET {{base}}/self/v1/api/schemas/health/private/secret
+GET {{base}}/self/v1/api/health/private/secret
 Authorization: Bearer primary-secret-key
 HTTP 200
 Cache-Control: private, max-age=0, must-revalidate
 Content-Type: application/json
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 private_health: body
 private_health_schema: header "Link" regex "<([^>]+)>"
@@ -91,7 +91,7 @@ HTTP 200
 jsonpath "$.valid" == true
 
 # The internal schema's API is denied to a key from another policy
-GET {{base}}/self/v1/api/schemas/health/internal/config
+GET {{base}}/self/v1/api/health/internal/config
 Authorization: Bearer primary-secret-key
 HTTP 404
 Content-Type: application/problem+json

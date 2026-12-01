@@ -114,7 +114,7 @@ export const getSchemaHealthReport = (
   registryUrl: string,
   schemaPath: string
 ): Promise<HealthReport> =>
-  request(registryUrl, `/self/v1/api/schemas/health${schemaPath}`);
+  request(registryUrl, `/self/v1/api/health${schemaPath}`);
 
 export const evaluateSchema = (
   registryUrl: string,

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sourcemeta One Health RPC Output",
+  "description": "Get the health analysis and score of a resource in the catalog",
+  "examples": [
+    {
+      "score": 100,
+      "errors": []
+    }
+  ],
+  "$ref": "../../../../api/health/response.json"
+}

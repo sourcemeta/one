@@ -8,30 +8,50 @@
 # https://github.com/Orange-OpenSource/hurl/issues/2152
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/list
 Content-Type: application/json
 ```
 {
   "jsonrpc": "2.0",
   "id": 0,
-  "method": "tools/list"
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
+  }
 }
 ```
 HTTP 200
 Cache-Control: no-store
 [Captures]
-output_schema_path: jsonpath "$.result.tools[?@.name=='get_schema_health'].outputSchema['$ref']" regex "https?://[^/]+(.+)"
+output_schema_path: jsonpath "$.result.tools[?@.name=='get_health'].outputSchema['$ref']" regex "https?://[^/]+(.+)"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
-jsonpath "$.result.tools[?@.name=='get_schema_health'].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
+jsonpath "$.result.tools[?@.name=='get_health'].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
+jsonpath "$.result.ttlMs" == 300000
+jsonpath "$.result.cacheScope" == "public"
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -39,8 +59,18 @@ Content-Type: application/json
   "id": 400,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -50,7 +80,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -61,6 +91,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 400
@@ -80,6 +111,10 @@ variable "text" jsonpath "$.errors[0].custom" == true
 jsonpath "$.result.structuredContent.errors[0].pointers" count == 1
 variable "text" jsonpath "$.errors[0].pointers" count == 1
 jsonpath "$.result.structuredContent.errors[0].pointers[0]" == "/properties/INVALID_PROPERTY_1"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.errors[0].pointers[0]" == "/properties/INVALID_PROPERTY_1"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -88,6 +123,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -102,6 +141,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -112,7 +155,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -120,8 +165,18 @@ Content-Type: application/json
   "id": 401,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/bare/01" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/bare/01"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -131,7 +186,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -142,6 +197,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 401
@@ -149,6 +205,10 @@ jsonpath "$.result.isError" == false
 jsonpath "$.result.structuredContent.score" == 0
 variable "text" jsonpath "$.score" == 0
 jsonpath "$.result.structuredContent.errors" count == 3
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.errors" count == 3
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -157,6 +217,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -171,6 +235,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -181,7 +249,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -189,8 +259,18 @@ Content-Type: application/json
   "id": 402,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -200,7 +280,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -209,6 +289,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 402
@@ -216,12 +297,12 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/format"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties/schema/format"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/format"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties/uri/format"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"test/object\" was expected to represent a valid URI"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was expected to validate against the defined properties subschemas"
 jsonpath "$.result" not exists
@@ -232,6 +313,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -242,7 +327,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -250,8 +337,18 @@ Content-Type: application/json
   "id": 410,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/does-not-exist" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/does-not-exist"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -261,7 +358,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -270,6 +367,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 410
@@ -277,6 +375,10 @@ jsonpath "$.result.isError" == true
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -284,6 +386,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -294,7 +400,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -302,8 +410,18 @@ Content-Type: application/json
   "id": 411,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -313,7 +431,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -322,12 +440,17 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 411
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -335,6 +458,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -345,7 +472,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -353,8 +482,18 @@ Content-Type: application/json
   "id": 412,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "https://example.com/test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "https://example.com/test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -364,7 +503,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -373,12 +512,17 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 412
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -386,6 +530,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -396,7 +544,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -404,8 +554,18 @@ Content-Type: application/json
   "id": 413,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/foo/../object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/foo/../object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -415,7 +575,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -426,11 +586,16 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 413
 jsonpath "$.result.isError" == false
 jsonpath "$.result.structuredContent.score" == 67
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.score" == 67
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -439,6 +604,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -453,6 +622,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -463,7 +636,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -471,8 +646,18 @@ Content-Type: application/json
   "id": 414,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/../etc/passwd" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/../etc/passwd"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -482,7 +667,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -491,12 +676,17 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 414
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -504,6 +694,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -515,7 +709,9 @@ jsonpath "$.valid" == true
 # Schema URI with a fragment is rejected
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -523,8 +719,18 @@ Content-Type: application/json
   "id": 415,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object#meta" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object#meta"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -534,7 +740,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -543,6 +749,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 415
@@ -550,12 +757,12 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"{{base}}/test/object#meta\" was expected to match the regular expression \"^[^#?]*$\""
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was expected to validate against the defined properties subschemas"
 jsonpath "$.result" not exists
@@ -566,6 +773,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -576,7 +787,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -584,8 +797,16 @@ Content-Type: application/json
   "id": 420,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": {}
+    "name": "get_health",
+    "arguments": {},
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -595,7 +816,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -604,6 +825,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 420
@@ -612,9 +834,9 @@ jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 1
 jsonpath "$.error.data.errors[0].keywordLocation" == "/required"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/required"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/required"
 jsonpath "$.error.data.errors[0].instanceLocation" == ""
-jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"schema\""
+jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"uri\""
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -622,6 +844,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -632,7 +858,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -640,8 +868,18 @@ Content-Type: application/json
   "id": 421,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "" }
+    "name": "get_health",
+    "arguments": {
+      "uri": ""
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -651,7 +889,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -660,6 +898,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 421
@@ -667,12 +906,12 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/format"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties/schema/format"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/format"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties/uri/format"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"\" was expected to represent a valid URI"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was expected to validate against the defined properties subschemas"
 jsonpath "$.result" not exists
@@ -683,6 +922,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -693,7 +936,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -701,8 +946,18 @@ Content-Type: application/json
   "id": 422,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": 42 }
+    "name": "get_health",
+    "arguments": {
+      "uri": 42
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -712,7 +967,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -721,6 +976,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 422
@@ -728,12 +984,12 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/type"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties/schema/type"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/type"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties/uri/type"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The value was expected to be of type string but it was of type integer"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was expected to validate against the defined properties subschemas"
 
@@ -743,6 +999,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -753,7 +1013,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -761,8 +1023,19 @@ Content-Type: application/json
   "id": 423,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object", "extra": "foo" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object",
+      "extra": "foo"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -772,7 +1045,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -781,6 +1054,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 423
@@ -789,11 +1063,11 @@ jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
 jsonpath "$.error.data.errors[0].keywordLocation" == "/additionalProperties"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/additionalProperties"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/additionalProperties"
 jsonpath "$.error.data.errors[0].instanceLocation" == "/extra"
 jsonpath "$.error.data.errors[0].error" == "The object value was not expected to define the property \"extra\""
 jsonpath "$.error.data.errors[1].keywordLocation" == "/additionalProperties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/additionalProperties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/additionalProperties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was not expected to define additional properties"
 
@@ -803,6 +1077,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -813,7 +1091,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -821,7 +1101,15 @@ Content-Type: application/json
   "id": 424,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health"
+    "name": "get_health",
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -831,7 +1119,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -840,6 +1128,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 424
@@ -848,9 +1137,9 @@ jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 1
 jsonpath "$.error.data.errors[0].keywordLocation" == "/required"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/required"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/required"
 jsonpath "$.error.data.errors[0].instanceLocation" == ""
-jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"schema\""
+jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"uri\""
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -858,6 +1147,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -868,7 +1161,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -876,8 +1171,16 @@ Content-Type: application/json
   "id": 425,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": null
+    "name": "get_health",
+    "arguments": null,
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -887,7 +1190,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -896,6 +1199,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 425
@@ -908,6 +1212,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -918,7 +1226,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -926,8 +1236,18 @@ Content-Type: application/json
   "id": "health-call-string-id",
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -937,7 +1257,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -948,11 +1268,16 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == "health-call-string-id"
 jsonpath "$.result.isError" == false
 jsonpath "$.result.structuredContent.score" == 67
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.score" == 67
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -961,6 +1286,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -975,6 +1304,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -985,7 +1318,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -993,8 +1328,18 @@ Content-Type: application/json
   "id": 970,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -1004,7 +1349,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -1015,10 +1360,15 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 970
 jsonpath "$.result.isError" == false
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -1026,6 +1376,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1040,6 +1394,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1050,7 +1408,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -1058,8 +1418,18 @@ Content-Type: application/json
   "id": 971,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/TEST/OBJECT" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/TEST/OBJECT"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -1069,7 +1439,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -1079,11 +1449,16 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 971
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content[0].text" == "{{health_baseline_text}}"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -1091,6 +1466,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1105,6 +1484,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1115,7 +1498,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -1123,8 +1508,18 @@ Content-Type: application/json
   "id": 972,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object.JSON" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object.JSON"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -1134,7 +1529,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -1144,11 +1539,16 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 972
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content[0].text" == "{{health_baseline_text}}"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -1156,6 +1556,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1170,6 +1574,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1180,7 +1588,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -1188,8 +1598,18 @@ Content-Type: application/json
   "id": 973,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "HTTP://LOCALHOST:{{port}}/test/object" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "HTTP://LOCALHOST:{{port}}/test/object"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -1199,7 +1619,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -1209,11 +1629,16 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 973
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content[0].text" == "{{health_baseline_text}}"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -1221,6 +1646,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1235,6 +1664,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists
@@ -1245,7 +1678,9 @@ jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_health
 Content-Type: application/json
 ```
 {
@@ -1253,8 +1688,18 @@ Content-Type: application/json
   "id": 974,
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/object?foo=bar" }
+    "name": "get_health",
+    "arguments": {
+      "uri": "{{base}}/test/object?foo=bar"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
   }
 }
 ```
@@ -1264,7 +1709,7 @@ Content-Type: application/json
 Access-Control-Allow-Origin: {{base}}
 Access-Control-Expose-Headers: Link, ETag
 Link: </self/v1/schemas/mcp/response>; rel="describedby"
-MCP-Protocol-Version: 2025-11-25
+MCP-Protocol-Version: 2026-07-28
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -1273,6 +1718,7 @@ header "Vary" not exists
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 974
@@ -1280,12 +1726,12 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"{{base}}/test/object?foo=bar\" was expected to match the regular expression \"^[^#?]*$\""
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
-jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request#/properties"
+jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request#/properties"
 jsonpath "$.error.data.errors[1].instanceLocation" == ""
 jsonpath "$.error.data.errors[1].error" == "The object value was expected to validate against the defined properties subschemas"
 jsonpath "$.result" not exists
@@ -1296,6 +1742,10 @@ POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
 HTTP 200
 Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 header "Vary" not exists
 header "Referrer-Policy" not exists

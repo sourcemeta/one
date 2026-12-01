@@ -258,14 +258,14 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.valid" == true
 
 # Linting reaches a Schema Object through its own vocabulary
-GET {{base}}/self/v1/api/schemas/health/openapi3.0/product
+GET {{base}}/self/v1/api/health/openapi3.0/product
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -294,14 +294,14 @@ jsonpath "$.valid" == true
 
 # And reads it against the dialect it actually rests on, so a format the
 # OpenAPI 3.0 lineage never defined is reported rather than taken on trust
-GET {{base}}/self/v1/api/schemas/health/openapi3.0/identifier
+GET {{base}}/self/v1/api/health/openapi3.0/identifier
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"

@@ -330,6 +330,43 @@ resource.
 
     The HTTP method is not `GET` or `HEAD`.
 
+### Resource Health
+
+*This endpoint retrieves the health analysis and score for the resource
+located at the specified `{path}` parameter, which may be a JSON Schema or an
+OpenAPI description alike. A description is scored over the Schema Objects it
+holds.*
+
+```
+GET /self/v1/api/health/{path}
+```
+
+A rule that the resource holds itself exempt from through `x-lint-exclude`, or
+that the collection disables through [`lint/exclude`](configuration.md#linter),
+is left out of both the score and the issue list.
+
+=== "200"
+
+    | Property | Type | Required | Description |
+    |----------|------|----------|-------------|
+    | `/score` | Integer | Yes | The overall health score of the resource (0 to 100) |
+    | `/errors` | Array | Yes | Array of health issues found in the resource |
+    | `/errors/*/pointers` | Array | Yes | The paths where the issue occurs |
+    | `/errors/*/pointers/*` | String | Yes | A JSON Pointer path of where the issue occurs |
+    | `/errors/*/name` | String | Yes | The identifier name of the health issue |
+    | `/errors/*/custom` | Boolean | Yes | Whether the issue comes from a custom lint rule rather than a built-in one |
+    | `/errors/*/message` | String | Yes | Human-readable description of the issue. The web explorer renders this as Markdown |
+    | `/errors/*/description` | String / Null | Yes | Additional description. The web explorer renders this as Markdown |
+
+=== "400"
+
+    The query carries a parameter this endpoint does not read. It declares
+    none, so any name at all is refused rather than ignored.
+
+=== "404"
+
+    The resource does not exist.
+
 ### Static
 
 *This endpoint serves static assets such as stylesheets, scripts, icons, and
@@ -922,40 +959,6 @@ be combined in any order (i.e. `scope=title,description`). The valid values for
     three fields above, when `type` names anything other than the two kinds
     above, or when the query carries a name other than `q`, `limit`, `scope`
     and `type`.
-
-### Health
-
-*This endpoint retrieves the health analysis and score for the JSON Schema located at the specified `{path}` parameter.*
-
-```
-GET /self/v1/api/schemas/health/{path}
-```
-
-A rule that the schema holds itself exempt from through `x-lint-exclude`, or
-that the collection disables through [`lint/exclude`](configuration.md#linter),
-is left out of both the score and the issue list.
-
-=== "200"
-
-    | Property | Type | Required | Description |
-    |----------|------|----------|-------------|
-    | `/score` | Integer | Yes | The overall health score of the schema (0 to 100) |
-    | `/errors` | Array | Yes | Array of health issues found in the schema |
-    | `/errors/*/pointers` | Array | Yes | The paths where the issue occurs |
-    | `/errors/*/pointers/*` | String | Yes | A JSON Pointer path of where the issue occurs |
-    | `/errors/*/name` | String | Yes | The identifier name of the health issue |
-    | `/errors/*/custom` | Boolean | Yes | Whether the issue comes from a custom lint rule rather than a built-in one |
-    | `/errors/*/message` | String | Yes | Human-readable description of the issue. The web explorer renders this as Markdown |
-    | `/errors/*/description` | String / Null | Yes | Additional description. The web explorer renders this as Markdown |
-
-=== "400"
-
-    The query carries a parameter this endpoint does not read. It declares
-    none, so any name at all is refused rather than ignored.
-
-=== "404"
-
-    The schema does not exist.
 
 ### Locations
 

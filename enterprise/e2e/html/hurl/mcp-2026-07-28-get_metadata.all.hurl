@@ -2016,8 +2016,8 @@ jsonpath "$.result.structuredContent.title" == "Split"
 variable "text" jsonpath "$.title" == "Split"
 jsonpath "$.result.structuredContent.description" == "What a listing says of this API"
 variable "text" jsonpath "$.description" == "What a listing says of this API"
-jsonpath "$.result.structuredContent.health" == 100
-variable "text" jsonpath "$.health" == 100
+jsonpath "$.result.structuredContent.health" == 60
+variable "text" jsonpath "$.health" == 60
 jsonpath "$.result.structuredContent.dependencies" == 5
 variable "text" jsonpath "$.dependencies" == 5
 jsonpath "$.result.structuredContent.alert" == null

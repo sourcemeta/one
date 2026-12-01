@@ -31,7 +31,7 @@ jsonpath "$.result.tools" count == 13
 jsonpath "$.result.tools[0].name" == "list_directory"
 jsonpath "$.result.tools[1].name" == "get_dependencies"
 jsonpath "$.result.tools[2].name" == "get_dependents"
-jsonpath "$.result.tools[3].name" == "get_schema_health"
+jsonpath "$.result.tools[3].name" == "get_health"
 jsonpath "$.result.tools[4].name" == "get_schema_locations"
 jsonpath "$.result.tools[5].name" == "get_positions"
 jsonpath "$.result.tools[6].name" == "get_schema_stats"
@@ -81,15 +81,15 @@ jsonpath "$.result.tools[2].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[2].annotations.destructiveHint" == false
 jsonpath "$.result.tools[2].annotations.idempotentHint" == true
 jsonpath "$.result.tools[2].annotations.openWorldHint" == false
-jsonpath "$.result.tools[3].name" == "get_schema_health"
-jsonpath "$.result.tools[3].title" == "Get Schema Health"
-jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a schema in the catalog"
+jsonpath "$.result.tools[3].name" == "get_health"
+jsonpath "$.result.tools[3].title" == "Get Health"
+jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.tools[3].inputSchema.type" == "object"
-jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request"
+jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request"
 jsonpath "$.result.tools[3].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
 jsonpath "$.result.tools[3].outputSchema.type" == "object"
-jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
-jsonpath "$.result.tools[3].annotations.title" == "Get Schema Health"
+jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.tools[3].annotations.title" == "Get Health"
 jsonpath "$.result.tools[3].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[3].annotations.destructiveHint" == false
 jsonpath "$.result.tools[3].annotations.idempotentHint" == true

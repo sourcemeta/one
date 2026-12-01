@@ -267,14 +267,14 @@ jsonpath "$.result.tools[2].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[2].annotations.destructiveHint" == false
 jsonpath "$.result.tools[2].annotations.idempotentHint" == true
 jsonpath "$.result.tools[2].annotations.openWorldHint" == false
-jsonpath "$.result.tools[3].name" == "get_schema_health"
-jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a schema in the catalog"
+jsonpath "$.result.tools[3].name" == "get_health"
+jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.tools[3].inputSchema.type" == "object"
-jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request"
+jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request"
 jsonpath "$.result.tools[3].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
 jsonpath "$.result.tools[3].outputSchema.type" == "object"
-jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
-jsonpath "$.result.tools[3].annotations.title" == "Get Schema Health"
+jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.tools[3].annotations.title" == "Get Health"
 jsonpath "$.result.tools[3].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[3].annotations.destructiveHint" == false
 jsonpath "$.result.tools[3].annotations.idempotentHint" == true
@@ -466,14 +466,14 @@ jsonpath "$.result.tools[2].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[2].annotations.destructiveHint" == false
 jsonpath "$.result.tools[2].annotations.idempotentHint" == true
 jsonpath "$.result.tools[2].annotations.openWorldHint" == false
-jsonpath "$.result.tools[3].name" == "get_schema_health"
-jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a schema in the catalog"
+jsonpath "$.result.tools[3].name" == "get_health"
+jsonpath "$.result.tools[3].description" == "Return the lint health score (0 to 100) and any lint findings for a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.tools[3].inputSchema.type" == "object"
-jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request"
+jsonpath "$.result.tools[3].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request"
 jsonpath "$.result.tools[3].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
 jsonpath "$.result.tools[3].outputSchema.type" == "object"
-jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
-jsonpath "$.result.tools[3].annotations.title" == "Get Schema Health"
+jsonpath "$.result.tools[3].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.tools[3].annotations.title" == "Get Health"
 jsonpath "$.result.tools[3].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[3].annotations.destructiveHint" == false
 jsonpath "$.result.tools[3].annotations.idempotentHint" == true
@@ -611,8 +611,8 @@ Content-Type: application/json
   "id": "call-identity",
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/bare/01" }
+    "name": "get_health",
+    "arguments": { "uri": "{{base}}/test/bare/01" }
   }
 }
 ```
@@ -669,8 +669,8 @@ Content-Type: application/json
   "id": "call-gzip",
   "method": "tools/call",
   "params": {
-    "name": "get_schema_health",
-    "arguments": { "schema": "{{base}}/test/bare/01" }
+    "name": "get_health",
+    "arguments": { "uri": "{{base}}/test/bare/01" }
   }
 }
 ```
@@ -748,17 +748,17 @@ header "Content-Encoding" not exists
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == "rlist-identity"
 jsonpath "$.result.resources" count == 50
-jsonpath "$.result.resources[0].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
-jsonpath "$.result.resources[0].name" == "Sourcemeta One Schema Evaluate API Response"
-jsonpath "$.result.resources[0].description" == "The response format for the schema evaluation API endpoint"
+jsonpath "$.result.resources[0].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
+jsonpath "$.result.resources[0].name" == "Sourcemeta One Schema Evaluate API Request"
+jsonpath "$.result.resources[0].description" == "The JSON instance to validate against a schema in the catalog"
 jsonpath "$.result.resources[0].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[0].size" == 2138
+jsonpath "$.result.resources[0].size" == 417
 jsonpath "$.result.resources[0].annotations.priority" == 0.0
-jsonpath "$.result.resources[1].uri" == "{{base}}/self/v1/schemas/api/schemas/health/response"
-jsonpath "$.result.resources[1].name" == "Sourcemeta One Schema Health API Response"
-jsonpath "$.result.resources[1].description" == "The response format for the schema health API endpoint"
+jsonpath "$.result.resources[1].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
+jsonpath "$.result.resources[1].name" == "Sourcemeta One Schema Evaluate API Response"
+jsonpath "$.result.resources[1].description" == "The response format for the schema evaluation API endpoint"
 jsonpath "$.result.resources[1].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[1].size" == 1584
+jsonpath "$.result.resources[1].size" == 2138
 jsonpath "$.result.resources[1].annotations.priority" == 0.0
 jsonpath "$.result.resources[2].uri" == "{{base}}/self/v1/schemas/api/schemas/locations/response"
 jsonpath "$.result.resources[2].name" == "Sourcemeta One Schema Locations API Response"
@@ -964,39 +964,39 @@ jsonpath "$.result.resources[35].description" == "Get all direct and transitive 
 jsonpath "$.result.resources[35].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[35].size" == 1058
 jsonpath "$.result.resources[35].annotations.priority" == 0.0
-jsonpath "$.result.resources[36].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
-jsonpath "$.result.resources[36].name" == "Sourcemeta One Metadata RPC Input"
-jsonpath "$.result.resources[36].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[36].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request"
+jsonpath "$.result.resources[36].name" == "Sourcemeta One Health RPC Input"
+jsonpath "$.result.resources[36].description" == "Get the health analysis and score of a resource in the catalog"
 jsonpath "$.result.resources[36].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[36].size" == 726
+jsonpath "$.result.resources[36].size" == 644
 jsonpath "$.result.resources[36].annotations.priority" == 0.0
-jsonpath "$.result.resources[37].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
-jsonpath "$.result.resources[37].name" == "Sourcemeta One Metadata RPC Output"
-jsonpath "$.result.resources[37].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[37].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.resources[37].name" == "Sourcemeta One Health RPC Output"
+jsonpath "$.result.resources[37].description" == "Get the health analysis and score of a resource in the catalog"
 jsonpath "$.result.resources[37].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[37].size" == 997
+jsonpath "$.result.resources[37].size" == 395
 jsonpath "$.result.resources[37].annotations.priority" == 0.0
-jsonpath "$.result.resources[38].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
-jsonpath "$.result.resources[38].name" == "Sourcemeta One Positions RPC Input"
-jsonpath "$.result.resources[38].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[38].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
+jsonpath "$.result.resources[38].name" == "Sourcemeta One Metadata RPC Input"
+jsonpath "$.result.resources[38].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[38].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[38].size" == 658
+jsonpath "$.result.resources[38].size" == 726
 jsonpath "$.result.resources[38].annotations.priority" == 0.0
-jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
-jsonpath "$.result.resources[39].name" == "Sourcemeta One Positions RPC Output"
-jsonpath "$.result.resources[39].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
+jsonpath "$.result.resources[39].name" == "Sourcemeta One Metadata RPC Output"
+jsonpath "$.result.resources[39].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[39].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[39].size" == 415
+jsonpath "$.result.resources[39].size" == 997
 jsonpath "$.result.resources[39].annotations.priority" == 0.0
-jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request"
-jsonpath "$.result.resources[40].name" == "Sourcemeta One Schema Health RPC Input"
-jsonpath "$.result.resources[40].description" == "Get the health analysis and score of a schema in the catalog"
+jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
+jsonpath "$.result.resources[40].name" == "Sourcemeta One Positions RPC Input"
+jsonpath "$.result.resources[40].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[40].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[40].size" == 668
+jsonpath "$.result.resources[40].size" == 658
 jsonpath "$.result.resources[40].annotations.priority" == 0.0
-jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
-jsonpath "$.result.resources[41].name" == "Sourcemeta One Schema Health RPC Output"
-jsonpath "$.result.resources[41].description" == "Get the health analysis and score of a schema in the catalog"
+jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
+jsonpath "$.result.resources[41].name" == "Sourcemeta One Positions RPC Output"
+jsonpath "$.result.resources[41].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[41].size" == 415
 jsonpath "$.result.resources[41].annotations.priority" == 0.0
@@ -1205,17 +1205,17 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == "rlist-gzip"
 jsonpath "$.result.resources" count == 50
-jsonpath "$.result.resources[0].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
-jsonpath "$.result.resources[0].name" == "Sourcemeta One Schema Evaluate API Response"
-jsonpath "$.result.resources[0].description" == "The response format for the schema evaluation API endpoint"
+jsonpath "$.result.resources[0].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
+jsonpath "$.result.resources[0].name" == "Sourcemeta One Schema Evaluate API Request"
+jsonpath "$.result.resources[0].description" == "The JSON instance to validate against a schema in the catalog"
 jsonpath "$.result.resources[0].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[0].size" == 2138
+jsonpath "$.result.resources[0].size" == 417
 jsonpath "$.result.resources[0].annotations.priority" == 0.0
-jsonpath "$.result.resources[1].uri" == "{{base}}/self/v1/schemas/api/schemas/health/response"
-jsonpath "$.result.resources[1].name" == "Sourcemeta One Schema Health API Response"
-jsonpath "$.result.resources[1].description" == "The response format for the schema health API endpoint"
+jsonpath "$.result.resources[1].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
+jsonpath "$.result.resources[1].name" == "Sourcemeta One Schema Evaluate API Response"
+jsonpath "$.result.resources[1].description" == "The response format for the schema evaluation API endpoint"
 jsonpath "$.result.resources[1].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[1].size" == 1584
+jsonpath "$.result.resources[1].size" == 2138
 jsonpath "$.result.resources[1].annotations.priority" == 0.0
 jsonpath "$.result.resources[2].uri" == "{{base}}/self/v1/schemas/api/schemas/locations/response"
 jsonpath "$.result.resources[2].name" == "Sourcemeta One Schema Locations API Response"
@@ -1421,39 +1421,39 @@ jsonpath "$.result.resources[35].description" == "Get all direct and transitive 
 jsonpath "$.result.resources[35].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[35].size" == 1058
 jsonpath "$.result.resources[35].annotations.priority" == 0.0
-jsonpath "$.result.resources[36].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
-jsonpath "$.result.resources[36].name" == "Sourcemeta One Metadata RPC Input"
-jsonpath "$.result.resources[36].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[36].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/request"
+jsonpath "$.result.resources[36].name" == "Sourcemeta One Health RPC Input"
+jsonpath "$.result.resources[36].description" == "Get the health analysis and score of a resource in the catalog"
 jsonpath "$.result.resources[36].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[36].size" == 726
+jsonpath "$.result.resources[36].size" == 644
 jsonpath "$.result.resources[36].annotations.priority" == 0.0
-jsonpath "$.result.resources[37].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
-jsonpath "$.result.resources[37].name" == "Sourcemeta One Metadata RPC Output"
-jsonpath "$.result.resources[37].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[37].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-health/response"
+jsonpath "$.result.resources[37].name" == "Sourcemeta One Health RPC Output"
+jsonpath "$.result.resources[37].description" == "Get the health analysis and score of a resource in the catalog"
 jsonpath "$.result.resources[37].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[37].size" == 997
+jsonpath "$.result.resources[37].size" == 395
 jsonpath "$.result.resources[37].annotations.priority" == 0.0
-jsonpath "$.result.resources[38].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
-jsonpath "$.result.resources[38].name" == "Sourcemeta One Positions RPC Input"
-jsonpath "$.result.resources[38].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[38].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
+jsonpath "$.result.resources[38].name" == "Sourcemeta One Metadata RPC Input"
+jsonpath "$.result.resources[38].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[38].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[38].size" == 658
+jsonpath "$.result.resources[38].size" == 726
 jsonpath "$.result.resources[38].annotations.priority" == 0.0
-jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
-jsonpath "$.result.resources[39].name" == "Sourcemeta One Positions RPC Output"
-jsonpath "$.result.resources[39].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
+jsonpath "$.result.resources[39].name" == "Sourcemeta One Metadata RPC Output"
+jsonpath "$.result.resources[39].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[39].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[39].size" == 415
+jsonpath "$.result.resources[39].size" == 997
 jsonpath "$.result.resources[39].annotations.priority" == 0.0
-jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/request"
-jsonpath "$.result.resources[40].name" == "Sourcemeta One Schema Health RPC Input"
-jsonpath "$.result.resources[40].description" == "Get the health analysis and score of a schema in the catalog"
+jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
+jsonpath "$.result.resources[40].name" == "Sourcemeta One Positions RPC Input"
+jsonpath "$.result.resources[40].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[40].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[40].size" == 668
+jsonpath "$.result.resources[40].size" == 658
 jsonpath "$.result.resources[40].annotations.priority" == 0.0
-jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-health/response"
-jsonpath "$.result.resources[41].name" == "Sourcemeta One Schema Health RPC Output"
-jsonpath "$.result.resources[41].description" == "Get the health analysis and score of a schema in the catalog"
+jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
+jsonpath "$.result.resources[41].name" == "Sourcemeta One Positions RPC Output"
+jsonpath "$.result.resources[41].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[41].size" == 415
 jsonpath "$.result.resources[41].annotations.priority" == 0.0

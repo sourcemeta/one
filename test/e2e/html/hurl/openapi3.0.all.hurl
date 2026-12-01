@@ -174,14 +174,14 @@ header "ETag" exists
 }
 
 # Linting reaches a Schema Object through its own vocabulary
-GET {{base}}/self/v1/api/schemas/health/test/openapi3.0/product
+GET {{base}}/self/v1/api/health/test/openapi3.0/product
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -210,14 +210,14 @@ jsonpath "$.valid" == true
 
 # And reads it against the dialect it actually rests on, so a format the
 # OpenAPI 3.0 lineage never defined is reported rather than taken on trust
-GET {{base}}/self/v1/api/schemas/health/test/openapi3.0/identifier
+GET {{base}}/self/v1/api/health/test/openapi3.0/identifier
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
