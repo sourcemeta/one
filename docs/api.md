@@ -328,8 +328,7 @@ resource.
 
 === "405"
 
-    The [configuration file](configuration.md) marks the collection as listed but not served.
-
+    The HTTP method is not `GET` or `HEAD`.
 
 ### Static
 
