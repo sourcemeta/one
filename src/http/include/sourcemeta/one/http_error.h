@@ -8,7 +8,9 @@
 namespace sourcemeta::one {
 
 // Nothing could be bound on the port a server was asked for, which is what a
-// port already held by something unwilling to share it leaves behind
+// port already held by something unwilling to share it leaves behind. The
+// port reads as 0 when a server asked for any free one and not even that
+// could be bound
 class HTTPServerListenError : public sourcemeta::core::Error {
 public:
   HTTPServerListenError(const sourcemeta::core::StaticString message,
@@ -22,25 +24,6 @@ public:
 
 private:
   std::uint16_t port_;
-};
-
-// A server was asked for any free port and for more than one worker at once.
-// Workers share a port through SO_REUSEPORT, which is only set for a port
-// somebody named, so each would be handed a different one and there would be
-// no single port to report
-class HTTPServerConcurrencyError : public sourcemeta::core::Error {
-public:
-  HTTPServerConcurrencyError(const sourcemeta::core::StaticString message,
-                             const unsigned int concurrency)
-      : sourcemeta::core::Error{message}, concurrency_{concurrency} {}
-
-  // The number of workers that was asked for
-  [[nodiscard]] auto concurrency() const noexcept -> unsigned int {
-    return this->concurrency_;
-  }
-
-private:
-  unsigned int concurrency_;
 };
 
 } // namespace sourcemeta::one

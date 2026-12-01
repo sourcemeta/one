@@ -51,11 +51,13 @@ public:
         // NOLINTNEXTLINE(modernize-avoid-c-arrays)
         apps_{std::make_unique<std::atomic<uWS::SSLApp *>[]>(
             this->concurrency_)} {
-    if (port == 0 && this->concurrency_ > 1) {
-      throw HTTPServerConcurrencyError{
-          "A server that asks for any free port must have one worker",
-          this->concurrency_};
-    }
+    // A port the kernel chooses cannot be shared, since uSockets only sets
+    // SO_REUSEPORT for a port somebody named. Settling on one up front is
+    // what lets more than one worker answer on the same port, and what lets
+    // `port` have a single answer to report
+    const auto target_port{(port == 0 && this->concurrency_ > 1)
+                               ? HTTPServer::any_free_port()
+                               : port};
 
     for (unsigned int index{0}; index < this->concurrency_; ++index) {
       this->apps_[index].store(nullptr, std::memory_order_relaxed);
@@ -68,8 +70,8 @@ public:
     try {
       while (started < this->concurrency_) {
         this->threads_.emplace_back(std::make_unique<std::thread>(
-            [this, index = started, port]() -> void {
-              this->work(index, port);
+            [this, index = started, target_port]() -> void {
+              this->work(index, target_port);
             }));
         ++started;
       }
@@ -98,7 +100,8 @@ public:
 
     if (this->setup_failures_.load(std::memory_order_acquire) > 0) {
       this->stop();
-      throw HTTPServerListenError{"Could not listen on the given port", port};
+      throw HTTPServerListenError{"Could not listen on the given port",
+                                  target_port};
     }
   }
 
@@ -165,6 +168,37 @@ public:
   }
 
 private:
+  // A port nothing else is holding, asked of the kernel and given straight
+  // back. Nothing holds it in between, so something else can name it first,
+  // which then shows up as an ordinary failure to listen. The window is the
+  // span of a bind and a close, and the kernel hands out a different port on
+  // the next ask, so losing it twice over is not worth guarding against
+  static auto any_free_port() -> std::uint16_t {
+    uWS::SocketContextOptions options{};
+    uWS::SSLApp probe{options};
+
+    std::uint16_t found{0};
+    probe.listen(0, [&found](us_listen_socket_t *const socket) -> void {
+      if (socket) {
+        found = static_cast<std::uint16_t>(us_socket_local_port(
+            true, reinterpret_cast<struct us_socket_t *>(socket)));
+      }
+    });
+
+    // The loop this was built on never ran, so there is nothing to defer
+    // through and nothing to wait for. Giving the port back here rather than
+    // leaving it to the destructor is what frees it, since freeing the
+    // context on its own leaves the listen socket open
+    probe.close();
+
+    if (found == 0) {
+      throw HTTPServerListenError{"Could not find a free port to listen on",
+                                  found};
+    }
+
+    return found;
+  }
+
   // This server is not going to serve, so it stops accepting right away. That
   // is what keeps `load_balance` from reaching for the app of a worker that is
   // already on its way out, which it reads without the teardown lock so that

@@ -5,7 +5,6 @@
 
 #include <chrono>      // std::chrono::milliseconds
 #include <cstdint>     // std::uint16_t
-#include <memory>      // std::unique_ptr, std::make_unique
 #include <stdexcept>   // std::runtime_error
 #include <string>      // std::string, std::to_string
 #include <string_view> // std::string_view
@@ -29,28 +28,6 @@ auto answer_hello(sourcemeta::one::HTTPRequest &request,
   response.write_header("content-type", "text/plain");
   response.send(request, "hello", sourcemeta::one::Encoding::Identity);
   request.observation().record(sourcemeta::core::HTTP_STATUS_OK.code);
-}
-
-// A port that is free right now, found by letting the kernel pick one and
-// giving it straight back. Several workers need a port somebody named, and
-// nothing else here can say which of those are free
-auto free_port() -> std::uint16_t {
-  const sourcemeta::one::HTTPServer probe{0, 1, answer_hello};
-  return probe.port();
-}
-
-// A server on a port somebody named, where the name comes from whatever was
-// free a moment ago. Nothing holds that port in between, so something else can
-// take it first, and the kernel names a different one when asked again
-auto serve_on_a_free_port(const unsigned int concurrency)
-    -> std::unique_ptr<sourcemeta::one::HTTPServer> {
-  try {
-    return std::make_unique<sourcemeta::one::HTTPServer>(
-        free_port(), concurrency, answer_hello);
-  } catch (const sourcemeta::one::HTTPServerListenError &) {
-    return std::make_unique<sourcemeta::one::HTTPServer>(
-        free_port(), concurrency, answer_hello);
-  }
 }
 
 } // namespace
@@ -111,23 +88,15 @@ TEST(every_path_and_method_reaches_the_handler) {
       "options /one");
 }
 
-// Naming a port is what sets SO_REUSEPORT, so this one can stand beside a
-// server already holding it rather than having to find a port nothing holds,
-// which is also what keeps the assertion below free of a race
-TEST(a_port_somebody_named_is_reported_as_given) {
-  const auto holder{serve_on_a_free_port(1)};
-  const sourcemeta::one::HTTPServer server{holder->port(), 1, answer_hello};
-  EXPECT_EQ(server.port(), holder->port());
-}
-
-// Several workers share one named port, and whichever accepts hands the
-// connection on through `load_balance`. A port is named here rather than asked
-// for, since the kernel would give each worker a different one
-TEST(several_workers_all_answer_on_one_named_port) {
-  const auto server{serve_on_a_free_port(4)};
-  const auto port{server->port()};
+// A server with several workers settles on a port of its own before they
+// listen, since a port the kernel picks per worker would be a different one
+// each time. Whichever worker accepts hands the connection on through
+// `load_balance`
+TEST(several_workers_all_answer_on_one_port_nobody_named) {
+  const sourcemeta::one::HTTPServer server{0, 4, answer_hello};
+  const auto port{server.port()};
   EXPECT_GT(port, std::uint16_t{0});
-  EXPECT_TRUE(server->running());
+  EXPECT_TRUE(server.running());
 
   // One request per worker and then some, so that a round robin handing a
   // connection to a worker that cannot serve it would be caught
@@ -137,6 +106,15 @@ TEST(several_workers_all_answer_on_one_named_port) {
   EXPECT_EQ(fetch(port, "/anything").body, "hello");
   EXPECT_EQ(fetch(port, "/anything").body, "hello");
   EXPECT_EQ(fetch(port, "/anything").body, "hello");
+}
+
+// Naming a port is what sets SO_REUSEPORT, and a server that settled on one
+// for its workers named it too, so this one can stand beside a server already
+// holding that port rather than having to find a port nothing holds
+TEST(a_port_somebody_named_is_reported_as_given) {
+  const sourcemeta::one::HTTPServer holder{0, 4, answer_hello};
+  const sourcemeta::one::HTTPServer server{holder.port(), 1, answer_hello};
+  EXPECT_EQ(server.port(), holder.port());
 }
 
 TEST(head_omits_the_body_the_matching_get_would_carry) {
@@ -192,22 +170,10 @@ TEST(stopping_a_stopped_server_says_nothing_the_second_time) {
   EXPECT_FALSE(server.running());
 }
 
-TEST(a_port_nobody_named_is_refused_for_more_than_one_worker) {
-  try {
-    [[maybe_unused]] const sourcemeta::one::HTTPServer server{0, 2,
-                                                              answer_hello};
-    FAIL();
-  } catch (const sourcemeta::one::HTTPServerConcurrencyError &error) {
-    EXPECT_EQ(error.concurrency(), 2U);
-    EXPECT_STREQ(error.what(),
-                 "A server that asks for any free port must have one worker");
-  }
-}
-
-// A port resolved from any free one is bound without SO_REUSEPORT, since
-// uSockets only sets it for a port somebody named. That is what makes a second
-// attempt at the same port fail predictably enough to assert on. A port that
-// was named is shareable by design, and two servers on one are not an error
+// One worker asked for any free port is handed straight to uSockets, which
+// binds a port it did not name without SO_REUSEPORT. That is what makes a
+// second attempt at the same port fail predictably enough to assert on,
+// where a named port would be shared instead
 TEST(a_port_that_cannot_be_bound_is_refused) {
   const sourcemeta::one::HTTPServer holder{0, 1, answer_hello};
   const auto taken{holder.port()};
