@@ -32,7 +32,7 @@ endpoints.
 
 ## General
 
-### Health
+### Health Check
 
 *This endpoint can be used as a health check for infrastructure integration
 such as Docker
@@ -330,7 +330,7 @@ resource.
 
     The HTTP method is not `GET` or `HEAD`.
 
-### Resource Health
+### Health
 
 *This endpoint retrieves the health analysis and score for the resource
 located at the specified `{path}` parameter, which may be a JSON Schema or an
