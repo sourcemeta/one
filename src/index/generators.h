@@ -111,6 +111,108 @@ location_type_name(const sourcemeta::core::SchemaFrame::LocationType type)
   std::unreachable();
 }
 
+// Every location a schema frame holds, filed by the reference type that
+// reaches it
+auto collect_schema_locations(
+    const sourcemeta::core::SchemaFrame &frame,
+    const sourcemeta::core::PointerPositionTracker &tracker,
+    sourcemeta::core::JSON &result) -> void {
+  frame.for_each_location([&frame, &tracker, &result](
+                              const sourcemeta::core::SchemaReferenceType type,
+                              const std::string_view uri,
+                              const sourcemeta::core::SchemaFrame::Location
+                                  &location) -> void {
+    auto entry{sourcemeta::core::JSON::make_object()};
+    entry.assign("parent",
+                 location.parent.has_value()
+                     ? sourcemeta::core::JSON{sourcemeta::core::to_string(
+                           location.parent.value())}
+                     : sourcemeta::core::JSON{nullptr});
+    entry.assign("type", sourcemeta::core::JSON{sourcemeta::core::JSON::String{
+                             location_type_name(location.type)}});
+    entry.assign("root", frame.root().empty()
+                             ? sourcemeta::core::JSON{nullptr}
+                             : sourcemeta::core::JSON{frame.root()});
+    entry.assign("base", sourcemeta::core::JSON{
+                             sourcemeta::core::JSON::String{location.base}});
+    entry.assign("pointer", sourcemeta::core::JSON{
+                                sourcemeta::core::to_string(location.pointer)});
+    entry.assign("position",
+                 sourcemeta::core::to_json(tracker.get(
+                     sourcemeta::core::to_pointer(location.pointer))));
+    entry.assign("relativePointer",
+                 sourcemeta::core::JSON{sourcemeta::core::to_string(
+                     frame.relative_instance_location(location))});
+    entry.assign("dialect",
+                 sourcemeta::core::JSON{
+                     sourcemeta::core::JSON::String{location.dialect}});
+    entry.assign("baseDialect", sourcemeta::core::JSON{
+                                    std::format("{}", location.base_dialect)});
+    entry.assign("propertyName",
+                 sourcemeta::core::JSON{location.property_name});
+    entry.assign("orphan", sourcemeta::core::JSON{location.orphan});
+    switch (type) {
+      case sourcemeta::core::SchemaReferenceType::Static:
+        result.at("static").assign(sourcemeta::core::JSON::String{uri},
+                                   std::move(entry));
+        break;
+      case sourcemeta::core::SchemaReferenceType::Dynamic:
+        result.at("dynamic").assign(sourcemeta::core::JSON::String{uri},
+                                    std::move(entry));
+        break;
+    }
+  });
+}
+
+// Where the Object that holds another one sits, as the pointer the response
+// spells a parent with rather than the URI a frame keys it by
+auto openapi_parent_pointer(
+    const sourcemeta::core::OpenAPIFrame &frame,
+    const sourcemeta::core::OpenAPIFrame::Location &location)
+    -> sourcemeta::core::JSON {
+  if (!location.parent.has_value()) {
+    return sourcemeta::core::JSON{nullptr};
+  }
+
+  const auto parent{frame.locations().find(location.parent.value())};
+  assert(parent != frame.locations().cend());
+  return sourcemeta::core::JSON{
+      sourcemeta::core::to_string(parent->second.pointer)};
+}
+
+// What every Object of a description adds to the locations its schemas already
+// account for. An Object that holds a schema is one place under two readings,
+// so the two meet in a single entry there, and nothing of a description is
+// reached dynamically
+auto merge_openapi_objects(
+    const sourcemeta::core::OpenAPIFrame &frame,
+    const sourcemeta::core::PointerPositionTracker &tracker,
+    sourcemeta::core::JSON &result) -> void {
+  auto &target{result.at("static")};
+  for (const auto &location : frame.locations()) {
+    const auto pointer{sourcemeta::core::to_string(location.second.pointer)};
+    if (!target.defines(location.first)) {
+      auto fresh{sourcemeta::core::JSON::make_object()};
+      fresh.assign("pointer", sourcemeta::core::JSON{pointer});
+      fresh.assign("position", sourcemeta::core::to_json(
+                                   tracker.get(location.second.pointer)));
+      target.assign(location.first, std::move(fresh));
+    }
+
+    auto &entry{target.at(location.first)};
+    assert(entry.at("pointer").to_string() == pointer);
+    entry.assign("type", sourcemeta::core::JSON{sourcemeta::core::JSON::String{
+                             sourcemeta::core::openapi_kind_name(
+                                 location.second.type)}});
+    entry.assign("parent", openapi_parent_pointer(frame, location.second));
+    if (!location.second.default_dialect.empty()) {
+      entry.assign("defaultDialect",
+                   sourcemeta::core::JSON{sourcemeta::core::JSON::String{
+                       location.second.default_dialect}});
+    }
+  }
+}
+
 // Which vocabulary a keyword belongs to, as a name a report is keyed by, with
 // keywords no vocabulary claims gathered under one of their own
 static auto
@@ -548,64 +650,31 @@ struct GenerateFrameLocations {
         [&callback, &resolver](const auto identifier) {
           return resolver(identifier, callback);
         }};
-    const sourcemeta::core::SchemaFrame frame{
-        sourcemeta::core::SchemaFrame::Mode::Locations,
-        contents,
-        sourcemeta::core::schema_walker,
-        schema_resolver,
-        resolver.entry(action.data).dialect,
-        action.data};
+    const auto &entry{resolver.entry(action.data)};
     auto result{sourcemeta::core::JSON::make_object()};
     result.assign("static", sourcemeta::core::JSON::make_object());
     result.assign("dynamic", sourcemeta::core::JSON::make_object());
-    frame.for_each_location(
-        [&frame, &tracker, &result](
-            const sourcemeta::core::SchemaReferenceType type,
-            const std::string_view uri,
-            const sourcemeta::core::SchemaFrame::Location &location) -> void {
-          auto entry{sourcemeta::core::JSON::make_object()};
-          entry.assign("parent",
-                       location.parent.has_value()
-                           ? sourcemeta::core::JSON{sourcemeta::core::to_string(
-                                 location.parent.value())}
-                           : sourcemeta::core::JSON{nullptr});
-          entry.assign("type",
-                       sourcemeta::core::JSON{sourcemeta::core::JSON::String{
-                           location_type_name(location.type)}});
-          entry.assign("root", frame.root().empty()
-                                   ? sourcemeta::core::JSON{nullptr}
-                                   : sourcemeta::core::JSON{frame.root()});
-          entry.assign("base",
-                       sourcemeta::core::JSON{
-                           sourcemeta::core::JSON::String{location.base}});
-          entry.assign("pointer",
-                       sourcemeta::core::JSON{
-                           sourcemeta::core::to_string(location.pointer)});
-          entry.assign("position",
-                       sourcemeta::core::to_json(tracker.get(
-                           sourcemeta::core::to_pointer(location.pointer))));
-          entry.assign("relativePointer",
-                       sourcemeta::core::JSON{sourcemeta::core::to_string(
-                           frame.relative_instance_location(location))});
-          entry.assign("dialect",
-                       sourcemeta::core::JSON{
-                           sourcemeta::core::JSON::String{location.dialect}});
-          entry.assign("baseDialect", sourcemeta::core::JSON{std::format(
-                                          "{}", location.base_dialect)});
-          entry.assign("propertyName",
-                       sourcemeta::core::JSON{location.property_name});
-          entry.assign("orphan", sourcemeta::core::JSON{location.orphan});
-          switch (type) {
-            case sourcemeta::core::SchemaReferenceType::Static:
-              result.at("static").assign(sourcemeta::core::JSON::String{uri},
-                                         std::move(entry));
-              break;
-            case sourcemeta::core::SchemaReferenceType::Dynamic:
-              result.at("dynamic").assign(sourcemeta::core::JSON::String{uri},
-                                          std::move(entry));
-              break;
-          }
-        });
+
+    // The Schema Objects of an OpenAPI description are schemas, so the
+    // locations of a description are the places its Objects sit together with
+    // the places the schemas inside them expose
+    if (entry.kind == sourcemeta::one::LeafKind::OpenAPI) {
+      const sourcemeta::core::OpenAPIFrame frame{
+          contents, sourcemeta::core::schema_walker, schema_resolver,
+          action.data};
+      collect_schema_locations(frame.schemas(), tracker, result);
+      merge_openapi_objects(frame, tracker, result);
+    } else {
+      const sourcemeta::core::SchemaFrame frame{
+          sourcemeta::core::SchemaFrame::Mode::Locations,
+          contents,
+          sourcemeta::core::schema_walker,
+          schema_resolver,
+          entry.dialect,
+          action.data};
+      collect_schema_locations(frame, tracker, result);
+    }
+
     sourcemeta::core::metapack_write_json_pretty(
         action.destination, result, "application/json",
         sourcemeta::core::MetapackEncoding::GZIP, {});
@@ -1100,7 +1169,7 @@ struct GenerateURITemplateRoutes {
     constexpr std::string_view HEALTH_SCHEMA{
         "/self/v1/schemas/api/health/response"};
     constexpr std::string_view LOCATIONS_SCHEMA{
-        "/self/v1/schemas/api/schemas/locations/response"};
+        "/self/v1/schemas/api/locations/response"};
     constexpr std::string_view POSITIONS_SCHEMA{
         "/self/v1/schemas/api/positions/response"};
     constexpr std::string_view STATS_SCHEMA{
@@ -1143,10 +1212,10 @@ struct GenerateURITemplateRoutes {
         "/self/v1/schemas/mcp/tools/call/get-health/request"};
     constexpr std::string_view GET_HEALTH_RESPONSE_SCHEMA{
         "/self/v1/schemas/mcp/tools/call/get-health/response"};
-    constexpr std::string_view GET_SCHEMA_LOCATIONS_REQUEST_SCHEMA{
-        "/self/v1/schemas/mcp/tools/call/get-schema-locations/request"};
-    constexpr std::string_view GET_SCHEMA_LOCATIONS_RESPONSE_SCHEMA{
-        "/self/v1/schemas/mcp/tools/call/get-schema-locations/response"};
+    constexpr std::string_view GET_LOCATIONS_REQUEST_SCHEMA{
+        "/self/v1/schemas/mcp/tools/call/get-locations/request"};
+    constexpr std::string_view GET_LOCATIONS_RESPONSE_SCHEMA{
+        "/self/v1/schemas/mcp/tools/call/get-locations/response"};
     constexpr std::string_view GET_POSITIONS_REQUEST_SCHEMA{
         "/self/v1/schemas/mcp/tools/call/get-positions/request"};
     constexpr std::string_view GET_POSITIONS_RESPONSE_SCHEMA{
@@ -1257,13 +1326,12 @@ struct GenerateURITemplateRoutes {
           std::to_array<sourcemeta::core::URITemplateRouter::Argument>(
               {{"responseSchema", std::string_view{LOCATIONS_SCHEMA}},
                {"mcpRequestSchema",
-                std::string_view{GET_SCHEMA_LOCATIONS_REQUEST_SCHEMA}},
+                std::string_view{GET_LOCATIONS_REQUEST_SCHEMA}},
                {"mcpResponseSchema",
-                std::string_view{GET_SCHEMA_LOCATIONS_RESPONSE_SCHEMA}},
+                std::string_view{GET_LOCATIONS_RESPONSE_SCHEMA}},
                {"errorSchema", std::string_view{ERROR_SCHEMA}}})};
-      router.add(sourcemeta::one::ENDPOINT_SCHEMA_LOCATIONS,
-                 "get_schema_locations", next_id++,
-                 sourcemeta::one::ACTION_TYPE_GET_SCHEMA_LOCATIONS_V1,
+      router.add(sourcemeta::one::ENDPOINT_LOCATIONS, "get_locations",
+                 next_id++, sourcemeta::one::ACTION_TYPE_GET_LOCATIONS_V1,
                  locations_arguments);
 
       const auto positions_arguments{

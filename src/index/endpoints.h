@@ -19,8 +19,8 @@ inline constexpr std::string_view ENDPOINT_METADATA{
     "/self/v1/api/metadata/{+path}"};
 inline constexpr std::string_view ENDPOINT_RESOURCE_HEALTH{
     "/self/v1/api/health/{+path}"};
-inline constexpr std::string_view ENDPOINT_SCHEMA_LOCATIONS{
-    "/self/v1/api/schemas/locations/{+schema}"};
+inline constexpr std::string_view ENDPOINT_LOCATIONS{
+    "/self/v1/api/locations/{+path}"};
 inline constexpr std::string_view ENDPOINT_POSITIONS{
     "/self/v1/api/positions/{+path}"};
 inline constexpr std::string_view ENDPOINT_SCHEMA_STATS{

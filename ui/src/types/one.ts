@@ -131,18 +131,21 @@ export type SchemaPositions = Record<string, [number, number, number, number]>;
 // Keyword occurrence counts, grouped by vocabulary URI then keyword name.
 export type SchemaStats = Record<string, Record<string, number>>;
 
+// An OpenAPI description reports where its Objects sit beside the schema
+// locations inside them, and only the latter carry the schema fields.
 export type SchemaLocationEntry = {
   parent: string | null;
   type: string;
-  root: string;
-  base: string;
   pointer: string;
-  relativePointer: string;
   position: [number, number, number, number];
-  dialect: string;
-  baseDialect: string;
-  propertyName: boolean;
-  orphan: boolean;
+  defaultDialect?: string;
+  root?: string | null;
+  base?: string;
+  relativePointer?: string;
+  dialect?: string;
+  baseDialect?: string;
+  propertyName?: boolean;
+  orphan?: boolean;
 };
 
 export type SchemaLocations = {

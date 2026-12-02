@@ -962,52 +962,67 @@ be combined in any order (i.e. `scope=title,description`). The valid values for
 
 ### Locations
 
-*This endpoint retrieves metadata about every URI associated with the JSON
-Schema located at the specified `{path}` parameter, including schema resources,
-subschemas, and anchors.*
+*This endpoint retrieves metadata about every URI associated with the resource
+located at the specified `{path}` parameter, whether that resource is a JSON
+Schema or an OpenAPI Description.*
+
+A JSON Schema reports its schema resources, subschemas and anchors. An OpenAPI
+Description reports where each of its Objects sits, together with the schema
+locations the Schema Objects inside it hold, in the one map. A Schema Object is
+one place under both readings, so a single entry there carries what each has to
+say about it: its [`$id`](https://www.learnjsonschema.com/2020-12/core/id)
+relationships beside the Object kind that holds it.
+
+Entries are keyed by URI and filed under `/static` or `/dynamic` according to
+whether a static or a dynamic reference reaches them. The same URI may appear
+in both and mean a different place in each, which is what
+[`$dynamicRef`](https://www.learnjsonschema.com/2020-12/core/dynamicref) is
+for. An Object of an OpenAPI Description is always reached statically.
 
 ```
-GET /self/v1/api/schemas/locations/{path}
+GET /self/v1/api/locations/{path}
 ```
 
 === "200"
 
     | Property | Type | Required | Description |
     |----------|------|----------|-------------|
-    | `/static` | Object | Yes | Static URI locations within the schema |
+    | `/static` | Object | Yes | Static URI locations within the resource |
     | `/static/*` | Object | Yes | Metadata for a specific URI location |
-    | `/static/*/base` | String | Yes | The base URI of the location |
-    | `/static/*/baseDialect` | String | Yes | The base dialect of the schema |
-    | `/static/*/dialect` | String | Yes | The JSON Schema dialect URI |
-    | `/static/*/parent` | String / Null | Yes | The parent JSON Pointer (if any) |
-    | `/static/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the schema |
-    | `/static/*/relativePointer` | String | Yes | The relative JSON Pointer from its nearest base URI |
-    | `/static/*/root` | String | Yes | The root URI of the schema |
-    | `/static/*/type` | String | Yes | The type of location |
+    | `/static/*/base` | String | For a schema location | The base URI of the location |
+    | `/static/*/baseDialect` | String | For a schema location | The base dialect of the schema |
+    | `/static/*/defaultDialect` | String | For a Schema Object or a whole Description | The dialect in force where this sits, which a schema of its own overrides |
+    | `/static/*/dialect` | String | For a schema location | The JSON Schema dialect URI |
+    | `/static/*/parent` | String / Null | Yes | The JSON Pointer of the place that holds this one, null where nothing does |
+    | `/static/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the document |
+    | `/static/*/relativePointer` | String | For a schema location | The JSON Pointer rebased on the nearest enclosing schema resource. A Schema Object is one only once it declares an [`$id`](https://www.learnjsonschema.com/2020-12/core/id), so one that declares none reports the whole document pointer |
+    | `/static/*/root` | String / Null | For a schema location | The root URI of the schema, null where the frame has none |
+    | `/static/*/type` | String | Yes | What sits here: `resource`, `anchor`, `pointer` or `subschema` for a schema location, or the name of the OpenAPI Object otherwise, such as `openapi`, `info`, `paths`, `path-item`, `operation` or `schema` |
     | `/static/*/position` | Array | Yes | The entry location positions |
     | `/static/*/position/0` | Integer | Yes | Starting line number |
     | `/static/*/position/1` | Integer | Yes | Starting column number |
     | `/static/*/position/2` | Integer | Yes | Ending line number |
     | `/static/*/position/3` | Integer | Yes | Ending column number |
-    | `/static/*/propertyName` | Boolean | Yes | Whether the location applies to a property name |
-    | `/static/*/orphan` | Boolean | Yes | Whether the location is inside a definitions container |
-    | `/dynamic` | Object | Yes | Dynamic URI locations within the schema |
+    | `/static/*/propertyName` | Boolean | For a schema location | Whether the location applies to a property name |
+    | `/static/*/orphan` | Boolean | For a schema location | Whether the location is inside a definitions container |
+    | `/dynamic` | Object | Yes | Dynamic URI locations within the resource |
     | `/dynamic/*` | Object | Yes | Metadata for a specific URI location |
-    | `/dynamic/*/base` | String | Yes | The base URI of the location |
-    | `/dynamic/*/baseDialect` | String | Yes | The base dialect of the schema |
-    | `/dynamic/*/dialect` | String | Yes | The JSON Schema dialect URI |
-    | `/dynamic/*/parent` | String / Null | Yes | The parent JSON Pointer (if any) |
-    | `/dynamic/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the schema |
-    | `/dynamic/*/relativePointer` | String | Yes | The relative JSON Pointer from its nearest base URI |
-    | `/dynamic/*/root` | String | Yes | The root URI of the schema |
-    | `/dynamic/*/type` | String | Yes | The type of location |
+    | `/dynamic/*/base` | String | For a schema location | The base URI of the location |
+    | `/dynamic/*/baseDialect` | String | For a schema location | The base dialect of the schema |
+    | `/dynamic/*/defaultDialect` | String | For a Schema Object or a whole Description | The dialect in force where this sits, which a schema of its own overrides |
+    | `/dynamic/*/dialect` | String | For a schema location | The JSON Schema dialect URI |
+    | `/dynamic/*/parent` | String / Null | Yes | The JSON Pointer of the place that holds this one, null where nothing does |
+    | `/dynamic/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the document |
+    | `/dynamic/*/relativePointer` | String | For a schema location | The JSON Pointer rebased on the nearest enclosing schema resource. A Schema Object is one only once it declares an [`$id`](https://www.learnjsonschema.com/2020-12/core/id), so one that declares none reports the whole document pointer |
+    | `/dynamic/*/root` | String / Null | For a schema location | The root URI of the schema, null where the frame has none |
+    | `/dynamic/*/type` | String | Yes | What sits here: `resource`, `anchor`, `pointer` or `subschema` for a schema location, or the name of the OpenAPI Object otherwise, such as `openapi`, `info`, `paths`, `path-item`, `operation` or `schema` |
     | `/dynamic/*/position` | Array | Yes | The entry location positions |
     | `/dynamic/*/position/0` | Integer | Yes | Starting line number |
     | `/dynamic/*/position/1` | Integer | Yes | Starting column number |
     | `/dynamic/*/position/2` | Integer | Yes | Ending line number |
     | `/dynamic/*/position/3` | Integer | Yes | Ending column number |
-    | `/dynamic/*/propertyName` | Boolean | Yes | Whether the location applies to a property name |
-    | `/dynamic/*/orphan` | Boolean | Yes | Whether the location is inside a definitions container |
+    | `/dynamic/*/propertyName` | Boolean | For a schema location | Whether the location applies to a property name |
+    | `/dynamic/*/orphan` | Boolean | For a schema location | Whether the location is inside a definitions container |
 
 === "400"
 
@@ -1016,7 +1031,7 @@ GET /self/v1/api/schemas/locations/{path}
 
 === "404"
 
-    The schema does not exist.
+    The resource does not exist.
 
 === "405"
 

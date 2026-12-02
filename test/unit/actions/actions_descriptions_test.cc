@@ -79,15 +79,18 @@ TEST(get_health_v1) {
                 "JSON Schema or an OpenAPI description"});
 }
 
-TEST(get_schema_locations_v1) {
+TEST(get_locations_v1) {
   EXPECT_EQ(sourcemeta::one::action_description(
-                sourcemeta::one::ACTION_TYPE_GET_SCHEMA_LOCATIONS_V1),
+                sourcemeta::one::ACTION_TYPE_GET_LOCATIONS_V1),
             std::string_view{
-                "Return every URI exposed by a schema, including subschemas "
-                "and anchors, with their parent and base URI relationships. "
-                "The response carries per-pointer metadata and grows with "
-                "the schema's pointer count, so substantial payloads are "
-                "expected for large schemas"});
+                "Return every URI exposed by a resource in the catalog, "
+                "whether it is a JSON Schema or an OpenAPI description, with "
+                "their parent and base URI relationships. A schema reports "
+                "its schema resources, subschemas and anchors, while a "
+                "description reports the Objects it holds beside the schema "
+                "locations inside them. The response carries per-pointer "
+                "metadata and grows with the pointer count, so substantial "
+                "payloads are expected for large resources"});
 }
 
 TEST(get_positions_v1) {

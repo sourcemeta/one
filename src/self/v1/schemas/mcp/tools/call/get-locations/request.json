@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sourcemeta One Locations RPC Input",
+  "description": "Get metadata about every URI a resource in the catalog exposes",
+  "examples": [
+    {
+      "uri": "https://example.com/foo"
+    }
+  ],
+  "type": "object",
+  "required": [ "uri" ],
+  "properties": {
+    "uri": {
+      "description": "Absolute URI of a resource in this catalog",
+      "x-format-assertion": true,
+      "type": "string",
+      "pattern": "^[^#?]*$",
+      "format": "uri"
+    }
+  },
+  "additionalProperties": false
+}

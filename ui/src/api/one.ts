@@ -143,7 +143,7 @@ export const getSchemaLocations = (
   registryUrl: string,
   schemaPath: string
 ): Promise<SchemaLocations> =>
-  request(registryUrl, `/self/v1/api/schemas/locations${schemaPath}`);
+  request(registryUrl, `/self/v1/api/locations${schemaPath}`);
 
 // Unlike evaluate/trace, the request body wraps the instance in an object
 // alongside optional JSON-LD flattening/compaction options.
