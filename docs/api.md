@@ -966,19 +966,6 @@ be combined in any order (i.e. `scope=title,description`). The valid values for
 located at the specified `{path}` parameter, whether that resource is a JSON
 Schema or an OpenAPI Description.*
 
-A JSON Schema reports its schema resources, subschemas and anchors. An OpenAPI
-Description reports where each of its Objects sits, together with the schema
-locations the Schema Objects inside it hold, in the one map. A Schema Object is
-one place under both readings, so a single entry there carries what each has to
-say about it: its [`$id`](https://www.learnjsonschema.com/2020-12/core/id)
-relationships beside the Object kind that holds it.
-
-Entries are keyed by URI and filed under `/static` or `/dynamic` according to
-whether a static or a dynamic reference reaches them. The same URI may appear
-in both and mean a different place in each, which is what
-[`$dynamicRef`](https://www.learnjsonschema.com/2020-12/core/dynamicref) is
-for. An Object of an OpenAPI Description is always reached statically.
-
 ```
 GET /self/v1/api/locations/{path}
 ```

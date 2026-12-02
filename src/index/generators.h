@@ -201,9 +201,10 @@ auto merge_openapi_objects(
 
     auto &entry{target.at(location.first)};
     assert(entry.at("pointer").to_string() == pointer);
-    entry.assign("type", sourcemeta::core::JSON{sourcemeta::core::JSON::String{
-                             sourcemeta::core::openapi_kind_name(
-                                 location.second.type)}});
+    entry.assign(
+        "type",
+        sourcemeta::core::JSON{sourcemeta::core::JSON::String{
+            sourcemeta::core::openapi_kind_name(location.second.type)}});
     entry.assign("parent", openapi_parent_pointer(frame, location.second));
     if (!location.second.default_dialect.empty()) {
       entry.assign("defaultDialect",
