@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sourcemeta One Locations RPC Output",
+  "description": "Get metadata about every URI a resource in the catalog exposes",
+  "examples": [
+    {
+      "static": {},
+      "dynamic": {}
+    }
+  ],
+  "$ref": "../../../../api/locations/response.json"
+}

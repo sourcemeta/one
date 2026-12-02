@@ -32,7 +32,7 @@ jsonpath "$.result.tools[0].name" == "list_directory"
 jsonpath "$.result.tools[1].name" == "get_dependencies"
 jsonpath "$.result.tools[2].name" == "get_dependents"
 jsonpath "$.result.tools[3].name" == "get_health"
-jsonpath "$.result.tools[4].name" == "get_schema_locations"
+jsonpath "$.result.tools[4].name" == "get_locations"
 jsonpath "$.result.tools[5].name" == "get_positions"
 jsonpath "$.result.tools[6].name" == "get_schema_stats"
 jsonpath "$.result.tools[7].name" == "get_metadata"
@@ -94,15 +94,15 @@ jsonpath "$.result.tools[3].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[3].annotations.destructiveHint" == false
 jsonpath "$.result.tools[3].annotations.idempotentHint" == true
 jsonpath "$.result.tools[3].annotations.openWorldHint" == false
-jsonpath "$.result.tools[4].name" == "get_schema_locations"
-jsonpath "$.result.tools[4].title" == "Get Schema Locations"
-jsonpath "$.result.tools[4].description" == "Return every URI exposed by a schema, including subschemas and anchors, with their parent and base URI relationships. The response carries per-pointer metadata and grows with the schema's pointer count, so substantial payloads are expected for large schemas"
+jsonpath "$.result.tools[4].name" == "get_locations"
+jsonpath "$.result.tools[4].title" == "Get Locations"
+jsonpath "$.result.tools[4].description" == "Return every URI exposed by a resource in the catalog, whether it is a JSON Schema or an OpenAPI description, with their parent and base URI relationships. A schema reports its schema resources, subschemas and anchors, while a description reports the Objects it holds beside the schema locations inside them. The response carries per-pointer metadata and grows with the pointer count, so substantial payloads are expected for large resources"
 jsonpath "$.result.tools[4].inputSchema.type" == "object"
-jsonpath "$.result.tools[4].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/request"
+jsonpath "$.result.tools[4].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/request"
 jsonpath "$.result.tools[4].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
 jsonpath "$.result.tools[4].outputSchema.type" == "object"
-jsonpath "$.result.tools[4].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/response"
-jsonpath "$.result.tools[4].annotations.title" == "Get Schema Locations"
+jsonpath "$.result.tools[4].outputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/response"
+jsonpath "$.result.tools[4].annotations.title" == "Get Locations"
 jsonpath "$.result.tools[4].annotations.readOnlyHint" == true
 jsonpath "$.result.tools[4].annotations.destructiveHint" == false
 jsonpath "$.result.tools[4].annotations.idempotentHint" == true

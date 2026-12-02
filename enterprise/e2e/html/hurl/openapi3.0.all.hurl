@@ -337,14 +337,14 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.valid" == true
 
 # A Schema Object is located as a resource under the URL that serves it
-GET {{base}}/self/v1/api/schemas/locations/openapi3.0/identifier
+GET {{base}}/self/v1/api/locations/openapi3.0/identifier
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/locations/response>; rel="describedby"
+Link: </self/v1/schemas/api/locations/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"

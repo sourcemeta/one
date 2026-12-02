@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sourcemeta One Locations API Response",
+  "description": "The response format for the frame locations API endpoint",
+  "examples": [
+    {
+      "static": {},
+      "dynamic": {}
+    }
+  ],
+  "type": "object",
+  "required": [ "static", "dynamic" ],
+  "properties": {
+    "dynamic": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "static": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/schemaLocation"
+        },
+        {
+          "$ref": "#/$defs/openapiObject"
+        }
+      ]
+    },
+    "schemaLocation": {
+      "type": "object",
+      "required": [
+        "parent",
+        "type",
+        "root",
+        "base",
+        "pointer",
+        "position",
+        "relativePointer",
+        "dialect",
+        "baseDialect",
+        "propertyName",
+        "orphan"
+      ],
+      "properties": {
+        "type": {
+          "enum": [ "resource", "anchor", "pointer", "subschema", "schema" ]
+        },
+        "base": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "uri"
+        },
+        "baseDialect": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "uri"
+        },
+        "defaultDialect": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "uri"
+        },
+        "dialect": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "uri"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "x-format-assertion": true,
+              "type": "string",
+              "format": "json-pointer"
+            }
+          ]
+        },
+        "pointer": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "json-pointer"
+        },
+        "position": {
+          "$ref": "../schemas/position.json"
+        },
+        "relativePointer": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "json-pointer"
+        },
+        "root": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "x-format-assertion": true,
+              "type": "string",
+              "format": "uri"
+            }
+          ]
+        },
+        "propertyName": {
+          "type": "boolean"
+        },
+        "orphan": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "openapiObject": {
+      "type": "object",
+      "required": [ "parent", "type", "pointer", "position" ],
+      "properties": {
+        "type": {
+          "enum": [
+            "openapi",
+            "path-item",
+            "parameter",
+            "request-body",
+            "response",
+            "example",
+            "header",
+            "link",
+            "callback",
+            "security-scheme",
+            "info",
+            "contact",
+            "license",
+            "server",
+            "server-variable",
+            "components",
+            "paths",
+            "operation",
+            "external-documentation",
+            "media-type",
+            "encoding",
+            "responses",
+            "tag",
+            "reference",
+            "oauth-flows",
+            "oauth-flow",
+            "security-requirement"
+          ]
+        },
+        "defaultDialect": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "uri"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "x-format-assertion": true,
+              "type": "string",
+              "format": "json-pointer"
+            }
+          ]
+        },
+        "pointer": {
+          "x-format-assertion": true,
+          "type": "string",
+          "format": "json-pointer"
+        },
+        "position": {
+          "$ref": "../schemas/position.json"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

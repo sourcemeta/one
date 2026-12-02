@@ -1451,27 +1451,142 @@ header "Vary" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
 
-# Nothing records the URIs an OpenAPI description answers to yet
-GET {{base}}/self/v1/api/schemas/locations/test/schemas/openapi-3-0
-HTTP 501
-Cache-Control: no-store
-Content-Type: application/problem+json
+# Every place an OpenAPI description exposes, which is where its Objects sit
+# together with the schema locations the Schema Objects inside them hold
+GET {{base}}/self/v1/api/locations/test/schemas/openapi-3-0
+HTTP 200
+Cache-Control: public, max-age=0, must-revalidate
+Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/error>; rel="describedby"
+Link: </self/v1/schemas/api/locations/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
 [Asserts]
-header "Vary" not exists
+header "Vary" == "Accept-Encoding"
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "ETag" exists
+header "Last-Modified" exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
-jsonpath "$.status" == 501
-jsonpath "$.type" == "urn:sourcemeta:one:openapi-description-unsupported"
-jsonpath "$.title" == "Not Implemented"
-jsonpath "$.detail" == "This operation is not supported on an OpenAPI description yet"
+jsonpath "$.static[*]" count == 12
+jsonpath "$.dynamic[*]" not exists
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].defaultDialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].parent" == null
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].pointer" == ""
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].type" == "openapi"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].position[0]" == 1
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].position[1]" == 1
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].position[2]" == 37
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0'].position[3]" == 1
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].parent" == ""
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].pointer" == "/components"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].type" == "components"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].position[0]" == 25
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].position[1]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].position[2]" == 36
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components'].position[3]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].base" == "{{base}}/test/schemas/openapi-3-0"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].baseDialect" == "http://json-schema.org/draft-04/schema#"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].defaultDialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].dialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].parent" == "/components"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].pointer" == "/components/schemas/Pet"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].relativePointer" == "/components/schemas/Pet"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].root" == null
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].type" == "schema"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].position[0]" == 27
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].position[1]" == 7
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].position[2]" == 34
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet'].position[3]" == 7
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].base" == "{{base}}/test/schemas/openapi-3-0"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].baseDialect" == "http://json-schema.org/draft-04/schema#"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].dialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].parent" == "/components/schemas/Pet"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].pointer" == "/components/schemas/Pet/properties/name"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].relativePointer" == "/components/schemas/Pet/properties/name"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].root" == null
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].type" == "subschema"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].position[0]" == 30
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].position[1]" == 11
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].position[2]" == 32
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/components/schemas/Pet/properties/name'].position[3]" == 11
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].parent" == ""
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].pointer" == "/info"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].type" == "info"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].position[0]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].position[1]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].position[2]" == 6
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/info'].position[3]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].parent" == ""
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].pointer" == "/paths"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].type" == "paths"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].position[0]" == 7
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].position[1]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].position[2]" == 24
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths'].position[3]" == 3
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].parent" == "/paths"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].pointer" == "/paths/~1pets"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].type" == "path-item"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].position[0]" == 8
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].position[1]" == 5
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].position[2]" == 23
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets'].position[3]" == 5
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].parent" == "/paths/~1pets"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].pointer" == "/paths/~1pets/get"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].type" == "operation"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].position[0]" == 9
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].position[1]" == 7
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].position[2]" == 22
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get'].position[3]" == 7
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].parent" == "/paths/~1pets/get"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].pointer" == "/paths/~1pets/get/responses"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].type" == "responses"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].position[0]" == 10
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].position[1]" == 9
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].position[2]" == 21
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses'].position[3]" == 9
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].parent" == "/paths/~1pets/get/responses"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].pointer" == "/paths/~1pets/get/responses/200"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].type" == "response"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].position[0]" == 11
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].position[1]" == 11
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].position[2]" == 20
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200'].position[3]" == 11
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].parent" == "/paths/~1pets/get/responses/200"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].pointer" == "/paths/~1pets/get/responses/200/content/application~1json"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].type" == "media-type"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].position[0]" == 14
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].position[1]" == 15
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].position[2]" == 18
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json'].position[3]" == 15
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].base" == "{{base}}/test/schemas/openapi-3-0"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].baseDialect" == "http://json-schema.org/draft-04/schema#"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].defaultDialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].dialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].parent" == "/paths/~1pets/get/responses/200/content/application~1json"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].pointer" == "/paths/~1pets/get/responses/200/content/application~1json/schema"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].relativePointer" == "/paths/~1pets/get/responses/200/content/application~1json/schema"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].root" == null
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].type" == "schema"
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].position" count == 4
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].position[0]" == 15
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].position[1]" == 17
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].position[2]" == 17
+jsonpath "$.static['{{base}}/test/schemas/openapi-3-0#/paths/~1pets/get/responses/200/content/application~1json/schema'].position[3]" == 17
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

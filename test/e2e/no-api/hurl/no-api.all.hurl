@@ -142,7 +142,7 @@ jsonpath "$.type" == "urn:sourcemeta:one:not-found"
 jsonpath "$.title" == "Not Found"
 jsonpath "$.detail" == "There is nothing at this URL"
 
-GET {{base}}/self/v1/api/schemas/locations/test/schemas/string
+GET {{base}}/self/v1/api/locations/test/schemas/string
 HTTP 404
 Cache-Control: no-store
 Content-Type: application/problem+json

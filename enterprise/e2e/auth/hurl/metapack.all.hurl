@@ -13,7 +13,7 @@ GET {{base}}/self/v1/api/dependents/private/secret
 HTTP 404
 Content-Type: application/problem+json
 
-GET {{base}}/self/v1/api/schemas/locations/private/secret
+GET {{base}}/self/v1/api/locations/private/secret
 HTTP 404
 Content-Type: application/problem+json
 
@@ -72,12 +72,12 @@ HTTP 200
 jsonpath "$.valid" == true
 
 # Locations of the apiKey schema also require the credential, then validate
-GET {{base}}/self/v1/api/schemas/locations/private/secret
+GET {{base}}/self/v1/api/locations/private/secret
 Authorization: Bearer primary-secret-key
 HTTP 200
 Cache-Control: private, max-age=0, must-revalidate
 Content-Type: application/json
-Link: </self/v1/schemas/api/schemas/locations/response>; rel="describedby"
+Link: </self/v1/schemas/api/locations/response>; rel="describedby"
 [Captures]
 private_locations: body
 private_locations_schema: header "Link" regex "<([^>]+)>"

@@ -95,47 +95,47 @@ jsonpath "$.result.resources[10].description" == "The response format for the di
 jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[10].size" == 4198
 jsonpath "$.result.resources[10].annotations.priority" == 0.0
-jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
-jsonpath "$.result.resources[11].name" == "Sourcemeta One Metadata API Response"
-jsonpath "$.result.resources[11].description" == "The response format for the resource metadata API endpoint"
+jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/api/locations/response"
+jsonpath "$.result.resources[11].name" == "Sourcemeta One Locations API Response"
+jsonpath "$.result.resources[11].description" == "The response format for the frame locations API endpoint"
 jsonpath "$.result.resources[11].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[11].size" == 2484
+jsonpath "$.result.resources[11].size" == 4367
 jsonpath "$.result.resources[11].annotations.priority" == 0.0
-jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
-jsonpath "$.result.resources[12].name" == "Sourcemeta One Playground Schema Trace API Request"
-jsonpath "$.result.resources[12].description" == "A JSON instance and the schema to trace its evaluation against"
+jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
+jsonpath "$.result.resources[12].name" == "Sourcemeta One Metadata API Response"
+jsonpath "$.result.resources[12].description" == "The response format for the resource metadata API endpoint"
 jsonpath "$.result.resources[12].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[12].size" == 1124
+jsonpath "$.result.resources[12].size" == 2484
 jsonpath "$.result.resources[12].annotations.priority" == 0.0
-jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
-jsonpath "$.result.resources[13].name" == "Sourcemeta One Playground Schema Trace API Response"
-jsonpath "$.result.resources[13].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
+jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
+jsonpath "$.result.resources[13].name" == "Sourcemeta One Playground Schema Trace API Request"
+jsonpath "$.result.resources[13].description" == "A JSON instance and the schema to trace its evaluation against"
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[13].size" == 501
+jsonpath "$.result.resources[13].size" == 1124
 jsonpath "$.result.resources[13].annotations.priority" == 0.0
-jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/positions/response"
-jsonpath "$.result.resources[14].name" == "Sourcemeta One Positions API Response"
-jsonpath "$.result.resources[14].description" == "The response format for the positions API endpoint"
+jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
+jsonpath "$.result.resources[14].name" == "Sourcemeta One Playground Schema Trace API Response"
+jsonpath "$.result.resources[14].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
 jsonpath "$.result.resources[14].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[14].size" == 421
+jsonpath "$.result.resources[14].size" == 501
 jsonpath "$.result.resources[14].annotations.priority" == 0.0
-jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
-jsonpath "$.result.resources[15].name" == "Sourcemeta One Schema Evaluate API Request"
-jsonpath "$.result.resources[15].description" == "The JSON instance to validate against a schema in the catalog"
+jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/positions/response"
+jsonpath "$.result.resources[15].name" == "Sourcemeta One Positions API Response"
+jsonpath "$.result.resources[15].description" == "The response format for the positions API endpoint"
 jsonpath "$.result.resources[15].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[15].size" == 417
+jsonpath "$.result.resources[15].size" == 421
 jsonpath "$.result.resources[15].annotations.priority" == 0.0
-jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
-jsonpath "$.result.resources[16].name" == "Sourcemeta One Schema Evaluate API Response"
-jsonpath "$.result.resources[16].description" == "The response format for the schema evaluation API endpoint"
+jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
+jsonpath "$.result.resources[16].name" == "Sourcemeta One Schema Evaluate API Request"
+jsonpath "$.result.resources[16].description" == "The JSON instance to validate against a schema in the catalog"
 jsonpath "$.result.resources[16].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[16].size" == 2138
+jsonpath "$.result.resources[16].size" == 417
 jsonpath "$.result.resources[16].annotations.priority" == 0.0
-jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/schemas/locations/response"
-jsonpath "$.result.resources[17].name" == "Sourcemeta One Schema Locations API Response"
-jsonpath "$.result.resources[17].description" == "The response format for the schema frame locations API endpoint"
+jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
+jsonpath "$.result.resources[17].name" == "Sourcemeta One Schema Evaluate API Response"
+jsonpath "$.result.resources[17].description" == "The response format for the schema evaluation API endpoint"
 jsonpath "$.result.resources[17].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[17].size" == 2391
+jsonpath "$.result.resources[17].size" == 2138
 jsonpath "$.result.resources[17].annotations.priority" == 0.0
 jsonpath "$.result.resources[18].uri" == "{{base}}/self/v1/schemas/api/schemas/output-error"
 jsonpath "$.result.resources[18].name" == "Sourcemeta One Schema Output Error"
@@ -376,41 +376,41 @@ jsonpath "$.result.resources[2].description" == "Get the health analysis and sco
 jsonpath "$.result.resources[2].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[2].size" == 395
 jsonpath "$.result.resources[2].annotations.priority" == 0.0
-jsonpath "$.result.resources[3].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
-jsonpath "$.result.resources[3].name" == "Sourcemeta One Metadata RPC Input"
-jsonpath "$.result.resources[3].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[3].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/request"
+jsonpath "$.result.resources[3].name" == "Sourcemeta One Locations RPC Input"
+jsonpath "$.result.resources[3].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[3].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[3].size" == 726
+jsonpath "$.result.resources[3].size" == 650
 jsonpath "$.result.resources[3].annotations.priority" == 0.0
-jsonpath "$.result.resources[4].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
-jsonpath "$.result.resources[4].name" == "Sourcemeta One Metadata RPC Output"
-jsonpath "$.result.resources[4].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[4].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/response"
+jsonpath "$.result.resources[4].name" == "Sourcemeta One Locations RPC Output"
+jsonpath "$.result.resources[4].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[4].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[4].size" == 997
+jsonpath "$.result.resources[4].size" == 405
 jsonpath "$.result.resources[4].annotations.priority" == 0.0
-jsonpath "$.result.resources[5].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
-jsonpath "$.result.resources[5].name" == "Sourcemeta One Positions RPC Input"
-jsonpath "$.result.resources[5].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[5].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
+jsonpath "$.result.resources[5].name" == "Sourcemeta One Metadata RPC Input"
+jsonpath "$.result.resources[5].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[5].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[5].size" == 658
+jsonpath "$.result.resources[5].size" == 726
 jsonpath "$.result.resources[5].annotations.priority" == 0.0
-jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
-jsonpath "$.result.resources[6].name" == "Sourcemeta One Positions RPC Output"
-jsonpath "$.result.resources[6].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
+jsonpath "$.result.resources[6].name" == "Sourcemeta One Metadata RPC Output"
+jsonpath "$.result.resources[6].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[6].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[6].size" == 415
+jsonpath "$.result.resources[6].size" == 997
 jsonpath "$.result.resources[6].annotations.priority" == 0.0
-jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/request"
-jsonpath "$.result.resources[7].name" == "Sourcemeta One Schema Locations RPC Input"
-jsonpath "$.result.resources[7].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
+jsonpath "$.result.resources[7].name" == "Sourcemeta One Positions RPC Input"
+jsonpath "$.result.resources[7].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[7].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[7].size" == 720
+jsonpath "$.result.resources[7].size" == 658
 jsonpath "$.result.resources[7].annotations.priority" == 0.0
-jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/response"
-jsonpath "$.result.resources[8].name" == "Sourcemeta One Schema Locations RPC Output"
-jsonpath "$.result.resources[8].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
+jsonpath "$.result.resources[8].name" == "Sourcemeta One Positions RPC Output"
+jsonpath "$.result.resources[8].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[8].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[8].size" == 471
+jsonpath "$.result.resources[8].size" == 415
 jsonpath "$.result.resources[8].annotations.priority" == 0.0
 jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[9].name" == "Sourcemeta One Schema Statistics RPC Input"
@@ -614,47 +614,47 @@ jsonpath "$.result.resources[13].description" == "The response format for the di
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[13].size" == 4198
 jsonpath "$.result.resources[13].annotations.priority" == 0.0
-jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
-jsonpath "$.result.resources[14].name" == "Sourcemeta One Metadata API Response"
-jsonpath "$.result.resources[14].description" == "The response format for the resource metadata API endpoint"
+jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/locations/response"
+jsonpath "$.result.resources[14].name" == "Sourcemeta One Locations API Response"
+jsonpath "$.result.resources[14].description" == "The response format for the frame locations API endpoint"
 jsonpath "$.result.resources[14].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[14].size" == 2484
+jsonpath "$.result.resources[14].size" == 4367
 jsonpath "$.result.resources[14].annotations.priority" == 0.0
-jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
-jsonpath "$.result.resources[15].name" == "Sourcemeta One Playground Schema Trace API Request"
-jsonpath "$.result.resources[15].description" == "A JSON instance and the schema to trace its evaluation against"
+jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
+jsonpath "$.result.resources[15].name" == "Sourcemeta One Metadata API Response"
+jsonpath "$.result.resources[15].description" == "The response format for the resource metadata API endpoint"
 jsonpath "$.result.resources[15].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[15].size" == 1124
+jsonpath "$.result.resources[15].size" == 2484
 jsonpath "$.result.resources[15].annotations.priority" == 0.0
-jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
-jsonpath "$.result.resources[16].name" == "Sourcemeta One Playground Schema Trace API Response"
-jsonpath "$.result.resources[16].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
+jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
+jsonpath "$.result.resources[16].name" == "Sourcemeta One Playground Schema Trace API Request"
+jsonpath "$.result.resources[16].description" == "A JSON instance and the schema to trace its evaluation against"
 jsonpath "$.result.resources[16].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[16].size" == 501
+jsonpath "$.result.resources[16].size" == 1124
 jsonpath "$.result.resources[16].annotations.priority" == 0.0
-jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/positions/response"
-jsonpath "$.result.resources[17].name" == "Sourcemeta One Positions API Response"
-jsonpath "$.result.resources[17].description" == "The response format for the positions API endpoint"
+jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
+jsonpath "$.result.resources[17].name" == "Sourcemeta One Playground Schema Trace API Response"
+jsonpath "$.result.resources[17].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
 jsonpath "$.result.resources[17].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[17].size" == 421
+jsonpath "$.result.resources[17].size" == 501
 jsonpath "$.result.resources[17].annotations.priority" == 0.0
-jsonpath "$.result.resources[18].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
-jsonpath "$.result.resources[18].name" == "Sourcemeta One Schema Evaluate API Request"
-jsonpath "$.result.resources[18].description" == "The JSON instance to validate against a schema in the catalog"
+jsonpath "$.result.resources[18].uri" == "{{base}}/self/v1/schemas/api/positions/response"
+jsonpath "$.result.resources[18].name" == "Sourcemeta One Positions API Response"
+jsonpath "$.result.resources[18].description" == "The response format for the positions API endpoint"
 jsonpath "$.result.resources[18].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[18].size" == 417
+jsonpath "$.result.resources[18].size" == 421
 jsonpath "$.result.resources[18].annotations.priority" == 0.0
-jsonpath "$.result.resources[19].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
-jsonpath "$.result.resources[19].name" == "Sourcemeta One Schema Evaluate API Response"
-jsonpath "$.result.resources[19].description" == "The response format for the schema evaluation API endpoint"
+jsonpath "$.result.resources[19].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
+jsonpath "$.result.resources[19].name" == "Sourcemeta One Schema Evaluate API Request"
+jsonpath "$.result.resources[19].description" == "The JSON instance to validate against a schema in the catalog"
 jsonpath "$.result.resources[19].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[19].size" == 2138
+jsonpath "$.result.resources[19].size" == 417
 jsonpath "$.result.resources[19].annotations.priority" == 0.0
-jsonpath "$.result.resources[20].uri" == "{{base}}/self/v1/schemas/api/schemas/locations/response"
-jsonpath "$.result.resources[20].name" == "Sourcemeta One Schema Locations API Response"
-jsonpath "$.result.resources[20].description" == "The response format for the schema frame locations API endpoint"
+jsonpath "$.result.resources[20].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
+jsonpath "$.result.resources[20].name" == "Sourcemeta One Schema Evaluate API Response"
+jsonpath "$.result.resources[20].description" == "The response format for the schema evaluation API endpoint"
 jsonpath "$.result.resources[20].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[20].size" == 2391
+jsonpath "$.result.resources[20].size" == 2138
 jsonpath "$.result.resources[20].annotations.priority" == 0.0
 jsonpath "$.result.resources[21].uri" == "{{base}}/self/v1/schemas/api/schemas/output-error"
 jsonpath "$.result.resources[21].name" == "Sourcemeta One Schema Output Error"
@@ -888,41 +888,41 @@ jsonpath "$.result.resources[5].description" == "Get the health analysis and sco
 jsonpath "$.result.resources[5].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[5].size" == 395
 jsonpath "$.result.resources[5].annotations.priority" == 0.0
-jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
-jsonpath "$.result.resources[6].name" == "Sourcemeta One Metadata RPC Input"
-jsonpath "$.result.resources[6].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/request"
+jsonpath "$.result.resources[6].name" == "Sourcemeta One Locations RPC Input"
+jsonpath "$.result.resources[6].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[6].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[6].size" == 726
+jsonpath "$.result.resources[6].size" == 650
 jsonpath "$.result.resources[6].annotations.priority" == 0.0
-jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
-jsonpath "$.result.resources[7].name" == "Sourcemeta One Metadata RPC Output"
-jsonpath "$.result.resources[7].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/response"
+jsonpath "$.result.resources[7].name" == "Sourcemeta One Locations RPC Output"
+jsonpath "$.result.resources[7].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[7].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[7].size" == 997
+jsonpath "$.result.resources[7].size" == 405
 jsonpath "$.result.resources[7].annotations.priority" == 0.0
-jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
-jsonpath "$.result.resources[8].name" == "Sourcemeta One Positions RPC Input"
-jsonpath "$.result.resources[8].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
+jsonpath "$.result.resources[8].name" == "Sourcemeta One Metadata RPC Input"
+jsonpath "$.result.resources[8].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[8].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[8].size" == 658
+jsonpath "$.result.resources[8].size" == 726
 jsonpath "$.result.resources[8].annotations.priority" == 0.0
-jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
-jsonpath "$.result.resources[9].name" == "Sourcemeta One Positions RPC Output"
-jsonpath "$.result.resources[9].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
+jsonpath "$.result.resources[9].name" == "Sourcemeta One Metadata RPC Output"
+jsonpath "$.result.resources[9].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[9].size" == 415
+jsonpath "$.result.resources[9].size" == 997
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
-jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/request"
-jsonpath "$.result.resources[10].name" == "Sourcemeta One Schema Locations RPC Input"
-jsonpath "$.result.resources[10].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
+jsonpath "$.result.resources[10].name" == "Sourcemeta One Positions RPC Input"
+jsonpath "$.result.resources[10].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[10].size" == 720
+jsonpath "$.result.resources[10].size" == 658
 jsonpath "$.result.resources[10].annotations.priority" == 0.0
-jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/response"
-jsonpath "$.result.resources[11].name" == "Sourcemeta One Schema Locations RPC Output"
-jsonpath "$.result.resources[11].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
+jsonpath "$.result.resources[11].name" == "Sourcemeta One Positions RPC Output"
+jsonpath "$.result.resources[11].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[11].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[11].size" == 471
+jsonpath "$.result.resources[11].size" == 415
 jsonpath "$.result.resources[11].annotations.priority" == 0.0
 jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[12].name" == "Sourcemeta One Schema Statistics RPC Input"
@@ -1114,47 +1114,47 @@ jsonpath "$.result.resources[11].description" == "The response format for the di
 jsonpath "$.result.resources[11].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[11].size" == 4198
 jsonpath "$.result.resources[11].annotations.priority" == 0.0
-jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
-jsonpath "$.result.resources[12].name" == "Sourcemeta One Metadata API Response"
-jsonpath "$.result.resources[12].description" == "The response format for the resource metadata API endpoint"
+jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/api/locations/response"
+jsonpath "$.result.resources[12].name" == "Sourcemeta One Locations API Response"
+jsonpath "$.result.resources[12].description" == "The response format for the frame locations API endpoint"
 jsonpath "$.result.resources[12].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[12].size" == 2484
+jsonpath "$.result.resources[12].size" == 4367
 jsonpath "$.result.resources[12].annotations.priority" == 0.0
-jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
-jsonpath "$.result.resources[13].name" == "Sourcemeta One Playground Schema Trace API Request"
-jsonpath "$.result.resources[13].description" == "A JSON instance and the schema to trace its evaluation against"
+jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/api/metadata/response"
+jsonpath "$.result.resources[13].name" == "Sourcemeta One Metadata API Response"
+jsonpath "$.result.resources[13].description" == "The response format for the resource metadata API endpoint"
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[13].size" == 1124
+jsonpath "$.result.resources[13].size" == 2484
 jsonpath "$.result.resources[13].annotations.priority" == 0.0
-jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
-jsonpath "$.result.resources[14].name" == "Sourcemeta One Playground Schema Trace API Response"
-jsonpath "$.result.resources[14].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
+jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
+jsonpath "$.result.resources[14].name" == "Sourcemeta One Playground Schema Trace API Request"
+jsonpath "$.result.resources[14].description" == "A JSON instance and the schema to trace its evaluation against"
 jsonpath "$.result.resources[14].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[14].size" == 501
+jsonpath "$.result.resources[14].size" == 1124
 jsonpath "$.result.resources[14].annotations.priority" == 0.0
-jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/positions/response"
-jsonpath "$.result.resources[15].name" == "Sourcemeta One Positions API Response"
-jsonpath "$.result.resources[15].description" == "The response format for the positions API endpoint"
+jsonpath "$.result.resources[15].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/response"
+jsonpath "$.result.resources[15].name" == "Sourcemeta One Playground Schema Trace API Response"
+jsonpath "$.result.resources[15].description" == "The response format for tracing evaluation against a schema supplied in the request, which is what tracing against a schema in the catalog returns"
 jsonpath "$.result.resources[15].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[15].size" == 421
+jsonpath "$.result.resources[15].size" == 501
 jsonpath "$.result.resources[15].annotations.priority" == 0.0
-jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
-jsonpath "$.result.resources[16].name" == "Sourcemeta One Schema Evaluate API Request"
-jsonpath "$.result.resources[16].description" == "The JSON instance to validate against a schema in the catalog"
+jsonpath "$.result.resources[16].uri" == "{{base}}/self/v1/schemas/api/positions/response"
+jsonpath "$.result.resources[16].name" == "Sourcemeta One Positions API Response"
+jsonpath "$.result.resources[16].description" == "The response format for the positions API endpoint"
 jsonpath "$.result.resources[16].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[16].size" == 417
+jsonpath "$.result.resources[16].size" == 421
 jsonpath "$.result.resources[16].annotations.priority" == 0.0
-jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
-jsonpath "$.result.resources[17].name" == "Sourcemeta One Schema Evaluate API Response"
-jsonpath "$.result.resources[17].description" == "The response format for the schema evaluation API endpoint"
+jsonpath "$.result.resources[17].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/request"
+jsonpath "$.result.resources[17].name" == "Sourcemeta One Schema Evaluate API Request"
+jsonpath "$.result.resources[17].description" == "The JSON instance to validate against a schema in the catalog"
 jsonpath "$.result.resources[17].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[17].size" == 2138
+jsonpath "$.result.resources[17].size" == 417
 jsonpath "$.result.resources[17].annotations.priority" == 0.0
-jsonpath "$.result.resources[18].uri" == "{{base}}/self/v1/schemas/api/schemas/locations/response"
-jsonpath "$.result.resources[18].name" == "Sourcemeta One Schema Locations API Response"
-jsonpath "$.result.resources[18].description" == "The response format for the schema frame locations API endpoint"
+jsonpath "$.result.resources[18].uri" == "{{base}}/self/v1/schemas/api/schemas/evaluate/response"
+jsonpath "$.result.resources[18].name" == "Sourcemeta One Schema Evaluate API Response"
+jsonpath "$.result.resources[18].description" == "The response format for the schema evaluation API endpoint"
 jsonpath "$.result.resources[18].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[18].size" == 2391
+jsonpath "$.result.resources[18].size" == 2138
 jsonpath "$.result.resources[18].annotations.priority" == 0.0
 jsonpath "$.result.resources[19].uri" == "{{base}}/self/v1/schemas/api/schemas/output-error"
 jsonpath "$.result.resources[19].name" == "Sourcemeta One Schema Output Error"
@@ -1388,41 +1388,41 @@ jsonpath "$.result.resources[3].description" == "Get the health analysis and sco
 jsonpath "$.result.resources[3].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[3].size" == 395
 jsonpath "$.result.resources[3].annotations.priority" == 0.0
-jsonpath "$.result.resources[4].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
-jsonpath "$.result.resources[4].name" == "Sourcemeta One Metadata RPC Input"
-jsonpath "$.result.resources[4].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[4].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/request"
+jsonpath "$.result.resources[4].name" == "Sourcemeta One Locations RPC Input"
+jsonpath "$.result.resources[4].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[4].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[4].size" == 726
+jsonpath "$.result.resources[4].size" == 650
 jsonpath "$.result.resources[4].annotations.priority" == 0.0
-jsonpath "$.result.resources[5].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
-jsonpath "$.result.resources[5].name" == "Sourcemeta One Metadata RPC Output"
-jsonpath "$.result.resources[5].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
+jsonpath "$.result.resources[5].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-locations/response"
+jsonpath "$.result.resources[5].name" == "Sourcemeta One Locations RPC Output"
+jsonpath "$.result.resources[5].description" == "Get metadata about every URI a resource in the catalog exposes"
 jsonpath "$.result.resources[5].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[5].size" == 997
+jsonpath "$.result.resources[5].size" == 405
 jsonpath "$.result.resources[5].annotations.priority" == 0.0
-jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
-jsonpath "$.result.resources[6].name" == "Sourcemeta One Positions RPC Input"
-jsonpath "$.result.resources[6].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[6].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/request"
+jsonpath "$.result.resources[6].name" == "Sourcemeta One Metadata RPC Input"
+jsonpath "$.result.resources[6].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[6].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[6].size" == 658
+jsonpath "$.result.resources[6].size" == 726
 jsonpath "$.result.resources[6].annotations.priority" == 0.0
-jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
-jsonpath "$.result.resources[7].name" == "Sourcemeta One Positions RPC Output"
-jsonpath "$.result.resources[7].description" == "Get line and column position information for every token in a resource"
+jsonpath "$.result.resources[7].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-metadata/response"
+jsonpath "$.result.resources[7].name" == "Sourcemeta One Metadata RPC Output"
+jsonpath "$.result.resources[7].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[7].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[7].size" == 415
+jsonpath "$.result.resources[7].size" == 997
 jsonpath "$.result.resources[7].annotations.priority" == 0.0
-jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/request"
-jsonpath "$.result.resources[8].name" == "Sourcemeta One Schema Locations RPC Input"
-jsonpath "$.result.resources[8].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[8].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
+jsonpath "$.result.resources[8].name" == "Sourcemeta One Positions RPC Input"
+jsonpath "$.result.resources[8].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[8].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[8].size" == 720
+jsonpath "$.result.resources[8].size" == 658
 jsonpath "$.result.resources[8].annotations.priority" == 0.0
-jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-locations/response"
-jsonpath "$.result.resources[9].name" == "Sourcemeta One Schema Locations RPC Output"
-jsonpath "$.result.resources[9].description" == "Get metadata about every URI associated with a schema, including schema resources, subschemas, and anchors"
+jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/response"
+jsonpath "$.result.resources[9].name" == "Sourcemeta One Positions RPC Output"
+jsonpath "$.result.resources[9].description" == "Get line and column position information for every token in a resource"
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[9].size" == 471
+jsonpath "$.result.resources[9].size" == 415
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
 jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[10].name" == "Sourcemeta One Schema Statistics RPC Input"
