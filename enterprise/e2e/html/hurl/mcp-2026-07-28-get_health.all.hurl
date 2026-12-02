@@ -377,82 +377,10 @@ jsonpath "$.id" == 403
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.structuredContent.score" == 60
-variable "text" jsonpath "$.score" == 60
-jsonpath "$.result.structuredContent.errors" count == 6
-variable "text" jsonpath "$.errors" count == 6
-jsonpath "$.result.structuredContent.errors[0].name" == "top_level_title"
-variable "text" jsonpath "$.errors[0].name" == "top_level_title"
-jsonpath "$.result.structuredContent.errors[0].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
-variable "text" jsonpath "$.errors[0].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
-jsonpath "$.result.structuredContent.errors[0].description" == null
-variable "text" jsonpath "$.errors[0].description" == null
-jsonpath "$.result.structuredContent.errors[0].custom" == false
-variable "text" jsonpath "$.errors[0].custom" == false
-jsonpath "$.result.structuredContent.errors[0].pointers" count == 1
-variable "text" jsonpath "$.errors[0].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[0].pointers[0]" == "/components/schemas/Any"
-variable "text" jsonpath "$.errors[0].pointers[0]" == "/components/schemas/Any"
-jsonpath "$.result.structuredContent.errors[1].name" == "top_level_description"
-variable "text" jsonpath "$.errors[1].name" == "top_level_description"
-jsonpath "$.result.structuredContent.errors[1].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
-variable "text" jsonpath "$.errors[1].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
-jsonpath "$.result.structuredContent.errors[1].description" == null
-variable "text" jsonpath "$.errors[1].description" == null
-jsonpath "$.result.structuredContent.errors[1].custom" == false
-variable "text" jsonpath "$.errors[1].custom" == false
-jsonpath "$.result.structuredContent.errors[1].pointers" count == 1
-variable "text" jsonpath "$.errors[1].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[1].pointers[0]" == "/components/schemas/Any"
-variable "text" jsonpath "$.errors[1].pointers[0]" == "/components/schemas/Any"
-jsonpath "$.result.structuredContent.errors[2].name" == "top_level_examples"
-variable "text" jsonpath "$.errors[2].name" == "top_level_examples"
-jsonpath "$.result.structuredContent.errors[2].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
-variable "text" jsonpath "$.errors[2].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
-jsonpath "$.result.structuredContent.errors[2].description" == null
-variable "text" jsonpath "$.errors[2].description" == null
-jsonpath "$.result.structuredContent.errors[2].custom" == false
-variable "text" jsonpath "$.errors[2].custom" == false
-jsonpath "$.result.structuredContent.errors[2].pointers" count == 1
-variable "text" jsonpath "$.errors[2].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[2].pointers[0]" == "/components/schemas/Any"
-variable "text" jsonpath "$.errors[2].pointers[0]" == "/components/schemas/Any"
-jsonpath "$.result.structuredContent.errors[3].name" == "top_level_title"
-variable "text" jsonpath "$.errors[3].name" == "top_level_title"
-jsonpath "$.result.structuredContent.errors[3].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
-variable "text" jsonpath "$.errors[3].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
-jsonpath "$.result.structuredContent.errors[3].description" == null
-variable "text" jsonpath "$.errors[3].description" == null
-jsonpath "$.result.structuredContent.errors[3].custom" == false
-variable "text" jsonpath "$.errors[3].custom" == false
-jsonpath "$.result.structuredContent.errors[3].pointers" count == 1
-variable "text" jsonpath "$.errors[3].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[3].pointers[0]" == "/components/schemas/Dog"
-variable "text" jsonpath "$.errors[3].pointers[0]" == "/components/schemas/Dog"
-jsonpath "$.result.structuredContent.errors[4].name" == "top_level_description"
-variable "text" jsonpath "$.errors[4].name" == "top_level_description"
-jsonpath "$.result.structuredContent.errors[4].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
-variable "text" jsonpath "$.errors[4].message" == "Set a non-empty description at the top level of the schema to explain what the definition is about in detail"
-jsonpath "$.result.structuredContent.errors[4].description" == null
-variable "text" jsonpath "$.errors[4].description" == null
-jsonpath "$.result.structuredContent.errors[4].custom" == false
-variable "text" jsonpath "$.errors[4].custom" == false
-jsonpath "$.result.structuredContent.errors[4].pointers" count == 1
-variable "text" jsonpath "$.errors[4].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[4].pointers[0]" == "/components/schemas/Dog"
-variable "text" jsonpath "$.errors[4].pointers[0]" == "/components/schemas/Dog"
-jsonpath "$.result.structuredContent.errors[5].name" == "top_level_examples"
-variable "text" jsonpath "$.errors[5].name" == "top_level_examples"
-jsonpath "$.result.structuredContent.errors[5].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
-variable "text" jsonpath "$.errors[5].message" == "Set a non-empty examples array at the top level of the schema to illustrate the expected data"
-jsonpath "$.result.structuredContent.errors[5].description" == null
-variable "text" jsonpath "$.errors[5].description" == null
-jsonpath "$.result.structuredContent.errors[5].custom" == false
-variable "text" jsonpath "$.errors[5].custom" == false
-jsonpath "$.result.structuredContent.errors[5].pointers" count == 1
-variable "text" jsonpath "$.errors[5].pointers" count == 1
-jsonpath "$.result.structuredContent.errors[5].pointers[0]" == "/components/schemas/Dog"
-variable "text" jsonpath "$.errors[5].pointers[0]" == "/components/schemas/Dog"
+jsonpath "$.result.structuredContent.score" == 100
+variable "text" jsonpath "$.score" == 100
+jsonpath "$.result.structuredContent.errors" count == 0
+variable "text" jsonpath "$.errors" count == 0
 jsonpath "$.result.resultType" == "complete"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"

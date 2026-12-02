@@ -52,7 +52,7 @@ jsonpath "$.entries[2].path" == "/self/"
 jsonpath "$.entries[3].name" == "test"
 jsonpath "$.entries[3].private" == false
 jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.entries[3].health" == 46
+jsonpath "$.entries[3].health" == 50
 jsonpath "$.entries[3].resources.schema" == 77
 jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.entries[3].path" == "/test/"
