@@ -1,3 +1,4 @@
+#include <sourcemeta/core/error.h>
 #include <sourcemeta/core/numeric.h>
 #include <sourcemeta/core/preprocessor.h>
 #include <sourcemeta/core/stacktrace.h>
@@ -6,17 +7,46 @@
 #include <sourcemeta/one/actions.h>
 
 #include <array>       // std::array
+#include <atomic>      // std::atomic
 #include <chrono>      // std::chrono::steady_clock, std::chrono::milliseconds
+#include <csignal>     // std::signal, SIGINT, SIGTERM
 #include <cstddef>     // std::size_t
-#include <cstdint>     // std::uint16_t
 #include <cstdio>      // std::setvbuf, stderr, _IOLBF
 #include <cstdlib>     // EXIT_FAILURE, EXIT_SUCCESS
 #include <filesystem>  // std::filesystem
 #include <iostream>    // std::cerr
 #include <limits>      // std::numeric_limits
+#include <optional>    // std::optional
 #include <print>       // std::println
 #include <string>      // std::string, std::to_string
 #include <string_view> // std::string_view
+#include <thread>      // std::this_thread
+#include <unistd.h>    // write, STDERR_FILENO
+
+// POSIX.1-2017 §2.4.3 limits signal handlers to a fixed function set,
+// and C++ only allows `std::atomic<T>::store` from one when the type
+// is lock-free. The vast majority of targets we care about make
+// `std::atomic<bool>` lock-free, but assert it at compile time so
+// porting to anything exotic fails loud instead of silently.
+static_assert(std::atomic<bool>::is_always_lock_free,
+              "The signal handler below stores into std::atomic<bool>, "
+              "which must be lock-free for the store to be "
+              "async-signal-safe on this target");
+
+// Whether a signal asking this process to go away has arrived. A server is a
+// library and may be one of several, so which signals end a process is for a
+// `main` to decide and not for one of them to take over
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+static std::atomic<bool> termination_requested{false};
+
+// POSIX.1-2017 §2.4.3: limited to the async-signal-safe set.
+// `write(2)` is on it, and an atomic store on a lock-free type is
+// safe in practice. No formatting, no allocation, no locks.
+static auto on_signal(int /* signal */) noexcept -> void {
+  constexpr std::string_view MESSAGE{"Terminating on requested signal\n"};
+  (void)::write(STDERR_FILENO, MESSAGE.data(), MESSAGE.size());
+  termination_requested.store(true, std::memory_order_release);
+}
 
 // TODO: Maybe we should merge this entire function into `Router`?
 static auto dispatch(sourcemeta::one::Router &actions,
@@ -112,30 +142,54 @@ auto main(int argc, char *argv[]) noexcept -> int {
     sourcemeta::one::Router actions{base, router,
                                     sourcemeta::one::CONSTRUCTORS};
 
-    const sourcemeta::one::HTTPServer server{
-        port,
-        [&actions, &router](sourcemeta::one::HTTPRequest &request,
-                            sourcemeta::one::HTTPResponse &response) {
-          dispatch(actions, router, request, response);
-        },
-        [timestamp_start](const std::uint16_t bound_port) {
-          const auto duration{
-              std::chrono::duration_cast<std::chrono::milliseconds>(
-                  std::chrono::steady_clock::now() - timestamp_start)};
-          sourcemeta::one::http_log("Listening on port " +
-                                    std::to_string(bound_port) + " in " +
-                                    std::to_string(duration.count()) + " ms");
-        },
-        [](const std::uint16_t requested_port) {
-          sourcemeta::one::http_log("Failed to listen on port " +
-                                    std::to_string(requested_port));
-        }};
+    // Owned before anything can be accepted. A caller that waits for the
+    // readiness line and then asks this process to go away would otherwise be
+    // able to land in the window before these are installed, where the default
+    // disposition kills it outright rather than letting it stop gracefully
+    std::signal(SIGINT, on_signal);
+    std::signal(SIGTERM, on_signal);
 
-    if (server.stopped_gracefully()) {
+    std::optional<sourcemeta::one::HTTPServer> server;
+    try {
+      server.emplace(
+          port, 0,
+          [&actions, &router](sourcemeta::one::HTTPRequest &request,
+                              sourcemeta::one::HTTPResponse &response) {
+            dispatch(actions, router, request, response);
+          });
+    } catch (const sourcemeta::one::HTTPServerListenError &error) {
+      sourcemeta::one::http_log("Failed to listen on port " +
+                                std::to_string(error.port()));
+      sourcemeta::one::http_log("The server could not start");
+      return EXIT_FAILURE;
+    } catch (const sourcemeta::core::Error &error) {
+      sourcemeta::one::http_log(error.what());
+      sourcemeta::one::http_log("The server could not start");
+      return EXIT_FAILURE;
+    }
+
+    const auto duration{std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - timestamp_start)};
+    sourcemeta::one::http_log("Listening on port " +
+                              std::to_string(server->port()) + " in " +
+                              std::to_string(duration.count()) + " ms");
+
+    // Poll on this thread so there is no separate watcher thread to
+    // schedule. Exits when a signal arrived or every worker has
+    // already gone on its own. The predicate is checked before
+    // each sleep so the failure path does not pay a poll tick.
+    while (!termination_requested.load(std::memory_order_acquire) &&
+           server->running()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds{50});
+    }
+
+    if (termination_requested.load(std::memory_order_acquire)) {
+      server->stop();
       sourcemeta::one::http_log("The server stopped gracefully");
       return EXIT_SUCCESS;
     }
-    sourcemeta::one::http_log("The server could not start");
+
+    sourcemeta::one::http_log("Every worker stopped on its own");
     return EXIT_FAILURE;
   } catch (const std::exception &error) {
     std::cerr << "unexpected error: " << error.what() << "\n";
