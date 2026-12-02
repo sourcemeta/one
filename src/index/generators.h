@@ -113,7 +113,7 @@ location_type_name(const sourcemeta::core::SchemaFrame::LocationType type)
 
 // Every location a schema frame holds, filed by the reference type that
 // reaches it
-auto collect_schema_locations(
+static auto collect_schema_locations(
     const sourcemeta::core::SchemaFrame &frame,
     const sourcemeta::core::PointerPositionTracker &tracker,
     sourcemeta::core::JSON &result) -> void {
@@ -166,9 +166,9 @@ auto collect_schema_locations(
 
 // Where the Object that holds another one sits, as the pointer the response
 // spells a parent with rather than the URI a frame keys it by
-auto openapi_parent_pointer(
-    const sourcemeta::core::OpenAPIFrame &frame,
-    const sourcemeta::core::OpenAPIFrame::Location &location)
+static auto
+openapi_parent_pointer(const sourcemeta::core::OpenAPIFrame &frame,
+                       const sourcemeta::core::OpenAPIFrame::Location &location)
     -> sourcemeta::core::JSON {
   if (!location.parent.has_value()) {
     return sourcemeta::core::JSON{nullptr};
@@ -184,10 +184,10 @@ auto openapi_parent_pointer(
 // account for. An Object that holds a schema is one place under two readings,
 // so the two meet in a single entry there, and nothing of a description is
 // reached dynamically
-auto merge_openapi_objects(
-    const sourcemeta::core::OpenAPIFrame &frame,
-    const sourcemeta::core::PointerPositionTracker &tracker,
-    sourcemeta::core::JSON &result) -> void {
+static auto
+merge_openapi_objects(const sourcemeta::core::OpenAPIFrame &frame,
+                      const sourcemeta::core::PointerPositionTracker &tracker,
+                      sourcemeta::core::JSON &result) -> void {
   auto &target{result.at("static")};
   for (const auto &location : frame.locations()) {
     const auto pointer{sourcemeta::core::to_string(location.second.pointer)};

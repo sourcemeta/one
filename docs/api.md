@@ -984,7 +984,7 @@ GET /self/v1/api/locations/{path}
     | `/static/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the document |
     | `/static/*/relativePointer` | String | For a schema location | The JSON Pointer rebased on the nearest enclosing schema resource. A Schema Object is one only once it declares an [`$id`](https://www.learnjsonschema.com/2020-12/core/id), so one that declares none reports the whole document pointer |
     | `/static/*/root` | String / Null | For a schema location | The root URI of the schema, null where the frame has none |
-    | `/static/*/type` | String | Yes | What sits here: `resource`, `anchor`, `pointer` or `subschema` for a schema location, or the name of the OpenAPI Object otherwise, such as `openapi`, `info`, `paths`, `path-item`, `operation` or `schema` |
+    | `/static/*/type` | String | Yes | What sits here. A schema location reports `resource`, `anchor`, `pointer` or `subschema`, except where it is a Schema Object of an OpenAPI Description, which reports `schema` whichever of those it would otherwise be. Anything else is the name of the OpenAPI Object, such as `openapi`, `info`, `paths`, `path-item` or `operation` |
     | `/static/*/position` | Array | Yes | The entry location positions |
     | `/static/*/position/0` | Integer | Yes | Starting line number |
     | `/static/*/position/1` | Integer | Yes | Starting column number |
@@ -1002,7 +1002,7 @@ GET /self/v1/api/locations/{path}
     | `/dynamic/*/pointer` | String | Yes | The JSON Pointer to this location from the root of the document |
     | `/dynamic/*/relativePointer` | String | For a schema location | The JSON Pointer rebased on the nearest enclosing schema resource. A Schema Object is one only once it declares an [`$id`](https://www.learnjsonschema.com/2020-12/core/id), so one that declares none reports the whole document pointer |
     | `/dynamic/*/root` | String / Null | For a schema location | The root URI of the schema, null where the frame has none |
-    | `/dynamic/*/type` | String | Yes | What sits here: `resource`, `anchor`, `pointer` or `subschema` for a schema location, or the name of the OpenAPI Object otherwise, such as `openapi`, `info`, `paths`, `path-item`, `operation` or `schema` |
+    | `/dynamic/*/type` | String | Yes | What sits here. A schema location reports `resource`, `anchor`, `pointer` or `subschema`, except where it is a Schema Object of an OpenAPI Description, which reports `schema` whichever of those it would otherwise be. Anything else is the name of the OpenAPI Object, such as `openapi`, `info`, `paths`, `path-item` or `operation` |
     | `/dynamic/*/position` | Array | Yes | The entry location positions |
     | `/dynamic/*/position/0` | Integer | Yes | Starting line number |
     | `/dynamic/*/position/1` | Integer | Yes | Starting column number |
