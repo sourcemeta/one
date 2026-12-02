@@ -731,11 +731,12 @@ struct GenerateHealth {
     // runs concurrently
     {
       auto &cache_entry{bundle_for(collection, resolver, callback)};
-      const auto result{cache_entry.bundle.check(
-          contents, sourcemeta::core::schema_walker,
-          [&callback, &resolver](const auto identifier) {
+      const sourcemeta::core::SchemaResolver schema_resolver{
+          [&callback, &resolver](
+              const auto identifier) -> std::optional<sourcemeta::core::JSON> {
             return resolver(identifier, callback);
-          },
+          }};
+      const sourcemeta::blaze::SchemaTransformer::Callback report_error{
           [&errors, &cache_entry](const auto &pointer, const auto &name,
                                   const auto &message, const auto &outcome,
                                   const bool) {
@@ -761,9 +762,27 @@ struct GenerateHealth {
 
             entry.assign("pointers", std::move(pointers));
             errors.push_back(std::move(entry));
-          },
-          schema_entry.dialect, action.data,
-          sourcemeta::core::JSON::String{LINT_EXCLUDE_KEYWORD})};
+          }};
+
+      // The Schema Objects of an OpenAPI description are schemas, so the
+      // linter that scores a schema scores them through the frame that
+      // locates them, rather than against the document as a whole
+      std::pair<bool, std::uint8_t> result;
+      if (schema_entry.kind == sourcemeta::one::LeafKind::OpenAPI) {
+        const sourcemeta::core::OpenAPIFrame frame{
+            contents, sourcemeta::core::schema_walker, schema_resolver,
+            action.data};
+        result = cache_entry.bundle.check(
+            contents, frame.schemas(), sourcemeta::core::schema_walker,
+            schema_resolver, report_error,
+            sourcemeta::core::JSON::String{LINT_EXCLUDE_KEYWORD});
+      } else {
+        result = cache_entry.bundle.check(
+            contents, sourcemeta::core::schema_walker, schema_resolver,
+            report_error, schema_entry.dialect, action.data,
+            sourcemeta::core::JSON::String{LINT_EXCLUDE_KEYWORD});
+      }
+
       report.assign("score", sourcemeta::core::to_json(result.second));
     }
 
@@ -1079,7 +1098,7 @@ struct GenerateURITemplateRoutes {
     constexpr std::string_view DEPENDENTS_SCHEMA{
         "/self/v1/schemas/api/dependents/response"};
     constexpr std::string_view HEALTH_SCHEMA{
-        "/self/v1/schemas/api/schemas/health/response"};
+        "/self/v1/schemas/api/health/response"};
     constexpr std::string_view LOCATIONS_SCHEMA{
         "/self/v1/schemas/api/schemas/locations/response"};
     constexpr std::string_view POSITIONS_SCHEMA{
@@ -1120,10 +1139,10 @@ struct GenerateURITemplateRoutes {
         "/self/v1/schemas/mcp/tools/call/get-dependents/request"};
     constexpr std::string_view GET_DEPENDENTS_RESPONSE_SCHEMA{
         "/self/v1/schemas/mcp/tools/call/get-dependents/response"};
-    constexpr std::string_view GET_SCHEMA_HEALTH_REQUEST_SCHEMA{
-        "/self/v1/schemas/mcp/tools/call/get-schema-health/request"};
-    constexpr std::string_view GET_SCHEMA_HEALTH_RESPONSE_SCHEMA{
-        "/self/v1/schemas/mcp/tools/call/get-schema-health/response"};
+    constexpr std::string_view GET_HEALTH_REQUEST_SCHEMA{
+        "/self/v1/schemas/mcp/tools/call/get-health/request"};
+    constexpr std::string_view GET_HEALTH_RESPONSE_SCHEMA{
+        "/self/v1/schemas/mcp/tools/call/get-health/response"};
     constexpr std::string_view GET_SCHEMA_LOCATIONS_REQUEST_SCHEMA{
         "/self/v1/schemas/mcp/tools/call/get-schema-locations/request"};
     constexpr std::string_view GET_SCHEMA_LOCATIONS_RESPONSE_SCHEMA{
@@ -1226,12 +1245,12 @@ struct GenerateURITemplateRoutes {
           std::to_array<sourcemeta::core::URITemplateRouter::Argument>(
               {{"responseSchema", std::string_view{HEALTH_SCHEMA}},
                {"mcpRequestSchema",
-                std::string_view{GET_SCHEMA_HEALTH_REQUEST_SCHEMA}},
+                std::string_view{GET_HEALTH_REQUEST_SCHEMA}},
                {"mcpResponseSchema",
-                std::string_view{GET_SCHEMA_HEALTH_RESPONSE_SCHEMA}},
+                std::string_view{GET_HEALTH_RESPONSE_SCHEMA}},
                {"errorSchema", std::string_view{ERROR_SCHEMA}}})};
-      router.add(sourcemeta::one::ENDPOINT_SCHEMA_HEALTH, "get_schema_health",
-                 next_id++, sourcemeta::one::ACTION_TYPE_GET_SCHEMA_HEALTH_V1,
+      router.add(sourcemeta::one::ENDPOINT_RESOURCE_HEALTH, "get_health",
+                 next_id++, sourcemeta::one::ACTION_TYPE_GET_HEALTH_V1,
                  health_arguments);
 
       const auto locations_arguments{

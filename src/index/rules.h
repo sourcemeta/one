@@ -64,9 +64,9 @@ enum : BuildPlan::Action::Type {
 enum : BuildPlan::Type { MODE_HEADLESS, MODE_FULL, MODE_EXPERIMENTAL };
 
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
-inline constexpr std::size_t INDEX_LEAF_RULES{26};
+inline constexpr std::size_t INDEX_LEAF_RULES{27};
 #else
-inline constexpr std::size_t INDEX_LEAF_RULES{19};
+inline constexpr std::size_t INDEX_LEAF_RULES{20};
 #endif
 
 inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
@@ -221,6 +221,24 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependency_count = 2,
          .kind = LeafKind::Schema},
 
+        {.action = ACTION_HEALTH,
+         .base = 0,
+         .filename = "health.metapack",
+         .gate = TargetGate::Always,
+         .dirty = DirtyOverride::Normal,
+         .is_root = false,
+         .combine_only = false,
+         .container_target = false,
+         .tracks_dependencies = false,
+         .dependencies = {{{.source = DependencySource::Base,
+                            .base = 0,
+                            .filename = "data.metapack"},
+                           {.source = DependencySource::Base,
+                            .base = 0,
+                            .filename = "dependencies.metapack"}}},
+         .dependency_count = 2,
+         .kind = LeafKind::OpenAPI},
+
         {.action = ACTION_BUNDLE,
          .base = 0,
          .filename = "bundle.metapack",
@@ -346,6 +364,9 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .filename = "data.metapack"},
                            {.source = DependencySource::Base,
                             .base = 0,
+                            .filename = "health.metapack"},
+                           {.source = DependencySource::Base,
+                            .base = 0,
                             .filename = "dependencies.metapack"},
                            {.source = DependencySource::Base,
                             .base = 0,
@@ -353,7 +374,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                            {.source = DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "authentication.bin"}}},
-         .dependency_count = 4,
+         .dependency_count = 5,
          .kind = LeafKind::OpenAPI},
 
         {.action = ACTION_DEPENDENTS,

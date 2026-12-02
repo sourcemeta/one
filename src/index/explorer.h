@@ -711,12 +711,12 @@ struct GenerateOpenAPIMetadata {
                       const sourcemeta::one::Configuration &,
                       const sourcemeta::core::JSON &) -> void {
     const auto &resolver_entry{resolver.entry(action.data)};
-    assert(action.dependencies.size() == 4);
+    assert(action.dependencies.size() == 5);
     sourcemeta::core::FileView data_view{action.dependencies.front()};
     const auto data_parsed{sourcemeta::core::metapack_parse(data_view)};
     assert(data_parsed.has_value());
     const auto data_bytes{data_parsed->header->content_bytes};
-    sourcemeta::core::FileView bundle_view{action.dependencies.at(2)};
+    sourcemeta::core::FileView bundle_view{action.dependencies.at(3)};
     const auto bundle_parsed{sourcemeta::core::metapack_parse(bundle_view)};
     assert(bundle_parsed.has_value());
     const auto bundle_bytes{bundle_parsed->header->content_bytes};
@@ -775,10 +775,11 @@ struct GenerateOpenAPIMetadata {
       result.assign("description", sourcemeta::core::JSON{description->trim()});
     }
 
-    // Framing, Schema Object validation against the dialect and bundling all
-    // hold before any of this is written, so there is no check left to lower
-    // this until linting arrives
-    result.assign("health", sourcemeta::core::JSON{100});
+    const auto health_option{
+        sourcemeta::core::metapack_read_json(action.dependencies.at(1))};
+    assert(health_option.has_value());
+    const auto &health{health_option.value()};
+    result.assign("health", health.at("score"));
     // What a document that is no schema answers to the questions a schema
     // answers about itself
     result.assign("metaschema", sourcemeta::core::JSON{false});
@@ -788,7 +789,7 @@ struct GenerateOpenAPIMetadata {
 #endif
 
     const auto dependencies_option{
-        sourcemeta::core::metapack_read_json(action.dependencies.at(1))};
+        sourcemeta::core::metapack_read_json(action.dependencies.at(2))};
     assert(dependencies_option.has_value());
     result.assign("dependencies", sourcemeta::core::to_json(
                                       dependencies_option.value().size()));
@@ -809,7 +810,7 @@ struct GenerateOpenAPIMetadata {
                   make_breadcrumb(resolver_entry.relative_path, false));
 
     const sourcemeta::one::Authentication::Table authentication{
-        action.dependencies.at(3)};
+        action.dependencies.at(4)};
     result.assign("private",
                   make_private(authentication, result.at("path").to_string()));
 

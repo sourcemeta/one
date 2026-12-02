@@ -34,7 +34,7 @@ jsonpath "$.dialect" == "tag:spec.openapis.org,2024-10-18:oas/3.0/dialect"
 jsonpath "$.baseDialect" == "http://json-schema.org/draft-04/schema#"
 jsonpath "$.title" == "Petstore"
 jsonpath "$.description" not exists
-jsonpath "$.health" == 100
+jsonpath "$.health" == 34
 jsonpath "$.dependencies" == 0
 jsonpath "$.alert" == null
 jsonpath "$.priority" == 50
@@ -87,7 +87,7 @@ jsonpath "$.conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.dialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
 jsonpath "$.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
 jsonpath "$.title" == "Petstore in full"
-jsonpath "$.health" == 100
+jsonpath "$.health" == 28
 jsonpath "$.dependencies" == 0
 jsonpath "$.private" == false
 

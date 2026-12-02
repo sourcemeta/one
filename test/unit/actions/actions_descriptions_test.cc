@@ -70,11 +70,13 @@ TEST(jsonschema_trace_v1) {
                 "per-step detail is required"});
 }
 
-TEST(get_schema_health_v1) {
+TEST(get_health_v1) {
   EXPECT_EQ(sourcemeta::one::action_description(
-                sourcemeta::one::ACTION_TYPE_GET_SCHEMA_HEALTH_V1),
-            std::string_view{"Return the lint health score (0 to 100) and "
-                             "any lint findings for a schema in the catalog"});
+                sourcemeta::one::ACTION_TYPE_GET_HEALTH_V1),
+            std::string_view{
+                "Return the lint health score (0 to 100) and any lint "
+                "findings for a resource in the catalog, whether it is a "
+                "JSON Schema or an OpenAPI description"});
 }
 
 TEST(get_schema_locations_v1) {

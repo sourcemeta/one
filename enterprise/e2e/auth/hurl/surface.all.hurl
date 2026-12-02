@@ -199,11 +199,11 @@ jsonpath "$.valid" == true
 
 # The lock does not bleed past its segment boundary: the sibling machine API
 # answers a public schema's health to anonymous callers
-GET {{base}}/self/v1/api/schemas/health/public/string
+GET {{base}}/self/v1/api/health/public/string
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
 [Captures]

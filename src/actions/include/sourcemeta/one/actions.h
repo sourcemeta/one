@@ -25,7 +25,7 @@ namespace sourcemeta::one {
   X(SCHEMA_ARTIFACT_V1, ActionServeSchemaArtifactV1, "schema_artifact_v1")     \
   X(EXPLORER_ARTIFACT_V1, ActionServeExplorerArtifactV1,                       \
     "explorer_artifact_v1")                                                    \
-  X(GET_SCHEMA_HEALTH_V1, ActionGetSchemaHealthV1, "get_schema_health_v1")     \
+  X(GET_HEALTH_V1, ActionGetHealthV1, "get_health_v1")                         \
   X(GET_SCHEMA_LOCATIONS_V1, ActionGetSchemaLocationsV1,                       \
     "get_schema_locations_v1")                                                 \
   X(GET_POSITIONS_V1, ActionGetPositionsV1, "get_positions_v1")                \

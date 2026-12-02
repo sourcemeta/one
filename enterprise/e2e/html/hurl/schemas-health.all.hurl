@@ -1,11 +1,11 @@
-GET {{base}}/self/v1/api/schemas/health/test/object
+GET {{base}}/self/v1/api/health/test/object
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
@@ -41,14 +41,14 @@ jsonpath "$.valid" == true
 
 # A rule scoped to the top level reports the schema document alone, so the
 # nested mapping that breaks the same constraint is left out
-GET {{base}}/self/v1/api/schemas/health/test/jsonld/product
+GET {{base}}/self/v1/api/health/test/jsonld/product
 Accept: application/json
 HTTP 200
 Cache-Control: public, max-age=0, must-revalidate
 Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/schemas/health/response>; rel="describedby"
+Link: </self/v1/schemas/api/health/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"

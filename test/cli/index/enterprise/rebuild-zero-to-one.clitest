@@ -30,14 +30,14 @@ WRITE expected.txt UNTIL EOF
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/dependency-edge.json (#5)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/dependents/response.json (#6)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/error.json (#7)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/list/response.json (#8)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/metadata/response.json (#9)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/request.json (#10)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/response.json (#11)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/positions/response.json (#12)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/request.json (#13)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/response.json (#14)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/health/response.json (#15)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/health/response.json (#8)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/list/response.json (#9)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/metadata/response.json (#10)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/request.json (#11)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/response.json (#12)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/positions/response.json (#13)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/request.json (#14)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/response.json (#15)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/locations/response.json (#16)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/output-error.json (#17)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/position.json (#18)
@@ -72,12 +72,12 @@ WRITE expected.txt UNTIL EOF
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependencies/response.json (#47)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependents/request.json (#48)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependents/response.json (#49)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/request.json (#50)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/response.json (#51)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/request.json (#52)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/response.json (#53)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-health/request.json (#54)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-health/response.json (#55)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-health/request.json (#50)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-health/response.json (#51)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/request.json (#52)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/response.json (#53)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/request.json (#54)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/response.json (#55)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-locations/request.json (#56)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-locations/response.json (#57)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-stats/request.json (#58)
@@ -103,14 +103,14 @@ WRITE expected.txt UNTIL EOF
 2> (  6%) Resolving: self/v1/schemas/api/dependency-edge.json
 2> (  8%) Resolving: self/v1/schemas/api/dependents/response.json
 2> (  9%) Resolving: self/v1/schemas/api/error.json
-2> ( 10%) Resolving: self/v1/schemas/api/list/response.json
-2> ( 12%) Resolving: self/v1/schemas/api/metadata/response.json
-2> ( 13%) Resolving: self/v1/schemas/api/playground/schemas/trace/request.json
-2> ( 15%) Resolving: self/v1/schemas/api/playground/schemas/trace/response.json
-2> ( 16%) Resolving: self/v1/schemas/api/positions/response.json
-2> ( 17%) Resolving: self/v1/schemas/api/schemas/evaluate/request.json
-2> ( 19%) Resolving: self/v1/schemas/api/schemas/evaluate/response.json
-2> ( 20%) Resolving: self/v1/schemas/api/schemas/health/response.json
+2> ( 10%) Resolving: self/v1/schemas/api/health/response.json
+2> ( 12%) Resolving: self/v1/schemas/api/list/response.json
+2> ( 13%) Resolving: self/v1/schemas/api/metadata/response.json
+2> ( 15%) Resolving: self/v1/schemas/api/playground/schemas/trace/request.json
+2> ( 16%) Resolving: self/v1/schemas/api/playground/schemas/trace/response.json
+2> ( 17%) Resolving: self/v1/schemas/api/positions/response.json
+2> ( 19%) Resolving: self/v1/schemas/api/schemas/evaluate/request.json
+2> ( 20%) Resolving: self/v1/schemas/api/schemas/evaluate/response.json
 2> ( 21%) Resolving: self/v1/schemas/api/schemas/locations/response.json
 2> ( 23%) Resolving: self/v1/schemas/api/schemas/output-error.json
 2> ( 24%) Resolving: self/v1/schemas/api/schemas/position.json
@@ -145,12 +145,12 @@ WRITE expected.txt UNTIL EOF
 2> ( 64%) Resolving: self/v1/schemas/mcp/tools/call/get-dependencies/response.json
 2> ( 65%) Resolving: self/v1/schemas/mcp/tools/call/get-dependents/request.json
 2> ( 67%) Resolving: self/v1/schemas/mcp/tools/call/get-dependents/response.json
-2> ( 68%) Resolving: self/v1/schemas/mcp/tools/call/get-metadata/request.json
-2> ( 69%) Resolving: self/v1/schemas/mcp/tools/call/get-metadata/response.json
-2> ( 71%) Resolving: self/v1/schemas/mcp/tools/call/get-positions/request.json
-2> ( 72%) Resolving: self/v1/schemas/mcp/tools/call/get-positions/response.json
-2> ( 73%) Resolving: self/v1/schemas/mcp/tools/call/get-schema-health/request.json
-2> ( 75%) Resolving: self/v1/schemas/mcp/tools/call/get-schema-health/response.json
+2> ( 68%) Resolving: self/v1/schemas/mcp/tools/call/get-health/request.json
+2> ( 69%) Resolving: self/v1/schemas/mcp/tools/call/get-health/response.json
+2> ( 71%) Resolving: self/v1/schemas/mcp/tools/call/get-metadata/request.json
+2> ( 72%) Resolving: self/v1/schemas/mcp/tools/call/get-metadata/response.json
+2> ( 73%) Resolving: self/v1/schemas/mcp/tools/call/get-positions/request.json
+2> ( 75%) Resolving: self/v1/schemas/mcp/tools/call/get-positions/response.json
 2> ( 76%) Resolving: self/v1/schemas/mcp/tools/call/get-schema-locations/request.json
 2> ( 78%) Resolving: self/v1/schemas/mcp/tools/call/get-schema-locations/response.json
 2> ( 79%) Resolving: self/v1/schemas/mcp/tools/call/get-schema-stats/request.json
@@ -182,6 +182,7 @@ WRITE expected.txt UNTIL EOF
 2> (  0%) Producing: schemas/self/v1/schemas/api/dependency-edge/%/data.metapack
 2> (  0%) Producing: schemas/self/v1/schemas/api/dependents/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/error/%/data.metapack
+2> (  1%) Producing: schemas/self/v1/schemas/api/health/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/list/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/metadata/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/data.metapack
@@ -189,7 +190,6 @@ WRITE expected.txt UNTIL EOF
 2> (  1%) Producing: schemas/self/v1/schemas/api/positions/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/data.metapack
-2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/output-error/%/data.metapack
 2> (  1%) Producing: schemas/self/v1/schemas/api/schemas/position/%/data.metapack
@@ -224,12 +224,12 @@ WRITE expected.txt UNTIL EOF
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependencies/response/%/data.metapack
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/request/%/data.metapack
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/data.metapack
+2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/data.metapack
+2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/data.metapack
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/data.metapack
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/data.metapack
 2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/data.metapack
-2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/data.metapack
-2> (  4%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data.metapack
-2> (  5%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data.metapack
+2> (  5%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/data.metapack
 2> (  5%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/data.metapack
 2> (  5%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/response/%/data.metapack
 2> (  5%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-stats/request/%/data.metapack
@@ -277,6 +277,10 @@ WRITE expected.txt UNTIL EOF
 2> (  8%) Producing: schemas/self/v1/schemas/api/error/%/locations.metapack
 2> (  8%) Producing: schemas/self/v1/schemas/api/error/%/positions.metapack
 2> (  8%) Producing: schemas/self/v1/schemas/api/error/%/stats.metapack
+2> (  9%) Producing: schemas/self/v1/schemas/api/health/response/%/dependencies.metapack
+2> (  9%) Producing: schemas/self/v1/schemas/api/health/response/%/locations.metapack
+2> (  9%) Producing: schemas/self/v1/schemas/api/health/response/%/positions.metapack
+2> (  9%) Producing: schemas/self/v1/schemas/api/health/response/%/stats.metapack
 2> (  9%) Producing: schemas/self/v1/schemas/api/list/response/%/dependencies.metapack
 2> (  9%) Producing: schemas/self/v1/schemas/api/list/response/%/locations.metapack
 2> (  9%) Producing: schemas/self/v1/schemas/api/list/response/%/positions.metapack
@@ -285,10 +289,10 @@ WRITE expected.txt UNTIL EOF
 2> (  9%) Producing: schemas/self/v1/schemas/api/metadata/response/%/locations.metapack
 2> (  9%) Producing: schemas/self/v1/schemas/api/metadata/response/%/positions.metapack
 2> (  9%) Producing: schemas/self/v1/schemas/api/metadata/response/%/stats.metapack
-2> (  9%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/dependencies.metapack
-2> (  9%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/locations.metapack
-2> (  9%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/positions.metapack
-2> (  9%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/stats.metapack
+2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/dependencies.metapack
+2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/locations.metapack
+2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/positions.metapack
+2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/stats.metapack
 2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/dependencies.metapack
 2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/locations.metapack
 2> ( 10%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/positions.metapack
@@ -297,18 +301,14 @@ WRITE expected.txt UNTIL EOF
 2> ( 10%) Producing: schemas/self/v1/schemas/api/positions/response/%/locations.metapack
 2> ( 10%) Producing: schemas/self/v1/schemas/api/positions/response/%/positions.metapack
 2> ( 10%) Producing: schemas/self/v1/schemas/api/positions/response/%/stats.metapack
-2> ( 10%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/dependencies.metapack
-2> ( 10%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/locations.metapack
-2> ( 10%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/positions.metapack
-2> ( 10%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/stats.metapack
+2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/dependencies.metapack
+2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/locations.metapack
+2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/positions.metapack
+2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/stats.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/dependencies.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/locations.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/positions.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/stats.metapack
-2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/dependencies.metapack
-2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/locations.metapack
-2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/positions.metapack
-2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/stats.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/dependencies.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/locations.metapack
 2> ( 11%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/positions.metapack
@@ -445,30 +445,30 @@ WRITE expected.txt UNTIL EOF
 2> ( 22%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/locations.metapack
 2> ( 22%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/positions.metapack
 2> ( 22%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/stats.metapack
-2> ( 22%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/dependencies.metapack
+2> ( 22%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/dependencies.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/locations.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/positions.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/stats.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/dependencies.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/locations.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/positions.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/stats.metapack
+2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/dependencies.metapack
 2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/locations.metapack
 2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/positions.metapack
 2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/stats.metapack
 2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/dependencies.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/locations.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/positions.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/stats.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/dependencies.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/locations.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/positions.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/stats.metapack
-2> ( 23%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependencies.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/locations.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/positions.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/stats.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/dependencies.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/locations.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/positions.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/stats.metapack
+2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependencies.metapack
 2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/locations.metapack
 2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/positions.metapack
 2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/stats.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependencies.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/locations.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/positions.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/stats.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependencies.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/locations.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/positions.metapack
-2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/stats.metapack
 2> ( 24%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/dependencies.metapack
 2> ( 25%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/locations.metapack
 2> ( 25%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/positions.metapack
@@ -555,6 +555,8 @@ WRITE expected.txt UNTIL EOF
 2> ( 31%) Producing: schemas/self/v1/schemas/api/dependents/response/%/health.metapack
 2> ( 31%) Producing: schemas/self/v1/schemas/api/error/%/bundle.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/error/%/health.metapack
+2> ( 32%) Producing: schemas/self/v1/schemas/api/health/response/%/bundle.metapack
+2> ( 32%) Producing: schemas/self/v1/schemas/api/health/response/%/health.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/list/response/%/health.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/metadata/response/%/bundle.metapack
@@ -564,13 +566,11 @@ WRITE expected.txt UNTIL EOF
 2> ( 32%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/bundle.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/health.metapack
 2> ( 32%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle.metapack
-2> ( 32%) Producing: schemas/self/v1/schemas/api/positions/response/%/health.metapack
-2> ( 32%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/bundle.metapack
+2> ( 33%) Producing: schemas/self/v1/schemas/api/positions/response/%/health.metapack
+2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/bundle.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/health.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/health.metapack
-2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/bundle.metapack
-2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/health.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/bundle.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/health.metapack
 2> ( 33%) Producing: schemas/self/v1/schemas/api/schemas/output-error/%/bundle.metapack
@@ -639,6 +639,10 @@ WRITE expected.txt UNTIL EOF
 2> ( 38%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/request/%/health.metapack
 2> ( 38%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/bundle.metapack
 2> ( 38%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/health.metapack
+2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle.metapack
+2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/health.metapack
+2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle.metapack
+2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/health.metapack
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle.metapack
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/health.metapack
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle.metapack
@@ -647,10 +651,6 @@ WRITE expected.txt UNTIL EOF
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/health.metapack
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle.metapack
 2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/health.metapack
-2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle.metapack
-2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/health.metapack
-2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle.metapack
-2> ( 39%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/health.metapack
 2> ( 40%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/bundle.metapack
 2> ( 40%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/health.metapack
 2> ( 40%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/response/%/bundle.metapack
@@ -694,14 +694,14 @@ WRITE expected.txt UNTIL EOF
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/dependency-edge/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/dependents/response/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/error/%/metadata.metapack
+2> ( 43%) Producing: explorer/public/self/v1/schemas/api/health/response/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/list/response/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/metadata/response/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/trace/request/%/metadata.metapack
 2> ( 43%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/trace/response/%/metadata.metapack
-2> ( 43%) Producing: explorer/public/self/v1/schemas/api/positions/response/%/metadata.metapack
+2> ( 44%) Producing: explorer/public/self/v1/schemas/api/positions/response/%/metadata.metapack
 2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/request/%/metadata.metapack
 2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/metadata.metapack
-2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/health/response/%/metadata.metapack
 2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/locations/response/%/metadata.metapack
 2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/output-error/%/metadata.metapack
 2> ( 44%) Producing: explorer/public/self/v1/schemas/api/schemas/position/%/metadata.metapack
@@ -736,12 +736,12 @@ WRITE expected.txt UNTIL EOF
 2> ( 46%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependencies/response/%/metadata.metapack
 2> ( 46%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/request/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/metadata.metapack
+2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/metadata.metapack
+2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/request/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/response/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/request/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/metadata.metapack
-2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/metadata.metapack
-2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/response/%/metadata.metapack
 2> ( 47%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-stats/request/%/metadata.metapack
@@ -802,54 +802,54 @@ WRITE expected.txt UNTIL EOF
 2> ( 52%) Producing: schemas/self/v1/schemas/api/error/%/bundle-openapi3.1.metapack
 2> ( 52%) Producing: schemas/self/v1/schemas/api/error/%/bundle-openapi3.2.metapack
 2> ( 52%) Producing: schemas/self/v1/schemas/api/error/%/editor.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/blaze-exhaustive.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/blaze-fast.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-2020-12.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-openapi3.1.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-openapi3.2.metapack
-2> ( 52%) Producing: schemas/self/v1/schemas/api/list/response/%/editor.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/blaze-exhaustive.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/blaze-fast.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/bundle-2020-12.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.1.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.2.metapack
+2> ( 52%) Producing: schemas/self/v1/schemas/api/health/response/%/editor.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/blaze-exhaustive.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/blaze-fast.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-2020-12.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-openapi3.1.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/bundle-openapi3.2.metapack
+2> ( 53%) Producing: schemas/self/v1/schemas/api/list/response/%/editor.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/blaze-exhaustive.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/blaze-fast.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/bundle-2020-12.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/bundle-openapi3.1.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/bundle-openapi3.2.metapack
 2> ( 53%) Producing: schemas/self/v1/schemas/api/metadata/response/%/editor.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/blaze-exhaustive.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/blaze-fast.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-2020-12.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-openapi3.1.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-openapi3.2.metapack
-2> ( 53%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/editor.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/blaze-exhaustive.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/blaze-fast.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-2020-12.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-openapi3.1.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/bundle-openapi3.2.metapack
+2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/request/%/editor.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/blaze-exhaustive.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/blaze-fast.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/bundle-2020-12.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/bundle-openapi3.1.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/bundle-openapi3.2.metapack
 2> ( 54%) Producing: schemas/self/v1/schemas/api/playground/schemas/trace/response/%/editor.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/blaze-exhaustive.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/blaze-fast.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-2020-12.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-openapi3.1.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-openapi3.2.metapack
-2> ( 54%) Producing: schemas/self/v1/schemas/api/positions/response/%/editor.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/blaze-exhaustive.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/blaze-fast.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-2020-12.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-openapi3.1.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/bundle-openapi3.2.metapack
+2> ( 55%) Producing: schemas/self/v1/schemas/api/positions/response/%/editor.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/blaze-exhaustive.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/blaze-fast.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/bundle-2020-12.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/bundle-openapi3.1.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/bundle-openapi3.2.metapack
 2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/request/%/editor.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/blaze-exhaustive.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/blaze-fast.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-2020-12.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-openapi3.1.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-openapi3.2.metapack
-2> ( 55%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/editor.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/blaze-exhaustive.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/blaze-fast.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/bundle-2020-12.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.1.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.2.metapack
-2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/health/response/%/editor.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/blaze-exhaustive.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/blaze-fast.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-2020-12.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-openapi3.1.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/bundle-openapi3.2.metapack
+2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/evaluate/response/%/editor.metapack
 2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/blaze-exhaustive.metapack
 2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/blaze-fast.metapack
 2> ( 56%) Producing: schemas/self/v1/schemas/api/schemas/locations/response/%/bundle-2020-12.metapack
@@ -1054,42 +1054,42 @@ WRITE expected.txt UNTIL EOF
 2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/bundle-openapi3.1.metapack
 2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/bundle-openapi3.2.metapack
 2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/editor.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/blaze-exhaustive.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/blaze-fast.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-2020-12.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-openapi3.1.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-openapi3.2.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/editor.metapack
-2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/blaze-exhaustive.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/blaze-fast.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-2020-12.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-openapi3.1.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-openapi3.2.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/editor.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/blaze-exhaustive.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/blaze-fast.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-2020-12.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-openapi3.1.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-openapi3.2.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/editor.metapack
-2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/blaze-exhaustive.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/blaze-fast.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-2020-12.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-openapi3.1.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-openapi3.2.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/editor.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-exhaustive.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-fast.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-2020-12.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.1.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.2.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/editor.metapack
-2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-exhaustive.metapack
-2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-fast.metapack
-2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-2020-12.metapack
-2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.1.metapack
-2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.2.metapack
-2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/editor.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-exhaustive.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-fast.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-2020-12.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.1.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.2.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/editor.metapack
+2> ( 73%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-exhaustive.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-fast.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-2020-12.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.1.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.2.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/editor.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/blaze-exhaustive.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/blaze-fast.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-2020-12.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-openapi3.1.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/bundle-openapi3.2.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%/editor.metapack
+2> ( 74%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/blaze-exhaustive.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/blaze-fast.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-2020-12.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-openapi3.1.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/bundle-openapi3.2.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-metadata/response/%/editor.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/blaze-exhaustive.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/blaze-fast.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-2020-12.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-openapi3.1.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/bundle-openapi3.2.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/request/%/editor.metapack
+2> ( 75%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/blaze-exhaustive.metapack
+2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/blaze-fast.metapack
+2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-2020-12.metapack
+2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-openapi3.1.metapack
+2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/bundle-openapi3.2.metapack
+2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/editor.metapack
 2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/blaze-exhaustive.metapack
 2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/blaze-fast.metapack
 2> ( 76%) Producing: schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/bundle-2020-12.metapack
@@ -1208,6 +1208,8 @@ WRITE expected.txt UNTIL EOF
 2> ( 85%) Producing: explorer/public/self/v1/schemas/api/dependents/%/directory.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/dependents/response/%/data-html.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/error/%/data-html.metapack
+2> ( 86%) Producing: explorer/public/self/v1/schemas/api/health/%/directory.metapack
+2> ( 86%) Producing: explorer/public/self/v1/schemas/api/health/response/%/data-html.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/list/%/directory.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/list/response/%/data-html.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/metadata/%/directory.metapack
@@ -1216,12 +1218,10 @@ WRITE expected.txt UNTIL EOF
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/trace/request/%/data-html.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/trace/response/%/data-html.metapack
 2> ( 86%) Producing: explorer/public/self/v1/schemas/api/positions/%/directory.metapack
-2> ( 86%) Producing: explorer/public/self/v1/schemas/api/positions/response/%/data-html.metapack
-2> ( 86%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/%/directory.metapack
+2> ( 87%) Producing: explorer/public/self/v1/schemas/api/positions/response/%/data-html.metapack
+2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/%/directory.metapack
 2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/request/%/data-html.metapack
 2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/data-html.metapack
-2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/health/%/directory.metapack
-2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/health/response/%/data-html.metapack
 2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/locations/%/directory.metapack
 2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/locations/response/%/data-html.metapack
 2> ( 87%) Producing: explorer/public/self/v1/schemas/api/schemas/output-error/%/data-html.metapack
@@ -1272,15 +1272,15 @@ WRITE expected.txt UNTIL EOF
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/%/directory.metapack
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/request/%/data-html.metapack
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/data-html.metapack
+2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory.metapack
+2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/data-html.metapack
+2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/data-html.metapack
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%/directory.metapack
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/request/%/data-html.metapack
 2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/response/%/data-html.metapack
-2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/%/directory.metapack
-2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/request/%/data-html.metapack
-2> ( 91%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/data-html.metapack
-2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory.metapack
-2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data-html.metapack
-2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data-html.metapack
+2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/%/directory.metapack
+2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/request/%/data-html.metapack
+2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/data-html.metapack
 2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%/directory.metapack
 2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/data-html.metapack
 2> ( 92%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/response/%/data-html.metapack
@@ -1311,14 +1311,14 @@ WRITE expected.txt UNTIL EOF
 2> ( 94%) Producing: explorer/public/self/v1/schemas/api/auth/login/%/directory-html.metapack
 2> ( 94%) Producing: explorer/public/self/v1/schemas/api/dependencies/%/directory-html.metapack
 2> ( 94%) Producing: explorer/public/self/v1/schemas/api/dependents/%/directory-html.metapack
+2> ( 94%) Producing: explorer/public/self/v1/schemas/api/health/%/directory-html.metapack
 2> ( 94%) Producing: explorer/public/self/v1/schemas/api/list/%/directory-html.metapack
 2> ( 94%) Producing: explorer/public/self/v1/schemas/api/metadata/%/directory-html.metapack
-2> ( 94%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/%/directory.metapack
+2> ( 95%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/%/directory.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/playground/schemas/trace/%/directory-html.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/positions/%/directory-html.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/%/directory.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/evaluate/%/directory-html.metapack
-2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/health/%/directory-html.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/locations/%/directory-html.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/rdf/%/directory-html.metapack
 2> ( 95%) Producing: explorer/public/self/v1/schemas/api/schemas/stats/%/directory-html.metapack
@@ -1338,9 +1338,9 @@ WRITE expected.txt UNTIL EOF
 2> ( 96%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/evaluate-schema/%/directory-html.metapack
 2> ( 96%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependencies/%/directory-html.metapack
 2> ( 96%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/%/directory-html.metapack
+2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory-html.metapack
 2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%/directory-html.metapack
 2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/%/directory-html.metapack
-2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory-html.metapack
 2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%/directory-html.metapack
 2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-stats/%/directory-html.metapack
 2> ( 97%) Producing: explorer/public/self/v1/schemas/mcp/tools/call/instance-to-rdf/%/directory-html.metapack
@@ -1382,14 +1382,14 @@ WRITE expected.txt UNTIL EOF
 2> (  6%) Combining: explorer/public/self/v1/schemas/api/dependency-edge/%/dependents.metapack
 2> (  8%) Combining: explorer/public/self/v1/schemas/api/dependents/response/%/dependents.metapack
 2> (  9%) Combining: explorer/public/self/v1/schemas/api/error/%/dependents.metapack
-2> ( 10%) Combining: explorer/public/self/v1/schemas/api/list/response/%/dependents.metapack
-2> ( 12%) Combining: explorer/public/self/v1/schemas/api/metadata/response/%/dependents.metapack
-2> ( 13%) Combining: explorer/public/self/v1/schemas/api/playground/schemas/trace/request/%/dependents.metapack
-2> ( 15%) Combining: explorer/public/self/v1/schemas/api/playground/schemas/trace/response/%/dependents.metapack
-2> ( 16%) Combining: explorer/public/self/v1/schemas/api/positions/response/%/dependents.metapack
-2> ( 17%) Combining: explorer/public/self/v1/schemas/api/schemas/evaluate/request/%/dependents.metapack
-2> ( 19%) Combining: explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/dependents.metapack
-2> ( 20%) Combining: explorer/public/self/v1/schemas/api/schemas/health/response/%/dependents.metapack
+2> ( 10%) Combining: explorer/public/self/v1/schemas/api/health/response/%/dependents.metapack
+2> ( 12%) Combining: explorer/public/self/v1/schemas/api/list/response/%/dependents.metapack
+2> ( 13%) Combining: explorer/public/self/v1/schemas/api/metadata/response/%/dependents.metapack
+2> ( 15%) Combining: explorer/public/self/v1/schemas/api/playground/schemas/trace/request/%/dependents.metapack
+2> ( 16%) Combining: explorer/public/self/v1/schemas/api/playground/schemas/trace/response/%/dependents.metapack
+2> ( 17%) Combining: explorer/public/self/v1/schemas/api/positions/response/%/dependents.metapack
+2> ( 19%) Combining: explorer/public/self/v1/schemas/api/schemas/evaluate/request/%/dependents.metapack
+2> ( 20%) Combining: explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/dependents.metapack
 2> ( 21%) Combining: explorer/public/self/v1/schemas/api/schemas/locations/response/%/dependents.metapack
 2> ( 23%) Combining: explorer/public/self/v1/schemas/api/schemas/output-error/%/dependents.metapack
 2> ( 24%) Combining: explorer/public/self/v1/schemas/api/schemas/position/%/dependents.metapack
@@ -1424,12 +1424,12 @@ WRITE expected.txt UNTIL EOF
 2> ( 64%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-dependencies/response/%/dependents.metapack
 2> ( 65%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/request/%/dependents.metapack
 2> ( 67%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/dependents.metapack
-2> ( 68%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/request/%/dependents.metapack
-2> ( 69%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/response/%/dependents.metapack
-2> ( 71%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/request/%/dependents.metapack
-2> ( 72%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependents.metapack
-2> ( 73%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependents.metapack
-2> ( 75%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependents.metapack
+2> ( 68%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/dependents.metapack
+2> ( 69%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/dependents.metapack
+2> ( 71%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/request/%/dependents.metapack
+2> ( 72%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/response/%/dependents.metapack
+2> ( 73%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/request/%/dependents.metapack
+2> ( 75%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependents.metapack
 2> ( 76%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%/dependents.metapack
 2> ( 78%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/response/%/dependents.metapack
 2> ( 79%) Combining: explorer/public/self/v1/schemas/mcp/tools/call/get-schema-stats/request/%/dependents.metapack
@@ -1535,6 +1535,15 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/api/error/%/data-html.metapack
 ./explorer/public/self/v1/schemas/api/error/%/dependents.metapack
 ./explorer/public/self/v1/schemas/api/error/%/metadata.metapack
+./explorer/public/self/v1/schemas/api/health
+./explorer/public/self/v1/schemas/api/health/%
+./explorer/public/self/v1/schemas/api/health/%/directory-html.metapack
+./explorer/public/self/v1/schemas/api/health/%/directory.metapack
+./explorer/public/self/v1/schemas/api/health/response
+./explorer/public/self/v1/schemas/api/health/response/%
+./explorer/public/self/v1/schemas/api/health/response/%/data-html.metapack
+./explorer/public/self/v1/schemas/api/health/response/%/dependents.metapack
+./explorer/public/self/v1/schemas/api/health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/api/list
 ./explorer/public/self/v1/schemas/api/list/%
 ./explorer/public/self/v1/schemas/api/list/%/directory-html.metapack
@@ -1602,15 +1611,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/metadata.metapack
-./explorer/public/self/v1/schemas/api/schemas/health
-./explorer/public/self/v1/schemas/api/schemas/health/%
-./explorer/public/self/v1/schemas/api/schemas/health/%/directory-html.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/%/directory.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response
-./explorer/public/self/v1/schemas/api/schemas/health/response/%
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/data-html.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/dependents.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/api/schemas/locations
 ./explorer/public/self/v1/schemas/api/schemas/locations/%
 ./explorer/public/self/v1/schemas/api/schemas/locations/%/directory-html.metapack
@@ -1869,6 +1869,20 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/metadata.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/data-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/dependents.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/metadata.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/data-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/dependents.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%/directory-html.metapack
@@ -1897,20 +1911,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/metadata.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependents.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/metadata.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependents.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%/directory-html.metapack
@@ -2148,6 +2148,22 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/api/error/%/locations.metapack
 ./schemas/self/v1/schemas/api/error/%/positions.metapack
 ./schemas/self/v1/schemas/api/error/%/stats.metapack
+./schemas/self/v1/schemas/api/health
+./schemas/self/v1/schemas/api/health/response
+./schemas/self/v1/schemas/api/health/response/%
+./schemas/self/v1/schemas/api/health/response/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/api/health/response/%/blaze-fast.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle.metapack
+./schemas/self/v1/schemas/api/health/response/%/data.metapack
+./schemas/self/v1/schemas/api/health/response/%/dependencies.metapack
+./schemas/self/v1/schemas/api/health/response/%/editor.metapack
+./schemas/self/v1/schemas/api/health/response/%/health.metapack
+./schemas/self/v1/schemas/api/health/response/%/locations.metapack
+./schemas/self/v1/schemas/api/health/response/%/positions.metapack
+./schemas/self/v1/schemas/api/health/response/%/stats.metapack
 ./schemas/self/v1/schemas/api/list
 ./schemas/self/v1/schemas/api/list/response
 ./schemas/self/v1/schemas/api/list/response/%
@@ -2261,22 +2277,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/locations.metapack
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/positions.metapack
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/stats.metapack
-./schemas/self/v1/schemas/api/schemas/health
-./schemas/self/v1/schemas/api/schemas/health/response
-./schemas/self/v1/schemas/api/schemas/health/response/%
-./schemas/self/v1/schemas/api/schemas/health/response/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/blaze-fast.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/data.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/dependencies.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/editor.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/health.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/locations.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/positions.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/stats.metapack
 ./schemas/self/v1/schemas/api/schemas/locations
 ./schemas/self/v1/schemas/api/schemas/locations/response
 ./schemas/self/v1/schemas/api/schemas/locations/response/%
@@ -2809,6 +2809,37 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/locations.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/positions.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/stats.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-fast.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/data.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/dependencies.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/editor.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/health.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/locations.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/positions.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/stats.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-fast.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/data.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/dependencies.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/editor.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/health.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/locations.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/positions.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/stats.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata/request
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%
@@ -2871,37 +2902,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/locations.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/positions.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/stats.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-fast.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependencies.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/editor.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/health.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/locations.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/positions.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/stats.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-fast.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependencies.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/editor.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/health.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/locations.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/positions.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/stats.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%
@@ -3209,14 +3209,14 @@ WRITE expected.txt UNTIL EOF
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/dependency-edge.json (#6)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/dependents/response.json (#7)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/error.json (#8)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/list/response.json (#9)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/metadata/response.json (#10)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/request.json (#11)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/response.json (#12)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/positions/response.json (#13)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/request.json (#14)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/response.json (#15)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/health/response.json (#16)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/health/response.json (#9)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/list/response.json (#10)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/metadata/response.json (#11)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/request.json (#12)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/playground/schemas/trace/response.json (#13)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/positions/response.json (#14)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/request.json (#15)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/evaluate/response.json (#16)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/locations/response.json (#17)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/output-error.json (#18)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/api/schemas/position.json (#19)
@@ -3251,12 +3251,12 @@ WRITE expected.txt UNTIL EOF
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependencies/response.json (#48)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependents/request.json (#49)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-dependents/response.json (#50)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/request.json (#51)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/response.json (#52)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/request.json (#53)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/response.json (#54)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-health/request.json (#55)
-2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-health/response.json (#56)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-health/request.json (#51)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-health/response.json (#52)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/request.json (#53)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-metadata/response.json (#54)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/request.json (#55)
+2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-positions/response.json (#56)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-locations/request.json (#57)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-locations/response.json (#58)
 2> Detecting: [PREFIX]/share/sourcemeta/one/self/v1/schemas/mcp/tools/call/get-schema-stats/request.json (#59)
@@ -3394,6 +3394,15 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/api/error/%/data-html.metapack
 ./explorer/public/self/v1/schemas/api/error/%/dependents.metapack
 ./explorer/public/self/v1/schemas/api/error/%/metadata.metapack
+./explorer/public/self/v1/schemas/api/health
+./explorer/public/self/v1/schemas/api/health/%
+./explorer/public/self/v1/schemas/api/health/%/directory-html.metapack
+./explorer/public/self/v1/schemas/api/health/%/directory.metapack
+./explorer/public/self/v1/schemas/api/health/response
+./explorer/public/self/v1/schemas/api/health/response/%
+./explorer/public/self/v1/schemas/api/health/response/%/data-html.metapack
+./explorer/public/self/v1/schemas/api/health/response/%/dependents.metapack
+./explorer/public/self/v1/schemas/api/health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/api/list
 ./explorer/public/self/v1/schemas/api/list/%
 ./explorer/public/self/v1/schemas/api/list/%/directory-html.metapack
@@ -3461,15 +3470,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/api/schemas/evaluate/response/%/metadata.metapack
-./explorer/public/self/v1/schemas/api/schemas/health
-./explorer/public/self/v1/schemas/api/schemas/health/%
-./explorer/public/self/v1/schemas/api/schemas/health/%/directory-html.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/%/directory.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response
-./explorer/public/self/v1/schemas/api/schemas/health/response/%
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/data-html.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/dependents.metapack
-./explorer/public/self/v1/schemas/api/schemas/health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/api/schemas/locations
 ./explorer/public/self/v1/schemas/api/schemas/locations/%
 ./explorer/public/self/v1/schemas/api/schemas/locations/%/directory-html.metapack
@@ -3728,6 +3728,20 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-dependents/response/%/metadata.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/%/directory.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/data-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/dependents.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/request/%/metadata.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/data-html.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/dependents.metapack
+./explorer/public/self/v1/schemas/mcp/tools/call/get-health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-metadata/%/directory-html.metapack
@@ -3756,20 +3770,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/data-html.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/dependents.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-positions/response/%/metadata.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/%/directory.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependents.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/metadata.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data-html.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependents.metapack
-./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/metadata.metapack
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%
 ./explorer/public/self/v1/schemas/mcp/tools/call/get-schema-locations/%/directory-html.metapack
@@ -4023,6 +4023,22 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/api/error/%/locations.metapack
 ./schemas/self/v1/schemas/api/error/%/positions.metapack
 ./schemas/self/v1/schemas/api/error/%/stats.metapack
+./schemas/self/v1/schemas/api/health
+./schemas/self/v1/schemas/api/health/response
+./schemas/self/v1/schemas/api/health/response/%
+./schemas/self/v1/schemas/api/health/response/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/api/health/response/%/blaze-fast.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/api/health/response/%/bundle.metapack
+./schemas/self/v1/schemas/api/health/response/%/data.metapack
+./schemas/self/v1/schemas/api/health/response/%/dependencies.metapack
+./schemas/self/v1/schemas/api/health/response/%/editor.metapack
+./schemas/self/v1/schemas/api/health/response/%/health.metapack
+./schemas/self/v1/schemas/api/health/response/%/locations.metapack
+./schemas/self/v1/schemas/api/health/response/%/positions.metapack
+./schemas/self/v1/schemas/api/health/response/%/stats.metapack
 ./schemas/self/v1/schemas/api/list
 ./schemas/self/v1/schemas/api/list/response
 ./schemas/self/v1/schemas/api/list/response/%
@@ -4136,22 +4152,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/locations.metapack
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/positions.metapack
 ./schemas/self/v1/schemas/api/schemas/evaluate/response/%/stats.metapack
-./schemas/self/v1/schemas/api/schemas/health
-./schemas/self/v1/schemas/api/schemas/health/response
-./schemas/self/v1/schemas/api/schemas/health/response/%
-./schemas/self/v1/schemas/api/schemas/health/response/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/blaze-fast.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/bundle.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/data.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/dependencies.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/editor.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/health.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/locations.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/positions.metapack
-./schemas/self/v1/schemas/api/schemas/health/response/%/stats.metapack
 ./schemas/self/v1/schemas/api/schemas/locations
 ./schemas/self/v1/schemas/api/schemas/locations/response
 ./schemas/self/v1/schemas/api/schemas/locations/response/%
@@ -4684,6 +4684,37 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/locations.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/positions.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-dependents/response/%/stats.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/blaze-fast.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/bundle.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/data.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/dependencies.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/editor.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/health.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/locations.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/positions.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/request/%/stats.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-exhaustive.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/blaze-fast.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-2020-12.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.1.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle-openapi3.2.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/bundle.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/data.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/dependencies.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/editor.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/health.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/locations.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/positions.metapack
+./schemas/self/v1/schemas/mcp/tools/call/get-health/response/%/stats.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata/request
 ./schemas/self/v1/schemas/mcp/tools/call/get-metadata/request/%
@@ -4746,37 +4777,6 @@ WRITE expected_manifest.txt UNTIL EOF
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/locations.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/positions.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-positions/response/%/stats.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/blaze-fast.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/bundle.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/data.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/dependencies.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/editor.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/health.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/locations.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/positions.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/request/%/stats.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-exhaustive.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/blaze-fast.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-2020-12.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.1.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle-openapi3.2.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/bundle.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/data.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/dependencies.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/editor.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/health.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/locations.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/positions.metapack
-./schemas/self/v1/schemas/mcp/tools/call/get-schema-health/response/%/stats.metapack
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request
 ./schemas/self/v1/schemas/mcp/tools/call/get-schema-locations/request/%

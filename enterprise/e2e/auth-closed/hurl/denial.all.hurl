@@ -221,7 +221,7 @@ Access-Control-Allow-Origin: *
 }
 
 # The per-schema API surfaces deny
-GET {{base}}/self/v1/api/schemas/health/catalog/example
+GET {{base}}/self/v1/api/health/catalog/example
 HTTP 401
 Cache-Control: no-store
 Content-Type: application/problem+json
