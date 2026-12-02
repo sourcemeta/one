@@ -169,27 +169,54 @@ public:
 
 private:
   // A port nothing else is holding, asked of the kernel and given straight
-  // back. Nothing holds it in between, so something else can name it first,
-  // which then shows up as an ordinary failure to listen. The window is the
-  // span of a bind and a close, and the kernel hands out a different port on
-  // the next ask, so losing it twice over is not worth guarding against
+  // back. Nothing holds it in between, so another server can name it first.
+  // One that asks for a port of its own makes the listen below fail, while one
+  // that asks to share, as this server does, binds alongside the workers and
+  // the kernel splits connections between the two. Naming a port is what
+  // invites that sharing, so it is true of any named port and not only of a
+  // resolved one
   static auto any_free_port() -> std::uint16_t {
-    uWS::SocketContextOptions options{};
-    uWS::SSLApp probe{options};
-
     std::uint16_t found{0};
-    probe.listen(0, [&found](us_listen_socket_t *const socket) -> void {
-      if (socket) {
-        found = static_cast<std::uint16_t>(us_socket_local_port(
-            true, reinterpret_cast<struct us_socket_t *>(socket)));
-      }
-    });
 
-    // The loop this was built on never ran, so there is nothing to defer
-    // through and nothing to wait for. Giving the port back here rather than
-    // leaving it to the destructor is what frees it, since freeing the
-    // context on its own leaves the listen socket open
-    probe.close();
+    // On a thread of its own, so that the probe has a loop of its own. An app
+    // has to be built, closed, and torn down on the thread whose loop ran it,
+    // and running the loop of whichever thread asked for this server would
+    // mean serving whatever that loop was already carrying
+    std::thread probe{[&found]() -> void {
+      uWS::SocketContextOptions options{};
+      uWS::SSLApp app{options};
+
+      auto listening{false};
+      app.listen(
+          0, [&found, &listening](us_listen_socket_t *const socket) -> void {
+            if (socket == nullptr) {
+              return;
+            }
+
+            // There is a socket to hand back from here on, whatever else goes
+            // wrong below
+            listening = true;
+
+            // Answers -1 when it cannot say, which is not a port
+            const auto local{us_socket_local_port(
+                true, reinterpret_cast<struct us_socket_t *>(socket))};
+            if (local > 0) {
+              found = static_cast<std::uint16_t>(local);
+            }
+          });
+
+      if (listening) {
+        // The close is deferred and the loop then runs, which is what hands
+        // the socket back rather than only the port. uSockets frees a closed
+        // socket in its loop's post phase, so closing on a loop that never
+        // runs would keep the socket. The loop has nothing left to poll once
+        // that socket is gone, so it falls out of `run` on its own
+        app.getLoop()->defer([&app]() -> void { app.close(); });
+        app.run();
+      }
+    }};
+
+    probe.join();
 
     if (found == 0) {
       throw HTTPServerListenError{"Could not find a free port to listen on",
@@ -236,22 +263,42 @@ private:
             }
           });
 
+      auto listening{false};
       {
         const std::scoped_lock guard{this->setup_mutex_};
         app->listen(
             static_cast<int>(port),
-            [this, port](us_listen_socket_t *const socket) -> void {
-              if (socket) {
-                const auto bound_port{
-                    static_cast<std::uint16_t>(us_socket_local_port(
-                        true, reinterpret_cast<struct us_socket_t *>(socket)))};
-                assert(bound_port > 0);
-                assert(port == 0 || port == bound_port);
-                this->port_.store(bound_port, std::memory_order_release);
-              } else {
-                this->refuse();
+            [this, port, &listening](us_listen_socket_t *const socket) -> void {
+              if (socket == nullptr) {
+                return;
               }
+
+              // There is a socket for a stop to close from here on, whatever
+              // else goes wrong below
+              listening = true;
+
+              // Answers -1 when it cannot say, which is not a port, and
+              // leaves a server that was asked for any free one with nothing
+              // to report
+              const auto local{us_socket_local_port(
+                  true, reinterpret_cast<struct us_socket_t *>(socket))};
+              if (local <= 0) {
+                this->refuse();
+                return;
+              }
+
+              const auto bound_port{static_cast<std::uint16_t>(local)};
+              assert(port == 0 || port == bound_port);
+              this->port_.store(bound_port, std::memory_order_release);
             });
+      }
+
+      // Nothing was bound, so there is nothing for a stop to close, and an app
+      // whose context could not be built has no `preOpen` or `close` to offer
+      // either
+      if (!listening) {
+        this->refuse();
+        return nullptr;
       }
 
       // Install preOpen for round-robin load balancing before
