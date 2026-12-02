@@ -6,12 +6,13 @@
 #include <sourcemeta/one/http_response.h>
 #include <sourcemeta/one/http_uwebsockets.h>
 
-#include <algorithm>  // std::max
-#include <atomic>     // std::atomic
-#include <cassert>    // assert
-#include <chrono>     // std::chrono::milliseconds
-#include <cstddef>    // std::ptrdiff_t
-#include <cstdint>    // std::uint16_t
+#include <algorithm> // std::max
+#include <atomic>    // std::atomic
+#include <cassert>   // assert
+#include <chrono>    // std::chrono::milliseconds
+#include <cstddef>   // std::ptrdiff_t
+#include <cstdint>   // std::uint16_t
+#include <exception> // std::exception_ptr, std::current_exception, std::rethrow_exception
 #include <functional> // std::function
 #include <latch>      // std::latch
 #include <memory>     // std::unique_ptr, std::make_unique
@@ -175,48 +176,79 @@ private:
   // the kernel splits connections between the two. Naming a port is what
   // invites that sharing, so it is true of any named port and not only of a
   // resolved one
+  // Binds any free port and hands it straight back, answering which it was,
+  // or 0 if it could not say. Belongs on a thread of its own, which is what
+  // `any_free_port` is for
+  static auto probe_free_port() -> std::uint16_t {
+    uWS::SocketContextOptions options{};
+    uWS::SSLApp app{options};
+
+    std::uint16_t found{0};
+    auto listening{false};
+    app.listen(0,
+               [&found, &listening](us_listen_socket_t *const socket) -> void {
+                 if (socket == nullptr) {
+                   return;
+                 }
+
+                 // There is a socket to hand back from here on, whatever else
+                 // goes wrong below
+                 listening = true;
+
+                 // Answers -1 when it cannot say, which is not a port
+                 const auto local{us_socket_local_port(
+                     true, reinterpret_cast<struct us_socket_t *>(socket))};
+                 if (local > 0) {
+                   found = static_cast<std::uint16_t>(local);
+                 }
+               });
+
+    if (!listening) {
+      return 0;
+    }
+
+    try {
+      // The close is deferred and the loop then runs, which is what hands the
+      // socket back rather than only the port. uSockets frees a closed socket
+      // in its loop's post phase, so closing on a loop that never runs would
+      // keep the socket. The loop has nothing left to poll once that socket is
+      // gone, so it falls out of `run` on its own
+      app.getLoop()->defer([&app]() -> void { app.close(); });
+      app.run();
+    } catch (...) {
+      // However that went wrong, the port still has to go back, or it stays
+      // bound for as long as this process lives. This leaves the socket for a
+      // loop that will not run again, which is the cheaper of the two
+      app.close();
+      throw;
+    }
+
+    return found;
+  }
+
   static auto any_free_port() -> std::uint16_t {
     std::uint16_t found{0};
+    std::exception_ptr failure;
 
     // On a thread of its own, so that the probe has a loop of its own. An app
     // has to be built, closed, and torn down on the thread whose loop ran it,
     // and running the loop of whichever thread asked for this server would
-    // mean serving whatever that loop was already carrying
-    std::thread probe{[&found]() -> void {
-      uWS::SocketContextOptions options{};
-      uWS::SSLApp app{options};
-
-      auto listening{false};
-      app.listen(
-          0, [&found, &listening](us_listen_socket_t *const socket) -> void {
-            if (socket == nullptr) {
-              return;
-            }
-
-            // There is a socket to hand back from here on, whatever else goes
-            // wrong below
-            listening = true;
-
-            // Answers -1 when it cannot say, which is not a port
-            const auto local{us_socket_local_port(
-                true, reinterpret_cast<struct us_socket_t *>(socket))};
-            if (local > 0) {
-              found = static_cast<std::uint16_t>(local);
-            }
-          });
-
-      if (listening) {
-        // The close is deferred and the loop then runs, which is what hands
-        // the socket back rather than only the port. uSockets frees a closed
-        // socket in its loop's post phase, so closing on a loop that never
-        // runs would keep the socket. The loop has nothing left to poll once
-        // that socket is gone, so it falls out of `run` on its own
-        app.getLoop()->defer([&app]() -> void { app.close(); });
-        app.run();
+    // mean serving whatever that loop was already carrying. Anything thrown
+    // over there is carried back by hand, since an exception left to escape a
+    // thread takes the whole process with it
+    std::thread probe{[&found, &failure]() -> void {
+      try {
+        found = HTTPServer::probe_free_port();
+      } catch (...) {
+        failure = std::current_exception();
       }
     }};
 
     probe.join();
+
+    if (failure) {
+      std::rethrow_exception(failure);
+    }
 
     if (found == 0) {
       throw HTTPServerListenError{"Could not find a free port to listen on",
