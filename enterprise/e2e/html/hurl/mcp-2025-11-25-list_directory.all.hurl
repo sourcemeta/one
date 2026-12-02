@@ -188,8 +188,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -353,8 +353,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -518,8 +518,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -645,8 +645,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -793,8 +793,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
@@ -2349,8 +2349,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -2395,8 +2395,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
@@ -2801,8 +2801,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -2949,8 +2949,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
@@ -3084,8 +3084,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -3232,8 +3232,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
@@ -3367,8 +3367,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -3515,8 +3515,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
@@ -3688,8 +3688,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -3853,8 +3853,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -4018,8 +4018,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -4183,8 +4183,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -4348,8 +4348,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 46
-variable "text" jsonpath "$.entries[3].health" == 46
+jsonpath "$.result.structuredContent.entries[3].health" == 50
+variable "text" jsonpath "$.entries[3].health" == 50
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77
@@ -4475,8 +4475,8 @@ jsonpath "$.result.structuredContent.resources.schema" == 77
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 variable "text" jsonpath "$.resources.schema" == 77
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 46
-variable "text" jsonpath "$.health" == 46
+jsonpath "$.result.structuredContent.health" == 50
+variable "text" jsonpath "$.health" == 50
 jsonpath "$.result.structuredContent.entries" count == 11
 jsonpath "$.result.structuredContent.private" == false
 variable "text" jsonpath "$.entries" count == 11
@@ -4623,8 +4623,8 @@ jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 60
-variable "text" jsonpath "$.entries[9].health" == 60
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
 jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"

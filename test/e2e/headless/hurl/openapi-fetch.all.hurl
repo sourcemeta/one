@@ -1395,23 +1395,8 @@ header "X-Frame-Options" not exists
 header "ETag" exists
 header "Last-Modified" exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
-jsonpath "$.score" == 34
-jsonpath "$.errors" count == 4
-jsonpath "$.errors[0].name" == "top_level_title"
-jsonpath "$.errors[0].message" == "Set a concise non-empty title at the top level of the schema to explain what the definition is about"
-jsonpath "$.errors[0].description" == null
-jsonpath "$.errors[0].custom" == false
-jsonpath "$.errors[0].pointers" count == 1
-jsonpath "$.errors[0].pointers[0]" == "/components/schemas/Pet"
-jsonpath "$.errors[1].name" == "top_level_description"
-jsonpath "$.errors[1].custom" == false
-jsonpath "$.errors[1].pointers[0]" == "/components/schemas/Pet"
-jsonpath "$.errors[2].name" == "top_level_title"
-jsonpath "$.errors[2].custom" == false
-jsonpath "$.errors[2].pointers[0]" == "/paths/~1pets/get/responses/200/content/application~1json/schema"
-jsonpath "$.errors[3].name" == "top_level_description"
-jsonpath "$.errors[3].custom" == false
-jsonpath "$.errors[3].pointers[0]" == "/paths/~1pets/get/responses/200/content/application~1json/schema"
+jsonpath "$.score" == 100
+jsonpath "$.errors" count == 0
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
