@@ -274,6 +274,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/minimal/%/health.metapack
 ./schemas/api/minimal/%/locations.metapack
 ./schemas/api/minimal/%/positions.metapack
+./schemas/api/minimal/%/stats.metapack
 ./schemas/api/petstore
 ./schemas/api/petstore/%
 ./schemas/api/petstore/%/bundle.metapack
@@ -282,6 +283,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/petstore/%/health.metapack
 ./schemas/api/petstore/%/locations.metapack
 ./schemas/api/petstore/%/positions.metapack
+./schemas/api/petstore/%/stats.metapack
 ./state.bin
 ./version.json
 EOF

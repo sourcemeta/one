@@ -114,6 +114,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/api/absolute/%/health.metapack
 ./schemas/api/api/absolute/%/locations.metapack
 ./schemas/api/api/absolute/%/positions.metapack
+./schemas/api/api/absolute/%/stats.metapack
 ./schemas/api/elsewhere
 ./schemas/api/elsewhere/%
 ./schemas/api/elsewhere/%/bundle.metapack
@@ -122,6 +123,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/elsewhere/%/health.metapack
 ./schemas/api/elsewhere/%/locations.metapack
 ./schemas/api/elsewhere/%/positions.metapack
+./schemas/api/elsewhere/%/stats.metapack
 ./schemas/api/fragment
 ./schemas/api/fragment/%
 ./schemas/api/fragment/%/bundle.metapack
@@ -130,6 +132,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/fragment/%/health.metapack
 ./schemas/api/fragment/%/locations.metapack
 ./schemas/api/fragment/%/positions.metapack
+./schemas/api/fragment/%/stats.metapack
 ./state.bin
 ./version.json
 EOF

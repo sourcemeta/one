@@ -18,10 +18,10 @@
 
 class ActionServeSchemaArtifactV1 : public sourcemeta::one::RouterAction {
 public:
-  static constexpr std::string_view TITLE{"Serve Schema Artifact"};
+  static constexpr std::string_view TITLE{"Serve Resource Artifact"};
   static constexpr std::string_view DESCRIPTION{
-      "Look up a precomputed artifact about a specific schema by its "
-      "absolute URI"};
+      "Look up a precomputed artifact about a specific resource in the "
+      "catalog by its absolute URI"};
   static constexpr bool READ_ONLY{true};
   static constexpr bool DESTRUCTIVE{false};
   static constexpr bool IDEMPOTENT{true};
@@ -69,7 +69,8 @@ public:
           request, response,
           sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR,
           "urn:sourcemeta:one:missing-schema-match",
-          "This action requires a schema path match", this->error_schema_, "*");
+          "This action requires a resource path match", this->error_schema_,
+          "*");
       return;
     }
 
@@ -86,17 +87,6 @@ public:
     const auto resolution{this->artifact_resolve_path(
         caller, matches.front(), Tree::Schemas, this->artifact_)};
     if (!resolution.path.has_value()) {
-      // A missing precomputed artifact for an OpenAPI description means none
-      // is written about one yet, not that there is nothing here
-      if (this->describes_api(caller, matches.front())) {
-        sourcemeta::one::json_error(
-            request, response, sourcemeta::core::HTTP_STATUS_NOT_IMPLEMENTED,
-            "urn:sourcemeta:one:openapi-description-unsupported",
-            "This operation is not supported on an OpenAPI description yet",
-            this->error_schema_, "*");
-        return;
-      }
-
       sourcemeta::one::json_error(
           request, response, sourcemeta::core::HTTP_STATUS_NOT_FOUND,
           "urn:sourcemeta:one:not-found", "There is nothing at this URL",
@@ -128,16 +118,13 @@ public:
     const auto resolution{this->artifact_resolve_path(
         caller, schema_uri, Tree::Schemas, this->artifact_)};
     if (!resolution.path.has_value()) {
-      return sourcemeta::core::mcp_make_tool_error(
-          version, request_id,
-          this->describes_api(caller, schema_uri)
-              ? "This operation is not supported on an OpenAPI description yet"
-              : "Schema not found");
+      return sourcemeta::core::mcp_make_tool_error(version, request_id,
+                                                   "Resource not found");
     }
     auto contents{this->artifact_read_json(resolution.path.value())};
     if (!contents.has_value()) {
       return sourcemeta::core::mcp_make_tool_error(version, request_id,
-                                                   "Schema not found");
+                                                   "Resource not found");
     }
 
     return sourcemeta::core::mcp_make_tool_success(version, request_id,

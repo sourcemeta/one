@@ -1091,6 +1091,44 @@ struct GenerateBlazeTemplateFast {
   }
 };
 
+// Every keyword the schemas a frame holds spell out, grouped by the vocabulary
+// that defines it where it sits. A subschema is located once for every URI
+// that reaches it, and what is counted here is the keywords it holds rather
+// than the names it answers to, so each one is counted once however many ways
+// there are to ask for it
+static auto collect_keyword_counts(
+    const sourcemeta::core::SchemaFrame &frame,
+    const sourcemeta::core::JSON &contents,
+    const sourcemeta::core::SchemaResolver &resolver,
+    std::map<sourcemeta::core::JSON::String,
+             std::map<sourcemeta::core::JSON::String, std::uint64_t>> &result)
+    -> void {
+  std::unordered_set<sourcemeta::core::Pointer,
+                     sourcemeta::core::Pointer::Hasher>
+      visited;
+  frame.for_each_subschema(
+      [&frame, &contents, &resolver, &result, &visited](
+          const sourcemeta::core::SchemaFrame::Location &location) -> void {
+        const auto [pointer, inserted]{
+            visited.insert(sourcemeta::core::to_pointer(location.pointer))};
+        if (!inserted) {
+          return;
+        }
+
+        const auto &subschema{sourcemeta::core::get(contents, *pointer)};
+        if (!subschema.is_object()) {
+          return;
+        }
+
+        const auto &vocabularies{frame.vocabularies(location, resolver)};
+        for (const auto &property : subschema.as_object()) {
+          const auto &walker_result{
+              sourcemeta::core::schema_walker(property.first, vocabularies)};
+          result[vocabulary_name(walker_result)][property.first] += 1;
+        }
+      });
+}
+
 struct GenerateStats {
   static auto handler(const sourcemeta::one::BuildState &,
                       const sourcemeta::one::BuildPlan::Action &action,
@@ -1098,10 +1136,11 @@ struct GenerateStats {
                       sourcemeta::one::Resolver &resolver,
                       const sourcemeta::one::Configuration &,
                       const sourcemeta::core::JSON &) -> void {
-    const auto schema_option{
+    const auto contents_option{
         sourcemeta::core::metapack_read_json(action.dependencies.front())};
-    assert(schema_option.has_value());
-    const auto &schema{schema_option.value()};
+    assert(contents_option.has_value());
+    const auto &contents{contents_option.value()};
+    const auto &entry{resolver.entry(action.data)};
     std::map<sourcemeta::core::JSON::String,
              std::map<sourcemeta::core::JSON::String, std::uint64_t>>
         result;
@@ -1109,42 +1148,26 @@ struct GenerateStats {
         [&callback, &resolver](const auto identifier) {
           return resolver(identifier, callback);
         }};
-    const sourcemeta::core::SchemaFrame frame{
-        sourcemeta::core::SchemaFrame::Mode::Locations,
-        schema,
-        sourcemeta::core::schema_walker,
-        schema_resolver,
-        resolver.entry(action.data).dialect,
-        action.data};
 
-    // A subschema is located once for every URI that reaches it, and what is
-    // counted here is the keywords it holds rather than the names it answers
-    // to, so each one is counted once however many ways there are to ask for it
-    std::unordered_set<sourcemeta::core::Pointer,
-                       sourcemeta::core::Pointer::Hasher>
-        visited;
-    frame.for_each_subschema(
-        [&frame, &schema, &schema_resolver, &result, &visited](
-            const sourcemeta::core::SchemaFrame::Location &location) -> void {
-          const auto [pointer, inserted]{
-              visited.insert(sourcemeta::core::to_pointer(location.pointer))};
-          if (!inserted) {
-            return;
-          }
-
-          const auto &subschema{sourcemeta::core::get(schema, *pointer)};
-          if (!subschema.is_object()) {
-            return;
-          }
-
-          const auto &vocabularies{
-              frame.vocabularies(location, schema_resolver)};
-          for (const auto &property : subschema.as_object()) {
-            const auto &walker_result{
-                sourcemeta::core::schema_walker(property.first, vocabularies)};
-            result[vocabulary_name(walker_result)][property.first] += 1;
-          }
-        });
+    // The Schema Objects of an OpenAPI description are schemas, so what is
+    // counted for a description is the keywords those hold rather than the
+    // members of the document around them
+    if (entry.kind == sourcemeta::one::LeafKind::OpenAPI) {
+      const sourcemeta::core::OpenAPIFrame frame{
+          contents, sourcemeta::core::schema_walker, schema_resolver,
+          action.data};
+      collect_keyword_counts(frame.schemas(), contents, schema_resolver,
+                             result);
+    } else {
+      const sourcemeta::core::SchemaFrame frame{
+          sourcemeta::core::SchemaFrame::Mode::Locations,
+          contents,
+          sourcemeta::core::schema_walker,
+          schema_resolver,
+          entry.dialect,
+          action.data};
+      collect_keyword_counts(frame, contents, schema_resolver, result);
+    }
 
     sourcemeta::core::metapack_write_json_pretty(
         action.destination, sourcemeta::core::to_json(result),

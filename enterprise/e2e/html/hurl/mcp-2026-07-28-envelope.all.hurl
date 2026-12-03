@@ -346,7 +346,7 @@ Content-Type: application/json
   "params": {
     "name": "get_schema_stats",
     "arguments": {
-      "schema": "{{base}}/test/bare/01"
+      "uri": "{{base}}/test/bare/01"
     },
     "_meta": {
       "io.modelcontextprotocol/protocolVersion": "2026-07-28",
@@ -417,7 +417,7 @@ Content-Type: application/json
   "params": {
     "name": "get_schema_stats",
     "arguments": {
-      "schema": "{{base}}/does/not/exist"
+      "uri": "{{base}}/does/not/exist"
     },
     "_meta": {
       "io.modelcontextprotocol/protocolVersion": "2026-07-28",

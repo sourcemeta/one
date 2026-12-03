@@ -40,7 +40,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/bare/01" }
+    "arguments": { "uri": "{{base}}/test/bare/01" }
   }
 }
 ```
@@ -113,7 +113,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "arguments": { "uri": "{{base}}/test/object" }
   }
 }
 ```
@@ -192,7 +192,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "test/object" }
+    "arguments": { "uri": "test/object" }
   }
 }
 ```
@@ -218,9 +218,9 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/format"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/schema/format"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/format"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/uri/format"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"test/object\" was expected to represent a valid URI"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
 jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties"
@@ -242,6 +242,95 @@ header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
 
+# The schemas an OpenAPI description holds are censused together, which the
+# format's own vocabulary contributes to beside the JSON Schema ones
+POST {{base}}/self/v1/mcp
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+Content-Type: application/json
+```
+{
+  "jsonrpc": "2.0",
+  "id": 703,
+  "method": "tools/call",
+  "params": {
+    "name": "get_schema_stats",
+    "arguments": { "uri": "{{base}}/test/openapi-split-entry" }
+  }
+}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: {{base}}
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/mcp/response>; rel="describedby"
+MCP-Protocol-Version: 2025-11-25
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+text: jsonpath "$.result.content[0].text"
+structured_content: body regex "(?s)\"structuredContent\": ((?:\\{.*?\n    \\})|(?:\\[.*?\n    \\]))"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.jsonrpc" == "2.0"
+jsonpath "$.id" == 703
+jsonpath "$.result.isError" == false
+jsonpath "$.result.structuredContent['https://json-schema.org/draft/2020-12/vocab/applicator']['oneOf']" == 1
+variable "text" jsonpath "$['https://json-schema.org/draft/2020-12/vocab/applicator']['oneOf']" == 1
+jsonpath "$.result.structuredContent['https://json-schema.org/draft/2020-12/vocab/applicator']['properties']" == 1
+variable "text" jsonpath "$['https://json-schema.org/draft/2020-12/vocab/applicator']['properties']" == 1
+jsonpath "$.result.structuredContent['https://json-schema.org/draft/2020-12/vocab/core']['$ref']" == 3
+variable "text" jsonpath "$['https://json-schema.org/draft/2020-12/vocab/core']['$ref']" == 3
+jsonpath "$.result.structuredContent['https://json-schema.org/draft/2020-12/vocab/validation']['type']" == 1
+variable "text" jsonpath "$['https://json-schema.org/draft/2020-12/vocab/validation']['type']" == 1
+jsonpath "$.result.structuredContent['https://spec.openapis.org/oas/3.2/vocab/base']['discriminator']" == 1
+variable "text" jsonpath "$['https://spec.openapis.org/oas/3.2/vocab/base']['discriminator']" == 1
+jsonpath "$.result.structuredContent['tag:spec.openapis.org,2017:oas/3.0/vocab/base']" not exists
+jsonpath "$.result.structuredContent['unknown']" not exists
+jsonpath "$.result.structuredContent['openapi']" not exists
+jsonpath "$.result.structuredContent['paths']" not exists
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
+```
+{{structured_content}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
 POST {{base}}/self/v1/mcp
 Accept: application/json, text/event-stream
 MCP-Protocol-Version: 2025-11-25
@@ -253,7 +342,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/does-not-exist" }
+    "arguments": { "uri": "{{base}}/test/does-not-exist" }
   }
 }
 ```
@@ -277,7 +366,7 @@ jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 710
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -304,7 +393,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test" }
+    "arguments": { "uri": "{{base}}/test" }
   }
 }
 ```
@@ -328,7 +417,7 @@ jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 711
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -355,7 +444,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "https://example.com/test/object" }
+    "arguments": { "uri": "https://example.com/test/object" }
   }
 }
 ```
@@ -378,7 +467,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 712
 jsonpath "$.result.isError" == true
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -405,7 +494,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/foo/../object" }
+    "arguments": { "uri": "{{base}}/test/foo/../object" }
   }
 }
 ```
@@ -472,7 +561,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/../etc/passwd" }
+    "arguments": { "uri": "{{base}}/../etc/passwd" }
   }
 }
 ```
@@ -495,7 +584,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 714
 jsonpath "$.result.isError" == true
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -523,7 +612,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object#meta" }
+    "arguments": { "uri": "{{base}}/test/object#meta" }
   }
 }
 ```
@@ -549,9 +638,9 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"{{base}}/test/object#meta\" was expected to match the regular expression \"^[^#?]*$\""
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
 jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties"
@@ -613,7 +702,7 @@ jsonpath "$.error.data.errors" count == 1
 jsonpath "$.error.data.errors[0].keywordLocation" == "/required"
 jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/required"
 jsonpath "$.error.data.errors[0].instanceLocation" == ""
-jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"schema\""
+jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"uri\""
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -640,7 +729,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "" }
+    "arguments": { "uri": "" }
   }
 }
 ```
@@ -666,9 +755,9 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/format"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/schema/format"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/format"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/uri/format"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"\" was expected to represent a valid URI"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
 jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties"
@@ -701,7 +790,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": 42 }
+    "arguments": { "uri": 42 }
   }
 }
 ```
@@ -727,9 +816,9 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/type"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/schema/type"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/type"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/uri/type"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The value was expected to be of type string but it was of type integer"
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
 jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties"
@@ -761,7 +850,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object", "extra": "foo" }
+    "arguments": { "uri": "{{base}}/test/object", "extra": "foo" }
   }
 }
 ```
@@ -849,7 +938,7 @@ jsonpath "$.error.data.errors" count == 1
 jsonpath "$.error.data.errors[0].keywordLocation" == "/required"
 jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/required"
 jsonpath "$.error.data.errors[0].instanceLocation" == ""
-jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"schema\""
+jsonpath "$.error.data.errors[0].error" == "The value was expected to be an object that defines the property \"uri\""
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -926,7 +1015,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "arguments": { "uri": "{{base}}/test/object" }
   }
 }
 ```
@@ -993,7 +1082,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object" }
+    "arguments": { "uri": "{{base}}/test/object" }
   }
 }
 ```
@@ -1058,7 +1147,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/TEST/OBJECT" }
+    "arguments": { "uri": "{{base}}/TEST/OBJECT" }
   }
 }
 ```
@@ -1123,7 +1212,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object.JSON" }
+    "arguments": { "uri": "{{base}}/test/object.JSON" }
   }
 }
 ```
@@ -1188,7 +1277,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "HTTP://LOCALHOST:{{port}}/test/object" }
+    "arguments": { "uri": "HTTP://LOCALHOST:{{port}}/test/object" }
   }
 }
 ```
@@ -1253,7 +1342,7 @@ Content-Type: application/json
   "method": "tools/call",
   "params": {
     "name": "get_schema_stats",
-    "arguments": { "schema": "{{base}}/test/object?foo=bar" }
+    "arguments": { "uri": "{{base}}/test/object?foo=bar" }
   }
 }
 ```
@@ -1279,9 +1368,9 @@ jsonpath "$.error.code" == -32602
 jsonpath "$.error.message" == "Params fail against the tool request schema"
 jsonpath "$.error.data.valid" == false
 jsonpath "$.error.data.errors" count == 2
-jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/schema/pattern"
-jsonpath "$.error.data.errors[0].instanceLocation" == "/schema"
+jsonpath "$.error.data.errors[0].keywordLocation" == "/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties/uri/pattern"
+jsonpath "$.error.data.errors[0].instanceLocation" == "/uri"
 jsonpath "$.error.data.errors[0].error" == "The string value \"{{base}}/test/object?foo=bar\" was expected to match the regular expression \"^[^#?]*$\""
 jsonpath "$.error.data.errors[1].keywordLocation" == "/properties"
 jsonpath "$.error.data.errors[1].absoluteKeywordLocation" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request#/properties"

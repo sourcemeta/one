@@ -114,7 +114,7 @@ jsonpath "$.result.tools[5].annotations.destructiveHint" == false
 jsonpath "$.result.tools[5].annotations.idempotentHint" == true
 jsonpath "$.result.tools[5].annotations.openWorldHint" == false
 jsonpath "$.result.tools[6].name" == "get_schema_stats"
-jsonpath "$.result.tools[6].description" == "Return per-vocabulary keyword usage statistics for a schema in the catalog, identifying which JSON Schema keywords the schema relies on and how often each appears"
+jsonpath "$.result.tools[6].description" == "Return per-vocabulary keyword usage statistics for the schemas a resource in the catalog holds, identifying which JSON Schema keywords they rely on and how often each appears. For a JSON Schema those are the schema and its subschemas, and for an OpenAPI description they are the Schema Objects it holds, counted together"
 jsonpath "$.result.tools[6].inputSchema.type" == "object"
 jsonpath "$.result.tools[6].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.tools[6].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
@@ -339,7 +339,7 @@ jsonpath "$.result.tools[5].annotations.destructiveHint" == false
 jsonpath "$.result.tools[5].annotations.idempotentHint" == true
 jsonpath "$.result.tools[5].annotations.openWorldHint" == false
 jsonpath "$.result.tools[6].name" == "get_schema_stats"
-jsonpath "$.result.tools[6].description" == "Return per-vocabulary keyword usage statistics for a schema in the catalog, identifying which JSON Schema keywords the schema relies on and how often each appears"
+jsonpath "$.result.tools[6].description" == "Return per-vocabulary keyword usage statistics for the schemas a resource in the catalog holds, identifying which JSON Schema keywords they rely on and how often each appears. For a JSON Schema those are the schema and its subschemas, and for an OpenAPI description they are the Schema Objects it holds, counted together"
 jsonpath "$.result.tools[6].inputSchema.type" == "object"
 jsonpath "$.result.tools[6].inputSchema['$ref']" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.tools[6].inputSchema['$comment']" == "The full input schema for this tool is published at the `$ref` URL above. A client that does not resolve it can call `resources/read` on that URL to fetch it, since this server is a JSON Schema registry and every `$ref` URL is itself reachable as an MCP resource"
@@ -914,15 +914,15 @@ jsonpath "$.result.resources[43].size" == 415
 jsonpath "$.result.resources[43].annotations.priority" == 0.0
 jsonpath "$.result.resources[44].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[44].name" == "Sourcemeta One Schema Statistics RPC Input"
-jsonpath "$.result.resources[44].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[44].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[44].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[44].size" == 703
+jsonpath "$.result.resources[44].size" == 685
 jsonpath "$.result.resources[44].annotations.priority" == 0.0
 jsonpath "$.result.resources[45].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/response"
 jsonpath "$.result.resources[45].name" == "Sourcemeta One Schema Statistics RPC Output"
-jsonpath "$.result.resources[45].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[45].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[45].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[45].size" == 709
+jsonpath "$.result.resources[45].size" == 703
 jsonpath "$.result.resources[45].annotations.priority" == 0.0
 jsonpath "$.result.resources[46].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/instance-to-rdf/request"
 jsonpath "$.result.resources[46].name" == "Sourcemeta One Schema RDF RPC Input"
@@ -1415,15 +1415,15 @@ jsonpath "$.result.resources[43].size" == 415
 jsonpath "$.result.resources[43].annotations.priority" == 0.0
 jsonpath "$.result.resources[44].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[44].name" == "Sourcemeta One Schema Statistics RPC Input"
-jsonpath "$.result.resources[44].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[44].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[44].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[44].size" == 703
+jsonpath "$.result.resources[44].size" == 685
 jsonpath "$.result.resources[44].annotations.priority" == 0.0
 jsonpath "$.result.resources[45].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/response"
 jsonpath "$.result.resources[45].name" == "Sourcemeta One Schema Statistics RPC Output"
-jsonpath "$.result.resources[45].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[45].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[45].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[45].size" == 709
+jsonpath "$.result.resources[45].size" == 703
 jsonpath "$.result.resources[45].annotations.priority" == 0.0
 jsonpath "$.result.resources[46].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/instance-to-rdf/request"
 jsonpath "$.result.resources[46].name" == "Sourcemeta One Schema RDF RPC Input"

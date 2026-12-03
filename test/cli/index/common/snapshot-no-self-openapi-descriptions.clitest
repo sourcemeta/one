@@ -146,6 +146,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/petstore-3-0/%/health.metapack
 ./schemas/api/petstore-3-0/%/locations.metapack
 ./schemas/api/petstore-3-0/%/positions.metapack
+./schemas/api/petstore-3-0/%/stats.metapack
 ./schemas/api/petstore-3-1
 ./schemas/api/petstore-3-1/%
 ./schemas/api/petstore-3-1/%/bundle.metapack
@@ -154,6 +155,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/petstore-3-1/%/health.metapack
 ./schemas/api/petstore-3-1/%/locations.metapack
 ./schemas/api/petstore-3-1/%/positions.metapack
+./schemas/api/petstore-3-1/%/stats.metapack
 ./schemas/api/petstore-3-2
 ./schemas/api/petstore-3-2/%
 ./schemas/api/petstore-3-2/%/bundle.metapack
@@ -162,6 +164,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/petstore-3-2/%/health.metapack
 ./schemas/api/petstore-3-2/%/locations.metapack
 ./schemas/api/petstore-3-2/%/positions.metapack
+./schemas/api/petstore-3-2/%/stats.metapack
 ./state.bin
 ./version.json
 EOF

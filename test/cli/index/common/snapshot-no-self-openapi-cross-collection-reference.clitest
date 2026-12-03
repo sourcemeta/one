@@ -110,6 +110,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/api/petstore/%/health.metapack
 ./schemas/api/petstore/%/locations.metapack
 ./schemas/api/petstore/%/positions.metapack
+./schemas/api/petstore/%/stats.metapack
 ./schemas/shared
 ./schemas/shared/common
 ./schemas/shared/common/%
@@ -119,6 +120,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/shared/common/%/health.metapack
 ./schemas/shared/common/%/locations.metapack
 ./schemas/shared/common/%/positions.metapack
+./schemas/shared/common/%/stats.metapack
 ./state.bin
 ./version.json
 EOF

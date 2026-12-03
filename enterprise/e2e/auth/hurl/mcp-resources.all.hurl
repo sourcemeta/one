@@ -414,15 +414,15 @@ jsonpath "$.result.resources[8].size" == 415
 jsonpath "$.result.resources[8].annotations.priority" == 0.0
 jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[9].name" == "Sourcemeta One Schema Statistics RPC Input"
-jsonpath "$.result.resources[9].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[9].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[9].size" == 703
+jsonpath "$.result.resources[9].size" == 685
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
 jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/response"
 jsonpath "$.result.resources[10].name" == "Sourcemeta One Schema Statistics RPC Output"
-jsonpath "$.result.resources[10].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[10].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[10].size" == 709
+jsonpath "$.result.resources[10].size" == 703
 jsonpath "$.result.resources[10].annotations.priority" == 0.0
 jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/instance-to-rdf/request"
 jsonpath "$.result.resources[11].name" == "Sourcemeta One Schema RDF RPC Input"
@@ -926,15 +926,15 @@ jsonpath "$.result.resources[11].size" == 415
 jsonpath "$.result.resources[11].annotations.priority" == 0.0
 jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[12].name" == "Sourcemeta One Schema Statistics RPC Input"
-jsonpath "$.result.resources[12].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[12].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[12].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[12].size" == 703
+jsonpath "$.result.resources[12].size" == 685
 jsonpath "$.result.resources[12].annotations.priority" == 0.0
 jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/response"
 jsonpath "$.result.resources[13].name" == "Sourcemeta One Schema Statistics RPC Output"
-jsonpath "$.result.resources[13].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[13].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[13].size" == 709
+jsonpath "$.result.resources[13].size" == 703
 jsonpath "$.result.resources[13].annotations.priority" == 0.0
 jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/instance-to-rdf/request"
 jsonpath "$.result.resources[14].name" == "Sourcemeta One Schema RDF RPC Input"
@@ -1426,15 +1426,15 @@ jsonpath "$.result.resources[9].size" == 415
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
 jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/request"
 jsonpath "$.result.resources[10].name" == "Sourcemeta One Schema Statistics RPC Input"
-jsonpath "$.result.resources[10].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[10].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[10].size" == 703
+jsonpath "$.result.resources[10].size" == 685
 jsonpath "$.result.resources[10].annotations.priority" == 0.0
 jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-schema-stats/response"
 jsonpath "$.result.resources[11].name" == "Sourcemeta One Schema Statistics RPC Output"
-jsonpath "$.result.resources[11].description" == "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog"
+jsonpath "$.result.resources[11].description" == "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds"
 jsonpath "$.result.resources[11].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[11].size" == 709
+jsonpath "$.result.resources[11].size" == 703
 jsonpath "$.result.resources[11].annotations.priority" == 0.0
 jsonpath "$.result.resources[12].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/instance-to-rdf/request"
 jsonpath "$.result.resources[12].name" == "Sourcemeta One Schema RDF RPC Input"

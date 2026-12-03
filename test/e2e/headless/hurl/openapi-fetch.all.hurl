@@ -1650,27 +1650,114 @@ header "Vary" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
 
-# Nothing counts what an OpenAPI description is made of yet
+# The keyword census of an OpenAPI description, which counts what the Schema
+# Objects inside it spell rather than the members of the document around them
 GET {{base}}/self/v1/api/schemas/stats/test/schemas/openapi-3-0
-HTTP 501
-Cache-Control: no-store
-Content-Type: application/problem+json
+HTTP 200
+Cache-Control: public, max-age=0, must-revalidate
+Content-Type: application/json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
-Link: </self/v1/schemas/api/error>; rel="describedby"
+Link: </self/v1/schemas/api/schemas/stats/response>; rel="describedby"
 [Captures]
 last_response: body
 schema_path: header "Link" regex "<([^>]+)>"
 [Asserts]
-header "Vary" not exists
+header "Vary" == "Accept-Encoding"
 header "Referrer-Policy" not exists
 header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
+header "ETag" exists
+header "Last-Modified" exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
-jsonpath "$.status" == 501
-jsonpath "$.type" == "urn:sourcemeta:one:openapi-description-unsupported"
-jsonpath "$.title" == "Not Implemented"
-jsonpath "$.detail" == "This operation is not supported on an OpenAPI description yet"
+jsonpath "$['tag:spec.openapis.org,2017:oas/3.0/vocab/base']['$ref']" == 1
+jsonpath "$['tag:spec.openapis.org,2017:oas/3.0/vocab/base']['properties']" == 1
+jsonpath "$['tag:spec.openapis.org,2017:oas/3.0/vocab/base']['type']" == 2
+jsonpath "$['tag:spec.openapis.org,2017:oas/3.0/vocab/base']['$schema']" not exists
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/core']" not exists
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/validation']" not exists
+jsonpath "$['http://json-schema.org/draft-04/schema#']" not exists
+jsonpath "$['unknown']" not exists
+jsonpath "$['openapi']" not exists
+jsonpath "$['info']" not exists
+jsonpath "$['paths']" not exists
+
+# A revision that reads its Schema Objects under a JSON Schema dialect splits
+# the census across those vocabularies, and whatever the format adds of its
+# own is counted beside them
+GET {{base}}/self/v1/api/schemas/stats/test/schemas/openapi-3-2-detailed
+HTTP 200
+Cache-Control: public, max-age=0, must-revalidate
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/stats/response>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" == "Accept-Encoding"
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "ETag" exists
+header "Last-Modified" exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/applicator']['allOf']" == 1
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/applicator']['items']" == 1
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/applicator']['properties']" == 1
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/core']['$ref']" == 4
+jsonpath "$['https://json-schema.org/draft/2020-12/vocab/validation']['type']" == 6
+jsonpath "$['https://spec.openapis.org/oas/3.2/vocab/base']['discriminator']" == 1
+jsonpath "$['https://spec.openapis.org/oas/3.2/vocab/base']['xml']" not exists
+jsonpath "$['tag:spec.openapis.org,2017:oas/3.0/vocab/base']" not exists
+jsonpath "$['unknown']" not exists
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+# A description that holds no Schema Object at all has nothing to count, which
+# is an empty census rather than an absent one
+GET {{base}}/self/v1/api/schemas/stats/test/schemas/petstore-api
+HTTP 200
+Cache-Control: public, max-age=0, must-revalidate
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/stats/response>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" == "Accept-Encoding"
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "ETag" exists
+header "Last-Modified" exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+body == "{}"
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
