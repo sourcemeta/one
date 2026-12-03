@@ -110,6 +110,7 @@ WRITE expected_tree.txt UNTIL EOF
 ./schemas/example/schemas/petstore/%/health.metapack
 ./schemas/example/schemas/petstore/%/locations.metapack
 ./schemas/example/schemas/petstore/%/positions.metapack
+./schemas/example/schemas/petstore/%/stats.metapack
 ./schemas/example/schemas/shared
 ./schemas/example/schemas/shared/%
 ./schemas/example/schemas/shared/%/bundle.metapack
@@ -118,6 +119,7 @@ WRITE expected_tree.txt UNTIL EOF
 ./schemas/example/schemas/shared/%/health.metapack
 ./schemas/example/schemas/shared/%/locations.metapack
 ./schemas/example/schemas/shared/%/positions.metapack
+./schemas/example/schemas/shared/%/stats.metapack
 ./state.bin
 ./version.json
 EOF

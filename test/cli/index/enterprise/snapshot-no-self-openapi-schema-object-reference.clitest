@@ -91,6 +91,7 @@ WRITE expected.txt UNTIL EOF
 ./schemas/example/petstore/%/health.metapack
 ./schemas/example/petstore/%/locations.metapack
 ./schemas/example/petstore/%/positions.metapack
+./schemas/example/petstore/%/stats.metapack
 ./schemas/example/tag
 ./schemas/example/tag/%
 ./schemas/example/tag/%/blaze-exhaustive.metapack

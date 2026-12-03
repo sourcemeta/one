@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Sourcemeta One Schema Statistics RPC Output",
-  "description": "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog",
+  "description": "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds",
   "examples": [
     {
       "https://json-schema.org/draft/2020-12/vocab/validation": {

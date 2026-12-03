@@ -1,17 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Sourcemeta One Schema Statistics RPC Input",
-  "description": "Get keyword statistics by vocabulary about every URI associated with a schema in the catalog",
+  "description": "Get keyword statistics by vocabulary about the schemas a resource in the catalog holds",
   "examples": [
     {
-      "schema": "https://example.com/foo"
+      "uri": "https://example.com/foo"
     }
   ],
   "type": "object",
-  "required": [ "schema" ],
+  "required": [ "uri" ],
   "properties": {
-    "schema": {
-      "description": "Absolute URI of a JSON Schema in this catalog",
+    "uri": {
+      "description": "Absolute URI of a resource in this catalog",
       "x-format-assertion": true,
       "type": "string",
       "pattern": "^[^#?]*$",

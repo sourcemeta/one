@@ -1026,8 +1026,11 @@ GET /self/v1/api/locations/{path}
 
 ### Stats
 
-*This endpoint retrieves keyword statistics, by vocabulary, about every URI
-associated with the JSON Schema located at the specified `{path}` parameter.*
+*This endpoint retrieves keyword statistics, by vocabulary, about the schemas
+the resource located at the specified `{path}` parameter holds. For a JSON
+Schema those are the schema and its subschemas. For an OpenAPI Description they
+are the Schema Objects it holds, counted together, which is why this endpoint
+stays under `/schemas` while answering for both.*
 
 ```
 GET /self/v1/api/schemas/stats/{path}
@@ -1037,7 +1040,7 @@ GET /self/v1/api/schemas/stats/{path}
 
     | Property | Type | Required | Description |
     |----------|------|----------|-------------|
-    | `/<vocabulary>/<keyword>` | Integer | Yes | The number of occurrences keywords of a specific keyword name from a specific vocabulary (or `unknown` otherwise) |
+    | `/<vocabulary>/<keyword>` | Integer | Yes | The number of occurrences of a specific keyword name from a specific vocabulary (or `unknown` otherwise). Occurrences are counted per subschema, not per URI, so a subschema that an [`$id`](https://www.learnjsonschema.com/2020-12/core/id) or an [`$anchor`](https://www.learnjsonschema.com/2020-12/core/anchor) makes addressable under several URIs has its keywords counted once |
 
 === "400"
 
@@ -1046,7 +1049,7 @@ GET /self/v1/api/schemas/stats/{path}
 
 === "404"
 
-    The schema does not exist.
+    The resource does not exist.
 
 === "405"
 

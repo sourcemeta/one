@@ -86,17 +86,6 @@ public:
     const auto resolution{this->artifact_resolve_path(
         caller, matches.front(), Tree::Schemas, this->artifact_)};
     if (!resolution.path.has_value()) {
-      // A missing precomputed artifact for an OpenAPI description means none
-      // is written about one yet, not that there is nothing here
-      if (this->describes_api(caller, matches.front())) {
-        sourcemeta::one::json_error(
-            request, response, sourcemeta::core::HTTP_STATUS_NOT_IMPLEMENTED,
-            "urn:sourcemeta:one:openapi-description-unsupported",
-            "This operation is not supported on an OpenAPI description yet",
-            this->error_schema_, "*");
-        return;
-      }
-
       sourcemeta::one::json_error(
           request, response, sourcemeta::core::HTTP_STATUS_NOT_FOUND,
           "urn:sourcemeta:one:not-found", "There is nothing at this URL",
@@ -128,11 +117,8 @@ public:
     const auto resolution{this->artifact_resolve_path(
         caller, schema_uri, Tree::Schemas, this->artifact_)};
     if (!resolution.path.has_value()) {
-      return sourcemeta::core::mcp_make_tool_error(
-          version, request_id,
-          this->describes_api(caller, schema_uri)
-              ? "This operation is not supported on an OpenAPI description yet"
-              : "Schema not found");
+      return sourcemeta::core::mcp_make_tool_error(version, request_id,
+                                                   "Schema not found");
     }
     auto contents{this->artifact_read_json(resolution.path.value())};
     if (!contents.has_value()) {

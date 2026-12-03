@@ -105,9 +105,12 @@ TEST(get_schema_stats_v1) {
   EXPECT_EQ(sourcemeta::one::action_description(
                 sourcemeta::one::ACTION_TYPE_GET_SCHEMA_STATS_V1),
             std::string_view{
-                "Return per-vocabulary keyword usage statistics for a "
-                "schema in the catalog, identifying which JSON Schema "
-                "keywords the schema relies on and how often each appears"});
+                "Return per-vocabulary keyword usage statistics for the "
+                "schemas a resource in the catalog holds, identifying which "
+                "JSON Schema keywords they rely on and how often each "
+                "appears. For a JSON Schema those are the schema and its "
+                "subschemas, and for an OpenAPI description they are the "
+                "Schema Objects it holds, counted together"});
 }
 
 TEST(get_metadata_v1) {
