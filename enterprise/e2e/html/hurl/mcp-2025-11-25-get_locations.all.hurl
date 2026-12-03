@@ -283,7 +283,7 @@ jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 510
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -334,7 +334,7 @@ jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 511
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -384,7 +384,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 512
 jsonpath "$.result.isError" == true
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -501,7 +501,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 514
 jsonpath "$.result.isError" == true
-jsonpath "$.result.content[0].text" == "Schema not found"
+jsonpath "$.result.content[0].text" == "Resource not found"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

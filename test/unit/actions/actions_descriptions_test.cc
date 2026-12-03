@@ -28,7 +28,8 @@ TEST(schema_artifact_v1) {
   EXPECT_EQ(sourcemeta::one::action_description(
                 sourcemeta::one::ACTION_TYPE_SCHEMA_ARTIFACT_V1),
             std::string_view{"Look up a precomputed artifact about a "
-                             "specific schema by its absolute URI"});
+                             "specific resource in the catalog by its "
+                             "absolute URI"});
 }
 
 TEST(explorer_artifact_v1) {
