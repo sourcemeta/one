@@ -1745,10 +1745,7 @@ header "X-Frame-Options" not exists
 header "ETag" exists
 header "Last-Modified" exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
-jsonpath "$['https://json-schema.org/draft/2020-12/vocab/core']" not exists
-jsonpath "$['https://spec.openapis.org/oas/3.2/vocab/base']" not exists
-jsonpath "$['unknown']" not exists
-jsonpath "$['info']" not exists
+body == "{}"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
