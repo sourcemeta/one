@@ -1758,3 +1758,118 @@ header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
+
+# An OpenAPI description reports the Objects it holds beside the schema locations inside them
+POST {{base}}/self/v1/mcp
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_locations
+Content-Type: application/json
+```
+{
+  "jsonrpc": "2.0",
+  "id": 710,
+  "method": "tools/call",
+  "params": {
+    "name": "get_locations",
+    "arguments": { "uri": "{{base}}/test/openapi-split-entry" },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: {{base}}
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/mcp/response>; rel="describedby"
+MCP-Protocol-Version: 2026-07-28
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+text: jsonpath "$.result.content[0].text"
+structured_content: body regex "(?s)\"structuredContent\": ((?:\\{.*?\n    \\})|(?:\\[.*?\n    \\]))"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.jsonrpc" == "2.0"
+jsonpath "$.id" == 710
+jsonpath "$.result.isError" == false
+jsonpath "$.result.content" count == 1
+jsonpath "$.result.content[0].type" == "text"
+jsonpath "$.result.structuredContent.dynamic" exists
+variable "text" jsonpath "$.dynamic" exists
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].type" == "schema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].type" == "schema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].type" == "subschema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].type" == "subschema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].type" == "schema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].type" == "schema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components'].type" == "components"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components'].type" == "components"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/info'].type" == "info"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/info'].type" == "info"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths'].type" == "paths"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths'].type" == "paths"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].type" == "path-item"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].type" == "path-item"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/openapi']" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/openapi']" not exists
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
+```
+{{structured_content}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true

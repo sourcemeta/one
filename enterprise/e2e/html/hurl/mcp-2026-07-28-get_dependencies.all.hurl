@@ -2347,3 +2347,180 @@ header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
+
+# An OpenAPI description reports its outgoing edges to both kinds of resource
+POST {{base}}/self/v1/mcp
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_dependencies
+Content-Type: application/json
+```
+{
+  "jsonrpc": "2.0",
+  "id": 260,
+  "method": "tools/call",
+  "params": {
+    "name": "get_dependencies",
+    "arguments": { "uri": "{{base}}/test/openapi-split-entry" },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {},
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "hurl",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: {{base}}
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/mcp/response>; rel="describedby"
+MCP-Protocol-Version: 2026-07-28
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+text: jsonpath "$.result.content[0].text"
+structured_content: body regex "(?s)\"structuredContent\": ((?:\\{.*?\n    \\})|(?:\\[.*?\n    \\]))"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Mcp-Session-Id" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.jsonrpc" == "2.0"
+jsonpath "$.id" == 260
+jsonpath "$.result.isError" == false
+jsonpath "$.result.content" count == 5
+jsonpath "$.result.content[0].type" == "text"
+jsonpath "$.result.content[1].type" == "resource_link"
+jsonpath "$.result.content[1].uri" == "{{base}}/test/bare/01"
+jsonpath "$.result.content[1].mimeType" == "application/schema+json"
+jsonpath "$.result.content[2].type" == "resource_link"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/object"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
+jsonpath "$.result.content[3].type" == "resource_link"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[4].type" == "resource_link"
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.structuredContent.results" exists
+jsonpath "$.result.structuredContent.results" count == 5
+jsonpath "$.result.structuredContent.results[0].from.identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.results[0].from.type" == "openapi"
+jsonpath "$.result.structuredContent.results[0].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[0].from.location" == "/paths/~1pets/$ref"
+jsonpath "$.result.structuredContent.results[0].to.identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.results[0].to.type" == "openapi"
+jsonpath "$.result.structuredContent.results[0].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[1].from.identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.results[1].from.type" == "openapi"
+jsonpath "$.result.structuredContent.results[1].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[1].from.location" == "/components/schemas/Any/discriminator/mapping/sibling"
+jsonpath "$.result.structuredContent.results[1].to.identifier" == "{{base}}/test/object"
+jsonpath "$.result.structuredContent.results[1].to.type" == "schema"
+jsonpath "$.result.structuredContent.results[1].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[2].from.identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.results[2].from.type" == "openapi"
+jsonpath "$.result.structuredContent.results[2].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[2].from.location" == "/components/schemas/Any/discriminator/mapping/nested"
+jsonpath "$.result.structuredContent.results[2].to.identifier" == "{{base}}/test/bare/01"
+jsonpath "$.result.structuredContent.results[2].to.type" == "schema"
+jsonpath "$.result.structuredContent.results[2].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[3].from.identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.results[3].from.type" == "openapi"
+jsonpath "$.result.structuredContent.results[3].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[3].from.location" == "/components/schemas/Any/oneOf/0/$ref"
+jsonpath "$.result.structuredContent.results[3].to.identifier" == "{{base}}/test/object"
+jsonpath "$.result.structuredContent.results[3].to.type" == "schema"
+jsonpath "$.result.structuredContent.results[3].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[4].from.identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.results[4].from.type" == "openapi"
+jsonpath "$.result.structuredContent.results[4].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.structuredContent.results[4].from.location" == "/components/schemas/Dog/properties/name/$ref"
+jsonpath "$.result.structuredContent.results[4].to.identifier" == "{{base}}/test/object"
+jsonpath "$.result.structuredContent.results[4].to.type" == "schema"
+jsonpath "$.result.structuredContent.results[4].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results" exists
+variable "text" jsonpath "$.results" count == 5
+variable "text" jsonpath "$.results[0].from.identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.results[0].from.type" == "openapi"
+variable "text" jsonpath "$.results[0].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[0].from.location" == "/paths/~1pets/$ref"
+variable "text" jsonpath "$.results[0].to.identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.results[0].to.type" == "openapi"
+variable "text" jsonpath "$.results[0].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[1].from.identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.results[1].from.type" == "openapi"
+variable "text" jsonpath "$.results[1].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[1].from.location" == "/components/schemas/Any/discriminator/mapping/sibling"
+variable "text" jsonpath "$.results[1].to.identifier" == "{{base}}/test/object"
+variable "text" jsonpath "$.results[1].to.type" == "schema"
+variable "text" jsonpath "$.results[1].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[2].from.identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.results[2].from.type" == "openapi"
+variable "text" jsonpath "$.results[2].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[2].from.location" == "/components/schemas/Any/discriminator/mapping/nested"
+variable "text" jsonpath "$.results[2].to.identifier" == "{{base}}/test/bare/01"
+variable "text" jsonpath "$.results[2].to.type" == "schema"
+variable "text" jsonpath "$.results[2].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[3].from.identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.results[3].from.type" == "openapi"
+variable "text" jsonpath "$.results[3].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[3].from.location" == "/components/schemas/Any/oneOf/0/$ref"
+variable "text" jsonpath "$.results[3].to.identifier" == "{{base}}/test/object"
+variable "text" jsonpath "$.results[3].to.type" == "schema"
+variable "text" jsonpath "$.results[3].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[4].from.identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.results[4].from.type" == "openapi"
+variable "text" jsonpath "$.results[4].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+variable "text" jsonpath "$.results[4].from.location" == "/components/schemas/Dog/properties/name/$ref"
+variable "text" jsonpath "$.results[4].to.identifier" == "{{base}}/test/object"
+variable "text" jsonpath "$.results[4].to.type" == "schema"
+variable "text" jsonpath "$.results[4].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$.result.resultType" == "complete"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
+jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
+```
+{{structured_content}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true

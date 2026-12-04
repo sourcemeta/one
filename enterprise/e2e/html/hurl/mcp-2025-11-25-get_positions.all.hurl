@@ -1306,3 +1306,131 @@ header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
+
+# An OpenAPI description reports a position for every pointer it holds, Schema Objects included
+POST {{base}}/self/v1/mcp
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+Content-Type: application/json
+```
+{
+  "jsonrpc": "2.0",
+  "id": 810,
+  "method": "tools/call",
+  "params": {
+    "name": "get_positions",
+    "arguments": { "uri": "{{base}}/test/openapi-split-entry" }
+  }
+}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: {{base}}
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/mcp/response>; rel="describedby"
+MCP-Protocol-Version: 2025-11-25
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+text: jsonpath "$.result.content[0].text"
+structured_content: body regex "(?s)\"structuredContent\": ((?:\\{.*?\n    \\})|(?:\\[.*?\n    \\]))"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.jsonrpc" == "2.0"
+jsonpath "$.id" == 810
+jsonpath "$.result.isError" == false
+jsonpath "$.result.content" count == 1
+jsonpath "$.result.content[0].type" == "text"
+jsonpath "$.result.structuredContent['/openapi']" count == 4
+variable "text" jsonpath "$['/openapi']" count == 4
+jsonpath "$.result.structuredContent['/$self']" count == 4
+variable "text" jsonpath "$['/$self']" count == 4
+jsonpath "$.result.structuredContent['/info/title']" count == 4
+variable "text" jsonpath "$['/info/title']" count == 4
+jsonpath "$.result.structuredContent['/info/version']" count == 4
+variable "text" jsonpath "$['/info/version']" count == 4
+jsonpath "$.result.structuredContent['/info/summary']" count == 4
+variable "text" jsonpath "$['/info/summary']" count == 4
+jsonpath "$.result.structuredContent['/info/description']" count == 4
+variable "text" jsonpath "$['/info/description']" count == 4
+jsonpath "$.result.structuredContent['/info']" count == 4
+variable "text" jsonpath "$['/info']" count == 4
+jsonpath "$.result.structuredContent['/paths/~1pets/$ref']" count == 4
+variable "text" jsonpath "$['/paths/~1pets/$ref']" count == 4
+jsonpath "$.result.structuredContent['/paths/~1pets']" count == 4
+variable "text" jsonpath "$['/paths/~1pets']" count == 4
+jsonpath "$.result.structuredContent['/paths']" count == 4
+variable "text" jsonpath "$['/paths']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/oneOf/0/$ref']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/oneOf/0/$ref']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/oneOf/0']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/oneOf/0']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/oneOf/1/$ref']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/oneOf/1/$ref']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/oneOf/1']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/oneOf/1']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/oneOf']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/oneOf']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator/propertyName']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator/propertyName']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator/mapping/sibling']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator/mapping/sibling']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator/mapping/nested']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator/mapping/nested']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator/mapping/dog']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator/mapping/dog']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator/mapping']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator/mapping']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any/discriminator']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any/discriminator']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Any']" count == 4
+variable "text" jsonpath "$['/components/schemas/Any']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/type']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/type']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name/$ref']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties/name/$ref']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties/name']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas']" count == 4
+variable "text" jsonpath "$['/components/schemas']" count == 4
+jsonpath "$.result.structuredContent['/components']" count == 4
+variable "text" jsonpath "$['/components']" count == 4
+jsonpath "$.result.structuredContent['']" count == 4
+variable "text" jsonpath "$['']" count == 4
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+POST {{base}}/self/v1/api/schemas/evaluate{{output_schema_path}}
+```
+{{structured_content}}
+```
+HTTP 200
+Cache-Control: no-store
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
