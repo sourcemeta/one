@@ -52,6 +52,15 @@ struct GenerateWebSchema {
                       const sourcemeta::core::JSON &) -> void;
 };
 
+struct GenerateWebOpenAPI {
+  static auto handler(const sourcemeta::one::BuildState &,
+                      const sourcemeta::one::BuildPlan::Action &action,
+                      const sourcemeta::one::BuildDynamicCallback &,
+                      sourcemeta::one::Resolver &,
+                      const sourcemeta::one::Configuration &configuration,
+                      const sourcemeta::core::JSON &) -> void;
+};
+
 } // namespace sourcemeta::one
 
 #endif

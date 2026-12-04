@@ -42,4 +42,26 @@ test.describe('Home page directory listing', () => {
     const heading = page.locator('td a[href*="api"]');
     await expect(heading.first()).toBeVisible();
   });
+
+  test('lists an OpenAPI description beside the schemas of a directory',
+    async ({ page }) => {
+    await page.goto('/test/openapi/');
+
+    const table = page.locator('table').first();
+    const descriptionLink = table.locator(
+      'a[href="/test/openapi/bookstore"]');
+    await expect(descriptionLink).toBeVisible();
+
+    const schemaLink = table.locator('a[href="/test/openapi/product"]');
+    await expect(schemaLink).toBeVisible();
+  });
+
+  test('badges an OpenAPI description with its revision',
+    async ({ page }) => {
+    await page.goto('/test/openapi/');
+
+    const row = page.locator(
+      'tr:has(a[href="/test/openapi/bookstore"])');
+    await expect(row).toContainText('OpenAPI 3.1');
+  });
 });

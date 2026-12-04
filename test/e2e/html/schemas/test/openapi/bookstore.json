@@ -1,0 +1,47 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Bookstore",
+    "summary": "What a listing says of this API",
+    "description": "The long form of the Bookstore API, which a summary beside it stands in for",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/books": {
+      "get": {
+        "operationId": "listBooks",
+        "responses": {
+          "200": {
+            "description": "Every book this shop keeps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Author"
+              }
+            ]
+          }
+        }
+      },
+      "Author": {
+        "type": "object"
+      }
+    }
+  }
+}
