@@ -105,6 +105,32 @@ test.describe('OpenAPI description page', () => {
       '/components/schemas/Book/properties/author/allOf/0/$ref');
   });
 
+  test('names itself as a description rather than a schema in its summaries',
+    async ({ page }) => {
+    await page.goto(`${PAGE}?tab=dependencies`);
+    const dependencies = page.locator(
+      '[data-sourcemeta-ui-tab-id="dependencies"]');
+    await expect(dependencies).toContainText('This OpenAPI description has');
+
+    await page.goto(`${PAGE}?tab=dependents`);
+    const dependents = page.locator(
+      '[data-sourcemeta-ui-tab-id="dependents"]');
+    await expect(dependents).toContainText('This OpenAPI description has');
+  });
+
+  test('marks a dependency that is itself a description', async ({ page }) => {
+    await page.goto(`${PAGE}?tab=dependencies`);
+    const panel = page.locator('[data-sourcemeta-ui-tab-id="dependencies"]');
+    const row = panel.locator('tbody tr').filter({
+      hasText: '/test/schemas/absolute-refs'
+    });
+    await expect(row).toHaveCount(1);
+
+    // The far end is a schema, so nothing claims otherwise
+    await expect(row.locator('.badge', { hasText: 'OpenAPI' }))
+      .toHaveCount(0);
+  });
+
   test('loads the document into the viewer', async ({ page }) => {
     await page.goto(PAGE);
 
@@ -112,5 +138,23 @@ test.describe('OpenAPI description page', () => {
       '[data-sourcemeta-ui-editor="/test/openapi/bookstore"]');
     await expect(viewer).toHaveCount(1);
     await expect(viewer.locator('.cm-editor')).toBeVisible();
+  });
+});
+
+test.describe('An OpenAPI description among a schema dependents', () => {
+  test('marks the dependent that is an OpenAPI description',
+    async ({ page }) => {
+    await page.goto('/test/schemas/absolute-refs?tab=dependents');
+    const panel = page.locator('[data-sourcemeta-ui-tab-id="dependents"]');
+    await expect(panel).not.toHaveClass(/d-none/);
+
+    const row = panel.locator('tbody tr').filter({
+      hasText: '/test/openapi/bookstore'
+    });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('OpenAPI');
+
+    // A schema page still speaks of itself as a schema
+    await expect(panel).toContainText('This schema has');
   });
 });

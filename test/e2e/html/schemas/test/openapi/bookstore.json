@@ -36,6 +36,9 @@
                 "$ref": "#/components/schemas/Author"
               }
             ]
+          },
+          "publisher": {
+            "$ref": "https://example.com/schemas/absolute-refs"
           }
         }
       },

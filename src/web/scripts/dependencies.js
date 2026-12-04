@@ -2,6 +2,23 @@ function pluralize(count, singular, plural) {
   return count === 1 ? singular : plural;
 }
 
+// What the page calls the resource it is showing, as a description is no
+// schema and the summaries below name it
+function resourceNoun(element) {
+  return element.getAttribute("data-sourcemeta-ui-kind") === "openapi"
+    ? "OpenAPI description"
+    : "schema";
+}
+
+// Marks the far end of an edge that is an OpenAPI description, as a link
+// alone cannot say which of the two kinds it reaches
+function openapiBadge() {
+  const badge = document.createElement("span");
+  badge.className = "badge text-bg-info ms-2";
+  badge.textContent = "OpenAPI";
+  return badge;
+}
+
 function schemaLink(url, origin) {
   if (url.startsWith(origin)) {
     let path = url.substring(origin.length);
@@ -38,7 +55,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependencies]").forEach(async (el
 
   element.innerHTML = "";
   const summary = document.createElement("p");
-  summary.textContent = "This schema has " +
+  summary.textContent = "This " + resourceNoun(element) + " has " +
     direct.length + " direct " + pluralize(direct.length, "dependency", "dependencies") +
     " and " + indirect.length + " indirect " +
     pluralize(indirect.length, "dependency", "dependencies") + ".";
@@ -84,6 +101,9 @@ document.querySelectorAll("[data-sourcemeta-ui-dependencies]").forEach(async (el
 
       const depCell = document.createElement("td");
       depCell.appendChild(schemaLink(dependency.to.identifier, origin));
+      if (dependency.to.type === "openapi") {
+        depCell.appendChild(openapiBadge());
+      }
       row.appendChild(originCell);
       row.appendChild(depCell);
       tbody.appendChild(row);
@@ -111,23 +131,23 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
   }
 
   const dependents = await response.json();
-  const directSchemas = new Set();
-  const indirectSchemas = new Set();
+  const directSchemas = new Map();
+  const indirectSchemas = new Map();
   for (const dependent of dependents) {
     if (dependent.to.identifier === identifier) {
-      directSchemas.add(dependent.from.identifier);
+      directSchemas.set(dependent.from.identifier, dependent.from.type);
     } else {
-      indirectSchemas.add(dependent.from.identifier);
+      indirectSchemas.set(dependent.from.identifier, dependent.from.type);
     }
   }
 
-  for (const schema of directSchemas) {
+  for (const schema of directSchemas.keys()) {
     indirectSchemas.delete(schema);
   }
 
   element.innerHTML = "";
   const summary = document.createElement("p");
-  summary.textContent = "This schema has " +
+  summary.textContent = "This " + resourceNoun(element) + " has " +
     directSchemas.size + " direct " +
     pluralize(directSchemas.size, "dependent", "dependents") +
     " and " + indirectSchemas.size + " indirect " +
@@ -153,7 +173,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
 
     const tbody = document.createElement("tbody");
 
-    const renderRow = (schema, isDirect) => {
+    const renderRow = (schema, kind, isDirect) => {
       const row = document.createElement("tr");
       const typeCell = document.createElement("td");
       const badge = document.createElement("span");
@@ -162,17 +182,20 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
       typeCell.appendChild(badge);
       const depCell = document.createElement("td");
       depCell.appendChild(schemaLink(schema, origin));
+      if (kind === "openapi") {
+        depCell.appendChild(openapiBadge());
+      }
       row.appendChild(typeCell);
       row.appendChild(depCell);
       tbody.appendChild(row);
     };
 
-    for (const schema of Array.from(directSchemas).sort()) {
-      renderRow(schema, true);
+    for (const schema of Array.from(directSchemas.keys()).sort()) {
+      renderRow(schema, directSchemas.get(schema), true);
     }
 
-    for (const schema of Array.from(indirectSchemas).sort()) {
-      renderRow(schema, false);
+    for (const schema of Array.from(indirectSchemas.keys()).sort()) {
+      renderRow(schema, indirectSchemas.get(schema), false);
     }
 
     table.appendChild(tbody);

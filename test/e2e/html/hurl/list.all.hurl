@@ -164,7 +164,7 @@ jsonpath "$.entries[9].path" == "/test/no-blaze/"
 jsonpath "$.entries[10].name" == "openapi"
 jsonpath "$.entries[10].private" == false
 jsonpath "$.entries[10].type" == "directory"
-jsonpath "$.entries[10].health" == 95
+jsonpath "$.entries[10].health" == 96
 jsonpath "$.entries[10].resources.schema" == 3
 jsonpath "$.entries[10].resources.openapi" == 1
 jsonpath "$.entries[10].path" == "/test/openapi/"

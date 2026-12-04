@@ -221,7 +221,8 @@ auto GenerateWebOpenAPI::handler(
         body.div()
             .attribute("data-sourcemeta-ui-dependencies",
                        meta.at("path").to_string())
-            .attribute("data-sourcemeta-ui-identifier", canonical);
+            .attribute("data-sourcemeta-ui-identifier", canonical)
+            .attribute("data-sourcemeta-ui-kind", "openapi");
         body.text("Loading...");
         body.close();
         body.close();
@@ -233,7 +234,8 @@ auto GenerateWebOpenAPI::handler(
         body.div()
             .attribute("data-sourcemeta-ui-dependents",
                        meta.at("path").to_string())
-            .attribute("data-sourcemeta-ui-identifier", canonical);
+            .attribute("data-sourcemeta-ui-identifier", canonical)
+            .attribute("data-sourcemeta-ui-kind", "openapi");
         body.text("Loading...");
         body.close();
         body.close();
