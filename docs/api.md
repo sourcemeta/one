@@ -1201,11 +1201,11 @@ clients as needed.
 
 **Resources.** Every JSON Schema and every OpenAPI description in the catalog
 is offered as an MCP resource addressable by its canonical absolute URI,
-served in paginated form. The configured
-[`x-sourcemeta-one:priority`](configuration.md) hint of each resource is
-mapped to the standard MCP `annotations.priority` value, so that AI clients
-can rank resources by their declared importance. A resource listing names only
-the resources the client's credential reaches.
+served in paginated form. Each resource's importance hint, inherited from its
+collection's [`x-sourcemeta-one:priority`](configuration.md) configuration
+value, is mapped to the standard MCP `annotations.priority` value, so that AI
+clients can rank resources by it. A resource listing names only the resources
+the client's credential reaches.
 
 **Tools.** Every action documented in this page is also exposed as an MCP tool
 that performs the same work over JSON-RPC. The server supports the full range
