@@ -1360,6 +1360,8 @@ jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].type" == "schema"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].type" == "subschema"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].type" == "subschema"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components'].type" == "components"

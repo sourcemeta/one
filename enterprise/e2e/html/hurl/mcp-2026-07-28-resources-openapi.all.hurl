@@ -61,7 +61,11 @@ body startsWith "{\n  \"openapi\": \"3.2.0\",\n  \"$self\": \"{{base}}/test/open
         "type": "object",
         "properties": {
           "name": {
-            "$ref": "object"
+            "allOf": [
+              {
+                "$ref": "object"
+              }
+            ]
           }
         }
       }
@@ -218,7 +222,11 @@ body startsWith "{\n  \"openapi\": \"3.2.0\",\n  \"$self\": \"{{base}}/test/open
         "type": "object",
         "properties": {
           "name": {
-            "$ref": "{{base}}/test/object"
+            "allOf": [
+              {
+                "$ref": "{{base}}/test/object"
+              }
+            ]
           }
         }
       },

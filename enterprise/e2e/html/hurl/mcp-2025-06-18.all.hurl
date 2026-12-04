@@ -156,53 +156,53 @@ jsonpath "$.result.resources[2].description" == "Everything about the pets this 
 jsonpath "$.result.resources[2].mimeType" == "application/openapi+json"
 jsonpath "$.result.resources[2].size" == 318
 jsonpath "$.result.resources[2].annotations.priority" == 0.5
-jsonpath "$.result.resources[3].uri" == "http://localhost:8000/test/openapi-split-entry"
-jsonpath "$.result.resources[3].name" == "Split"
-jsonpath "$.result.resources[3].description" == "What a listing says of this API"
-jsonpath "$.result.resources[3].mimeType" == "application/openapi+json"
-jsonpath "$.result.resources[3].size" == 945
+jsonpath "$.result.resources[3].uri" == "http://localhost:8000/test/openapi/dialect"
+jsonpath "$.result.resources[3].name" == "Custom OpenAPI Dialect"
+jsonpath "$.result.resources[3].description" == "A meta-schema extending the OpenAPI 3.1 dialect with a vocabulary of its own"
+jsonpath "$.result.resources[3].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[3].size" == 698
 jsonpath "$.result.resources[3].annotations.priority" == 0.5
-jsonpath "$.result.resources[4].uri" == "http://localhost:8000/test/openapi/dialect"
-jsonpath "$.result.resources[4].name" == "Custom OpenAPI Dialect"
-jsonpath "$.result.resources[4].description" == "A meta-schema extending the OpenAPI 3.1 dialect with a vocabulary of its own"
+jsonpath "$.result.resources[4].uri" == "http://localhost:8000/test/openapi/identifier"
+jsonpath "$.result.resources[4].name" == "Identifier"
+jsonpath "$.result.resources[4].description" == "A product identifier"
 jsonpath "$.result.resources[4].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[4].size" == 698
+jsonpath "$.result.resources[4].size" == 287
 jsonpath "$.result.resources[4].annotations.priority" == 0.5
-jsonpath "$.result.resources[5].uri" == "http://localhost:8000/test/openapi/identifier"
-jsonpath "$.result.resources[5].name" == "Identifier"
-jsonpath "$.result.resources[5].description" == "A product identifier"
+jsonpath "$.result.resources[5].uri" == "http://localhost:8000/test/openapi/order"
+jsonpath "$.result.resources[5].name" == "Order"
+jsonpath "$.result.resources[5].description" == "An order on the OpenAPI 3.2 dialect that references a schema on the OpenAPI 3.1 one"
 jsonpath "$.result.resources[5].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[5].size" == 287
+jsonpath "$.result.resources[5].size" == 694
 jsonpath "$.result.resources[5].annotations.priority" == 0.5
-jsonpath "$.result.resources[6].uri" == "http://localhost:8000/test/openapi/order"
-jsonpath "$.result.resources[6].name" == "Order"
-jsonpath "$.result.resources[6].description" == "An order on the OpenAPI 3.2 dialect that references a schema on the OpenAPI 3.1 one"
+jsonpath "$.result.resources[6].uri" == "http://localhost:8000/test/openapi/product"
+jsonpath "$.result.resources[6].name" == "Product"
+jsonpath "$.result.resources[6].description" == "A product that exercises every keyword of the OpenAPI 3.1 base vocabulary"
 jsonpath "$.result.resources[6].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[6].size" == 694
+jsonpath "$.result.resources[6].size" == 991
 jsonpath "$.result.resources[6].annotations.priority" == 0.5
-jsonpath "$.result.resources[7].uri" == "http://localhost:8000/test/openapi/product"
-jsonpath "$.result.resources[7].name" == "Product"
-jsonpath "$.result.resources[7].description" == "A product that exercises every keyword of the OpenAPI 3.1 base vocabulary"
+jsonpath "$.result.resources[7].uri" == "http://localhost:8000/twins/foo"
+jsonpath "$.result.resources[7].name" == "Twin Foo Schema"
+jsonpath "$.result.resources[7].description" == "A schema whose base name collides with a sibling directory"
 jsonpath "$.result.resources[7].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[7].size" == 991
+jsonpath "$.result.resources[7].size" == 263
 jsonpath "$.result.resources[7].annotations.priority" == 0.5
-jsonpath "$.result.resources[8].uri" == "http://localhost:8000/twins/foo"
-jsonpath "$.result.resources[8].name" == "Twin Foo Schema"
-jsonpath "$.result.resources[8].description" == "A schema whose base name collides with a sibling directory"
+jsonpath "$.result.resources[8].uri" == "http://localhost:8000/twins/foo/inner"
+jsonpath "$.result.resources[8].name" == "Twin Foo Inner"
+jsonpath "$.result.resources[8].description" == "A schema inside the foo directory whose name collides with a sibling schema"
 jsonpath "$.result.resources[8].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[8].size" == 263
+jsonpath "$.result.resources[8].size" == 280
 jsonpath "$.result.resources[8].annotations.priority" == 0.5
-jsonpath "$.result.resources[9].uri" == "http://localhost:8000/twins/foo/inner"
-jsonpath "$.result.resources[9].name" == "Twin Foo Inner"
-jsonpath "$.result.resources[9].description" == "A schema inside the foo directory whose name collides with a sibling schema"
+jsonpath "$.result.resources[9].uri" == "http://localhost:8000/test/jsonld/product"
+jsonpath "$.result.resources[9].name" == "Product"
+jsonpath "$.result.resources[9].description" == "A product annotated with JSON-LD mappings"
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[9].size" == 280
+jsonpath "$.result.resources[9].size" == 1319
 jsonpath "$.result.resources[9].annotations.priority" == 0.5
-jsonpath "$.result.resources[10].uri" == "http://localhost:8000/test/jsonld/product"
-jsonpath "$.result.resources[10].name" == "Product"
-jsonpath "$.result.resources[10].description" == "A product annotated with JSON-LD mappings"
-jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[10].size" == 1319
+jsonpath "$.result.resources[10].uri" == "http://localhost:8000/test/openapi-split-entry"
+jsonpath "$.result.resources[10].name" == "Split"
+jsonpath "$.result.resources[10].description" == "What a listing says of this API"
+jsonpath "$.result.resources[10].mimeType" == "application/openapi+json"
+jsonpath "$.result.resources[10].size" == 1018
 jsonpath "$.result.resources[10].annotations.priority" == 0.5
 jsonpath "$.result.resources[11].uri" == "http://localhost:8000/test/jsonld/facets"
 jsonpath "$.result.resources[11].name" == "Unresolvable Facets"
@@ -898,8 +898,8 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 50
-variable "text" jsonpath "$.entries[3].health" == 50
+jsonpath "$.result.structuredContent.entries[3].health" == 48
+variable "text" jsonpath "$.entries[3].health" == 48
 jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
 variable "text" jsonpath "$.entries[3].resources.schema" == 77

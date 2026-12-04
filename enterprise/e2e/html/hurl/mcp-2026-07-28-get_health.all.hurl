@@ -377,10 +377,20 @@ jsonpath "$.id" == 403
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.structuredContent.score" == 100
-variable "text" jsonpath "$.score" == 100
-jsonpath "$.result.structuredContent.errors" count == 0
-variable "text" jsonpath "$.errors" count == 0
+jsonpath "$.result.structuredContent.score" == 84
+variable "text" jsonpath "$.score" == 84
+jsonpath "$.result.structuredContent.errors" count == 1
+variable "text" jsonpath "$.errors" count == 1
+jsonpath "$.result.structuredContent.errors[0].name" == "unnecessary_allof_ref_wrapper_modern"
+variable "text" jsonpath "$.errors[0].name" == "unnecessary_allof_ref_wrapper_modern"
+jsonpath "$.result.structuredContent.errors[0].message" == "Wrapping `$ref` in `allOf` was only necessary in JSON Schema Draft 7 and older"
+variable "text" jsonpath "$.errors[0].message" == "Wrapping `$ref` in `allOf` was only necessary in JSON Schema Draft 7 and older"
+jsonpath "$.result.structuredContent.errors[0].custom" == false
+variable "text" jsonpath "$.errors[0].custom" == false
+jsonpath "$.result.structuredContent.errors[0].pointers" count == 1
+variable "text" jsonpath "$.errors[0].pointers" count == 1
+jsonpath "$.result.structuredContent.errors[0].pointers[0]" == "/components/schemas/Dog/properties/name/allOf/0/$ref"
+variable "text" jsonpath "$.errors[0].pointers[0]" == "/components/schemas/Dog/properties/name/allOf/0/$ref"
 jsonpath "$.result.resultType" == "complete"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"
