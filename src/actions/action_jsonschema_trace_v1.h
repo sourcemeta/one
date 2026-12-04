@@ -133,7 +133,8 @@ public:
         sourcemeta::one::LeafKind::OpenAPI) {
       return sourcemeta::core::mcp_make_tool_error(
           version, request_id,
-          "This operation is not supported on an OpenAPI description yet");
+          "This operation is not supported on schemas embedded in an OpenAPI "
+          "description, so add them to the catalog as standalone schemas");
     }
 
     if (!evaluation_enabled.path.has_value()) {

@@ -1049,11 +1049,12 @@ Content-Type: application/json
 {
   "instance": 1
 }
-HTTP 501
+HTTP 405
 Cache-Control: no-store
 Content-Type: application/problem+json
 Access-Control-Allow-Origin: *
 Access-Control-Expose-Headers: Link, ETag
+Allow: OPTIONS
 Link: </self/v1/schemas/api/error>; rel="describedby"
 [Captures]
 last_response: body
@@ -1065,10 +1066,10 @@ header "Content-Security-Policy" not exists
 header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 {
-  "type": "urn:sourcemeta:one:openapi-description-unsupported",
-  "title": "Not Implemented",
-  "status": 501,
-  "detail": "This operation is not supported on an OpenAPI description yet"
+  "type": "urn:sourcemeta:one:openapi-embedded-schema-unsupported",
+  "title": "Method Not Allowed",
+  "status": 405,
+  "detail": "This operation is not supported on schemas embedded in an OpenAPI description, so add them to the catalog as standalone schemas"
 }
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}

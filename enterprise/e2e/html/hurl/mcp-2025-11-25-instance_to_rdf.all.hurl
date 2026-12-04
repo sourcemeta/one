@@ -810,7 +810,7 @@ jsonpath "$.id" == 961
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "This operation is not supported on an OpenAPI description yet"
+jsonpath "$.result.content[0].text" == "This operation is not supported on schemas embedded in an OpenAPI description, so add them to the catalog as standalone schemas"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
