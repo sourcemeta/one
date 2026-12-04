@@ -1996,10 +1996,10 @@ jsonpath "$.id" == 800
 jsonpath "$.result.isError" == false
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.structuredContent.bytes" == 945
-variable "text" jsonpath "$.bytes" == 945
-jsonpath "$.result.structuredContent.bytesBundled" == 1868
-variable "text" jsonpath "$.bytesBundled" == 1868
+jsonpath "$.result.structuredContent.bytes" == 1018
+variable "text" jsonpath "$.bytes" == 1018
+jsonpath "$.result.structuredContent.bytesBundled" == 1941
+variable "text" jsonpath "$.bytesBundled" == 1941
 jsonpath "$.result.structuredContent.identifier" == "{{base}}/test/openapi-split-entry"
 variable "text" jsonpath "$.identifier" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.structuredContent.path" == "/test/openapi-split-entry"
@@ -2016,8 +2016,8 @@ jsonpath "$.result.structuredContent.title" == "Split"
 variable "text" jsonpath "$.title" == "Split"
 jsonpath "$.result.structuredContent.description" == "What a listing says of this API"
 variable "text" jsonpath "$.description" == "What a listing says of this API"
-jsonpath "$.result.structuredContent.health" == 100
-variable "text" jsonpath "$.health" == 100
+jsonpath "$.result.structuredContent.health" == 84
+variable "text" jsonpath "$.health" == 84
 jsonpath "$.result.structuredContent.dependencies" == 5
 variable "text" jsonpath "$.dependencies" == 5
 jsonpath "$.result.structuredContent.alert" == null

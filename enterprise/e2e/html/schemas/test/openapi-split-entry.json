@@ -17,7 +17,11 @@
         "type": "object",
         "properties": {
           "name": {
-            "$ref": "object"
+            "allOf": [
+              {
+                "$ref": "object"
+              }
+            ]
           }
         }
       },

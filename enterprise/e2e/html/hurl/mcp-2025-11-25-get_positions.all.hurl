@@ -1392,8 +1392,12 @@ jsonpath "$.result.structuredContent['/components/schemas/Any']" count == 4
 variable "text" jsonpath "$['/components/schemas/Any']" count == 4
 jsonpath "$.result.structuredContent['/components/schemas/Dog/type']" count == 4
 variable "text" jsonpath "$['/components/schemas/Dog/type']" count == 4
-jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name/$ref']" count == 4
-variable "text" jsonpath "$['/components/schemas/Dog/properties/name/$ref']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name/allOf/0/$ref']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties/name/allOf/0/$ref']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name/allOf/0']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties/name/allOf/0']" count == 4
+jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name/allOf']" count == 4
+variable "text" jsonpath "$['/components/schemas/Dog/properties/name/allOf']" count == 4
 jsonpath "$.result.structuredContent['/components/schemas/Dog/properties/name']" count == 4
 variable "text" jsonpath "$['/components/schemas/Dog/properties/name']" count == 4
 jsonpath "$.result.structuredContent['/components/schemas/Dog/properties']" count == 4
