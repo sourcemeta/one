@@ -110,7 +110,8 @@ public:
         sourcemeta::one::LeafKind::OpenAPI) {
       return sourcemeta::core::mcp_make_tool_error(
           version, request_id,
-          "This operation is not supported on an OpenAPI description yet");
+          "This operation is not supported on schemas embedded in an OpenAPI "
+          "description, so add them to the catalog as standalone schemas");
     }
 
     if (!evaluation_enabled.path.has_value()) {
@@ -193,10 +194,11 @@ public:
     if (self.artifact_kind(schema_present.path.value()) ==
         sourcemeta::one::LeafKind::OpenAPI) {
       sourcemeta::one::json_error(
-          request, response, sourcemeta::core::HTTP_STATUS_NOT_IMPLEMENTED,
-          "urn:sourcemeta:one:openapi-description-unsupported",
-          "This operation is not supported on an OpenAPI description yet",
-          error_schema, "*");
+          request, response, sourcemeta::core::HTTP_STATUS_METHOD_NOT_ALLOWED,
+          "urn:sourcemeta:one:openapi-embedded-schema-unsupported",
+          "This operation is not supported on schemas embedded in an OpenAPI "
+          "description, so add them to the catalog as standalone schemas",
+          error_schema, "*", "OPTIONS");
       return;
     }
 

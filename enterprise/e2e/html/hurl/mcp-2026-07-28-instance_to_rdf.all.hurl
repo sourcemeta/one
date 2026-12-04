@@ -1109,7 +1109,7 @@ jsonpath "$.id" == 961
 jsonpath "$.result.isError" == true
 jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
-jsonpath "$.result.content[0].text" == "This operation is not supported on an OpenAPI description yet"
+jsonpath "$.result.content[0].text" == "This operation is not supported on schemas embedded in an OpenAPI description, so add them to the catalog as standalone schemas"
 jsonpath "$.result.resultType" == "complete"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].name" == "sourcemeta-one-enterprise"
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Sourcemeta One Enterprise"

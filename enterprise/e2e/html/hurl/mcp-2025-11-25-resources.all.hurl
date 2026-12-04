@@ -639,7 +639,7 @@ jsonpath "$.result.resources[43].uri" == "{{base}}/self/v1/schemas/api/error"
 jsonpath "$.result.resources[43].name" == "Sourcemeta One API Error"
 jsonpath "$.result.resources[43].description" == "The error response format returned by the Sourcemeta One API endpoints"
 jsonpath "$.result.resources[43].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[43].size" == 13725
+jsonpath "$.result.resources[43].size" == 13798
 jsonpath "$.result.resources[43].annotations.priority" == 0.0
 jsonpath "$.result.resources[44].uri" == "{{base}}/self/v1/schemas/api/health/response"
 jsonpath "$.result.resources[44].name" == "Sourcemeta One Health API Response"
@@ -1602,7 +1602,7 @@ jsonpath "$.result.resources[43].uri" == "{{base}}/self/v1/schemas/api/error"
 jsonpath "$.result.resources[43].name" == "Sourcemeta One API Error"
 jsonpath "$.result.resources[43].description" == "The error response format returned by the Sourcemeta One API endpoints"
 jsonpath "$.result.resources[43].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[43].size" == 13725
+jsonpath "$.result.resources[43].size" == 13798
 jsonpath "$.result.resources[43].annotations.priority" == 0.0
 jsonpath "$.result.resources[44].uri" == "{{base}}/self/v1/schemas/api/health/response"
 jsonpath "$.result.resources[44].name" == "Sourcemeta One Health API Response"

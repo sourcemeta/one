@@ -763,8 +763,10 @@ Format](https://json-schema.org/draft/2020-12/json-schema-core#name-output-struc
 
 === "405"
 
-    The HTTP method is not `POST`, or the [configuration
-    file](configuration.md) excludes evaluation for this schema.
+    The HTTP method is not `POST`, the [configuration
+    file](configuration.md) excludes evaluation for this schema, or the target
+    is an OpenAPI description, whose embedded schemas this operation does not
+    support.
 
 === "413"
 
@@ -823,8 +825,10 @@ insight into the validation engine's behavior and logic flow.
 
 === "405"
 
-    The HTTP method is not `POST`, or the [configuration
-    file](configuration.md) excludes evaluation for this schema.
+    The HTTP method is not `POST`, the [configuration
+    file](configuration.md) excludes evaluation for this schema, or the target
+    is an OpenAPI description, whose embedded schemas this operation does not
+    support.
 
 === "413"
 
@@ -900,8 +904,10 @@ contexts are not fetched.
 
 === "405"
 
-    The HTTP method is not `POST`, or the [configuration
-    file](configuration.md) excludes evaluation for this schema.
+    The HTTP method is not `POST`, the [configuration
+    file](configuration.md) excludes evaluation for this schema, or the target
+    is an OpenAPI description, whose embedded schemas this operation does not
+    support.
 
 === "413"
 

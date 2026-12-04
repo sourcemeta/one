@@ -292,10 +292,10 @@
     },
     {
       "const": {
-        "type": "urn:sourcemeta:one:openapi-description-unsupported",
-        "title": "Not Implemented",
-        "status": 501,
-        "detail": "This operation is not supported on an OpenAPI description yet"
+        "type": "urn:sourcemeta:one:openapi-embedded-schema-unsupported",
+        "title": "Method Not Allowed",
+        "status": 405,
+        "detail": "This operation is not supported on schemas embedded in an OpenAPI description, so add them to the catalog as standalone schemas"
       }
     },
     {
