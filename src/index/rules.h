@@ -35,6 +35,7 @@ enum : BuildPlan::Action::Type {
   ACTION_WEB_NOT_FOUND,
   ACTION_WEB_DIRECTORY,
   ACTION_WEB_SCHEMA,
+  ACTION_WEB_OPENAPI,
   ACTION_COMMENT,
   ACTION_CONFIGURATION,
   ACTION_VERSION,
@@ -64,9 +65,9 @@ enum : BuildPlan::Action::Type {
 enum : BuildPlan::Type { MODE_HEADLESS, MODE_FULL, MODE_EXPERIMENTAL };
 
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
-inline constexpr std::size_t INDEX_LEAF_RULES{29};
+inline constexpr std::size_t INDEX_LEAF_RULES{30};
 #else
-inline constexpr std::size_t INDEX_LEAF_RULES{22};
+inline constexpr std::size_t INDEX_LEAF_RULES{23};
 #endif
 
 inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
@@ -460,6 +461,24 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .filename = "health.metapack"}}},
          .dependency_count = 2,
          .kind = LeafKind::Schema},
+
+        {.action = ACTION_WEB_OPENAPI,
+         .base = 1,
+         .filename = "data-html.metapack",
+         .gate = TargetGate::OnlyInFullMode,
+         .dirty = DirtyOverride::Normal,
+         .is_root = false,
+         .combine_only = false,
+         .container_target = false,
+         .tracks_dependencies = false,
+         .dependencies = {{{.source = DependencySource::Base,
+                            .base = 1,
+                            .filename = "metadata.metapack"},
+                           {.source = DependencySource::Base,
+                            .base = 0,
+                            .filename = "health.metapack"}}},
+         .dependency_count = 2,
+         .kind = LeafKind::OpenAPI},
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
         {.action = ACTION_CONVERSION_DRAFT4,
          .base = 0,

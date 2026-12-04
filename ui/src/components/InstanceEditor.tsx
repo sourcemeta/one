@@ -300,6 +300,11 @@ const InstanceEditor = () => {
             </p>
           )}
         </div>
+        {schemaMetadata?.type === "openapi" ? (
+          <span className="text-xs text-[var(--text-secondary)] shrink-0">
+            Not offered on schemas embedded in an OpenAPI description
+          </span>
+        ) : (
         <div className="flex gap-2 shrink-0">
           <button
             onClick={runEvaluate}
@@ -323,6 +328,7 @@ const InstanceEditor = () => {
             RDF
           </button>
         </div>
+        )}
       </div>
 
       <MetadataTable />
