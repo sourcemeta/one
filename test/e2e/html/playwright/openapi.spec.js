@@ -118,16 +118,23 @@ test.describe('OpenAPI description page', () => {
     await expect(dependents).toContainText('This OpenAPI description has');
   });
 
-  test('marks a dependency that is itself a description', async ({ page }) => {
+  test('marks only the dependencies that are themselves descriptions',
+    async ({ page }) => {
     await page.goto(`${PAGE}?tab=dependencies`);
     const panel = page.locator('[data-sourcemeta-ui-tab-id="dependencies"]');
-    const row = panel.locator('tbody tr').filter({
+
+    const description = panel.locator('tbody tr').filter({
+      hasText: '/test/openapi/publishers'
+    });
+    await expect(description).toHaveCount(1);
+    await expect(description).toContainText('OpenAPI');
+
+    // The far end is a schema here, so nothing claims otherwise
+    const schema = panel.locator('tbody tr').filter({
       hasText: '/test/schemas/absolute-refs'
     });
-    await expect(row).toHaveCount(1);
-
-    // The far end is a schema, so nothing claims otherwise
-    await expect(row.locator('.badge', { hasText: 'OpenAPI' }))
+    await expect(schema).toHaveCount(1);
+    await expect(schema.locator('.badge').filter({ hasText: 'OpenAPI' }))
       .toHaveCount(0);
   });
 
@@ -156,5 +163,37 @@ test.describe('An OpenAPI description among a schema dependents', () => {
 
     // A schema page still speaks of itself as a schema
     await expect(panel).toContainText('This schema has');
+  });
+});
+
+test.describe('An OpenAPI description in a directory listing', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/test/openapi/');
+  });
+
+  test('is listed beside the schemas of that directory', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table.locator('a[href="/test/openapi/bookstore"]'))
+      .toBeVisible();
+    await expect(table.locator('a[href="/test/openapi/product"]'))
+      .toBeVisible();
+  });
+
+  test('is badged with its revision', async ({ page }) => {
+    const row = page.locator('tr:has(a[href="/test/openapi/bookstore"])');
+    await expect(row).toContainText('OpenAPI 3.1');
+  });
+
+  test('is counted under APIs rather than under Schemas', async ({ page }) => {
+    await page.goto('/');
+
+    const headers = page.locator('thead').first().locator('th');
+    await expect(headers.nth(4)).toHaveText('Schemas');
+    await expect(headers.nth(5)).toHaveText('APIs');
+
+    // Only a directory entry carries the counts, and this one holds both kinds
+    const cells = page.locator('tr:has(a[href="/test/"])').locator('td');
+    await expect(cells.nth(4)).toHaveText('57');
+    await expect(cells.nth(5)).toHaveText('2');
   });
 });

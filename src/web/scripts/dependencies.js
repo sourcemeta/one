@@ -19,7 +19,7 @@ function openapiBadge() {
   return badge;
 }
 
-function schemaLink(url, origin) {
+function resourceLink(url, origin) {
   if (url.startsWith(origin)) {
     let path = url.substring(origin.length);
     if (path.endsWith(".json")) {
@@ -100,7 +100,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependencies]").forEach(async (el
       }
 
       const depCell = document.createElement("td");
-      depCell.appendChild(schemaLink(dependency.to.identifier, origin));
+      depCell.appendChild(resourceLink(dependency.to.identifier, origin));
       if (dependency.to.type === "openapi") {
         depCell.appendChild(openapiBadge());
       }
@@ -131,30 +131,30 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
   }
 
   const dependents = await response.json();
-  const directSchemas = new Map();
-  const indirectSchemas = new Map();
+  const directDependents = new Map();
+  const indirectDependents = new Map();
   for (const dependent of dependents) {
     if (dependent.to.identifier === identifier) {
-      directSchemas.set(dependent.from.identifier, dependent.from.type);
+      directDependents.set(dependent.from.identifier, dependent.from.type);
     } else {
-      indirectSchemas.set(dependent.from.identifier, dependent.from.type);
+      indirectDependents.set(dependent.from.identifier, dependent.from.type);
     }
   }
 
-  for (const schema of directSchemas.keys()) {
-    indirectSchemas.delete(schema);
+  for (const identifier of directDependents.keys()) {
+    indirectDependents.delete(identifier);
   }
 
   element.innerHTML = "";
   const summary = document.createElement("p");
   summary.textContent = "This " + resourceNoun(element) + " has " +
-    directSchemas.size + " direct " +
-    pluralize(directSchemas.size, "dependent", "dependents") +
-    " and " + indirectSchemas.size + " indirect " +
-    pluralize(indirectSchemas.size, "dependent", "dependents") + ".";
+    directDependents.size + " direct " +
+    pluralize(directDependents.size, "dependent", "dependents") +
+    " and " + indirectDependents.size + " indirect " +
+    pluralize(indirectDependents.size, "dependent", "dependents") + ".";
   element.appendChild(summary);
 
-  if (directSchemas.size > 0 || indirectSchemas.size > 0) {
+  if (directDependents.size > 0 || indirectDependents.size > 0) {
     const table = document.createElement("table");
     table.className = "table table-bordered";
 
@@ -173,7 +173,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
 
     const tbody = document.createElement("tbody");
 
-    const renderRow = (schema, kind, isDirect) => {
+    const renderRow = (identifier, kind, isDirect) => {
       const row = document.createElement("tr");
       const typeCell = document.createElement("td");
       const badge = document.createElement("span");
@@ -181,7 +181,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
       badge.textContent = isDirect ? "Direct" : "Indirect";
       typeCell.appendChild(badge);
       const depCell = document.createElement("td");
-      depCell.appendChild(schemaLink(schema, origin));
+      depCell.appendChild(resourceLink(identifier, origin));
       if (kind === "openapi") {
         depCell.appendChild(openapiBadge());
       }
@@ -190,12 +190,12 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
       tbody.appendChild(row);
     };
 
-    for (const schema of Array.from(directSchemas.keys()).sort()) {
-      renderRow(schema, directSchemas.get(schema), true);
+    for (const each of Array.from(directDependents.keys()).sort()) {
+      renderRow(each, directDependents.get(each), true);
     }
 
-    for (const schema of Array.from(indirectSchemas.keys()).sort()) {
-      renderRow(schema, indirectSchemas.get(schema), false);
+    for (const each of Array.from(indirectDependents.keys()).sort()) {
+      renderRow(each, indirectDependents.get(each), false);
     }
 
     table.appendChild(tbody);
@@ -205,6 +205,6 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
   const badge = document.querySelector(
     "[data-sourcemeta-ui-dependents-count]");
   if (badge) {
-    badge.textContent = String(directSchemas.size + indirectSchemas.size);
+    badge.textContent = String(directDependents.size + indirectDependents.size);
   }
 });

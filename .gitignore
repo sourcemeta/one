@@ -14,3 +14,6 @@ Brewfile.lock.json
 /node_modules
 /.cache
 __pycache__
+
+# Playwright writes its failure context here
+test-results/

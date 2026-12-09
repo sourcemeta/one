@@ -7,6 +7,9 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/publishers": {
+      "$ref": "publishers#/components/pathItems/Publishers"
+    },
     "/books": {
       "get": {
         "operationId": "listBooks",

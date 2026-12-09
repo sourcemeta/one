@@ -30,10 +30,7 @@ search.addEventListener('input', (event) => {
       return;
     }
 
-    console.log('Searching for:', event.target.value);
-    // A result is offered as a link to the page of what it names, and only a
-    // schema has one so far
-    const response = await fetch(`/self/v1/api/search?q=${encodeURIComponent(event.target.value)}&type=schema`);
+    const response = await fetch(`/self/v1/api/search?q=${encodeURIComponent(event.target.value)}`);
     if (!response.ok) {
       return;
     }
@@ -65,6 +62,5 @@ search.addEventListener('input', (event) => {
         searchResult.appendChild(anchor);
       }
     }
-    console.log(results);
   }, 300);
 });

@@ -8,8 +8,13 @@
 
 #include <cassert>     // assert
 #include <cctype>      // std::toupper
+#include <cstddef>     // std::size_t
+#include <cstdint>     // std::int64_t
+#include <iterator>    // std::next
+#include <sstream>     // std::ostringstream
 #include <string>      // std::string
 #include <string_view> // std::string_view
+#include <utility>     // std::move
 
 namespace sourcemeta::one::html {
 
@@ -54,9 +59,8 @@ inline auto make_breadcrumb(sourcemeta::core::HTMLWriter &writer,
 }
 
 inline auto
-make_schema_health_progress_bar(sourcemeta::core::HTMLWriter &writer,
-                                const sourcemeta::core::JSON::Integer health)
-    -> void {
+make_health_progress_bar(sourcemeta::core::HTMLWriter &writer,
+                         const sourcemeta::core::JSON::Integer health) -> void {
   const auto [progress_class, progress_style] =
       [health]() -> std::pair<std::string, std::string> {
     if (health > 90) {
@@ -81,7 +85,7 @@ make_schema_health_progress_bar(sourcemeta::core::HTMLWriter &writer,
   writer.div()
       .attribute("class", "progress")
       .attribute("role", "progressbar")
-      .attribute("aria-label", "Schema health score")
+      .attribute("aria-label", "Health score")
       .attribute("aria-valuenow", std::to_string(health))
       .attribute("aria-valuemin", "0")
       .attribute("aria-valuemax", "100");
@@ -96,21 +100,21 @@ make_schema_health_progress_bar(sourcemeta::core::HTMLWriter &writer,
 }
 
 // What a badge says of what a resource conforms to, which is the name the
-// ecosystem knows it by, whether that name is the latest one, and where a
-// reader can go to read about it
+// ecosystem knows it by, whether a reader should be left alone on it, and
+// where a reader can go to read about it
 struct ConformanceBadge {
   std::string name;
-  bool is_latest;
+  bool is_current;
   std::string reference;
 };
 
 inline auto learnjsonschema_badge(const std::string_view name,
-                                  const bool is_latest) -> ConformanceBadge {
+                                  const bool is_current) -> ConformanceBadge {
   std::string display{name};
   display[0] =
       static_cast<char>(std::toupper(static_cast<unsigned char>(display[0])));
   return {.name = std::move(display),
-          .is_latest = is_latest,
+          .is_current = is_current,
           .reference = "https://www.learnjsonschema.com/" + std::string{name}};
 }
 
@@ -150,15 +154,19 @@ inline auto conformance_badge_of(const sourcemeta::core::JSON::String &uri)
   // publishes it, so the badge sends a reader there rather than to a
   // reference that only covers dialects
   if (uri == "https://spec.openapis.org/oas/v3.2") {
-    return {.name = "OpenAPI 3.2", .is_latest = true, .reference = uri};
+    return {.name = "OpenAPI 3.2", .is_current = true, .reference = uri};
   }
 
+  // Both revisions that carry a modern JSON Schema dialect are current, as
+  // the newer of the two asks nothing of a reader on the other
   if (uri == "https://spec.openapis.org/oas/v3.1") {
-    return {.name = "OpenAPI 3.1", .is_latest = false, .reference = uri};
+    return {.name = "OpenAPI 3.1", .is_current = true, .reference = uri};
   }
 
+  // The Schema Objects of this revision are no JSON Schema dialect of their
+  // own, which is the one OpenAPI revision worth moving off
   if (uri == "https://spec.openapis.org/oas/v3.0") {
-    return {.name = "OpenAPI 3.0", .is_latest = false, .reference = uri};
+    return {.name = "OpenAPI 3.0", .is_current = false, .reference = uri};
   }
 
   return learnjsonschema_badge("unknown", false);
@@ -173,7 +181,7 @@ make_conformance_badge(sourcemeta::core::HTMLWriter &writer,
   writer.span().attribute(
       "class",
       "align-middle badge " +
-          std::string(badge.is_latest ? "text-bg-primary" : "text-bg-danger"));
+          std::string(badge.is_current ? "text-bg-primary" : "text-bg-danger"));
   writer.text(badge.name);
   writer.close();
   writer.close();
@@ -188,6 +196,254 @@ inline auto make_private_badge(sourcemeta::core::HTMLWriter &writer) -> void {
       "class", "align-middle badge rounded-pill border border-warning "
                "text-warning fw-normal");
   writer.text("Private");
+  writer.close();
+}
+
+// What every resource page says of itself before it says anything particular,
+// which is what it is called, what it is for, and how to take it away. The
+// label of the first button is the one thing a kind answers for itself
+inline auto make_resource_header(sourcemeta::core::HTMLWriter &writer,
+                                 const sourcemeta::core::JSON &metadata,
+                                 const sourcemeta::core::JSON::String &title,
+                                 const std::string_view download_label)
+    -> void {
+  writer.div();
+  if (metadata.at("private").to_boolean()) {
+    writer.div().attribute("class", "mb-3");
+    make_private_badge(writer);
+    writer.close();
+  }
+  if (metadata.defines("title")) {
+    writer.h2().attribute("class", "fw-bold h4");
+    writer.text(title);
+    writer.close();
+  }
+  if (metadata.defines("description")) {
+    writer.div().attribute("class", "text-secondary");
+    writer.raw(sourcemeta::core::markdown_to_html(
+        metadata.at("description").to_string()));
+    writer.close();
+  }
+  writer.a()
+      .attribute("href", metadata.at("path").to_string() + ".json")
+      .attribute("class", "btn btn-primary me-2")
+      .attribute("role", "button");
+  writer.text(download_label);
+  writer.close();
+  writer.a()
+      .attribute("href", metadata.at("path").to_string() + ".json?bundle=1")
+      .attribute("class", "btn btn-secondary")
+      .attribute("role", "button");
+  writer.text("Bundle");
+  writer.close();
+  writer.close();
+}
+
+// The left cell of a row of the information table, which names what the row
+// reports
+inline auto make_table_row_label(sourcemeta::core::HTMLWriter &writer,
+                                 const std::string_view label) -> void {
+  writer.tr();
+  writer.th().attribute("scope", "row").attribute("class", "text-nowrap");
+  writer.text(label);
+  writer.close();
+}
+
+inline auto make_identifier_row(sourcemeta::core::HTMLWriter &writer,
+                                const sourcemeta::core::JSON::String &uri)
+    -> void {
+  make_table_row_label(writer, "Identifier");
+  writer.td();
+  writer.code();
+  writer.a().attribute("href", uri);
+  writer.text(uri);
+  writer.close();
+  writer.close();
+  writer.close();
+  writer.close();
+}
+
+inline auto make_health_row(sourcemeta::core::HTMLWriter &writer,
+                            const std::int64_t health) -> void {
+  make_table_row_label(writer, "Health");
+  writer.td().attribute("class", "align-middle");
+  writer.div().attribute("style", "max-width: 300px");
+  make_health_progress_bar(writer, health);
+  writer.close();
+  writer.close();
+  writer.close();
+}
+
+inline auto make_size_row(sourcemeta::core::HTMLWriter &writer,
+                          const double bytes) -> void {
+  make_table_row_label(writer, "Size");
+  writer.td(std::to_string(bytes / (1024 * 1024)) + " MB");
+  writer.close();
+}
+
+// What a collection says about everything it holds, which the resource itself
+// has no say over and a reader is owed before reading it
+inline auto make_alert(sourcemeta::core::HTMLWriter &writer,
+                       const sourcemeta::core::JSON &metadata) -> void {
+  if (!metadata.at("alert").is_string()) {
+    return;
+  }
+
+  writer.div()
+      .attribute("class", "alert alert-warning mb-3")
+      .attribute("role", "alert");
+  writer.raw(
+      sourcemeta::core::markdown_to_html(metadata.at("alert").to_string()));
+  writer.close();
+}
+
+inline auto make_document_viewer(sourcemeta::core::HTMLWriter &writer,
+                                 const sourcemeta::core::JSON::String &path,
+                                 const std::string_view placeholder) -> void {
+  writer.div()
+      .attribute("id", "schema")
+      .attribute("class", "border overflow-auto")
+      .attribute("style", "max-height: 400px;")
+      .attribute("data-sourcemeta-ui-editor", path)
+      .attribute("data-sourcemeta-ui-editor-mode", "readonly")
+      .attribute("data-sourcemeta-ui-editor-language", "json");
+  writer.text(placeholder);
+  writer.close();
+}
+
+// A tab whose count is known by the time the page is written
+inline auto make_tab_button(sourcemeta::core::HTMLWriter &writer,
+                            const std::string_view label,
+                            const std::string_view target,
+                            const std::size_t count) -> void {
+  writer.li().attribute("class", "nav-item");
+  writer.button()
+      .attribute("class", "nav-link")
+      .attribute("type", "button")
+      .attribute("role", "tab")
+      .attribute("data-sourcemeta-ui-tab-target", target);
+  writer.span(std::string{label});
+  writer.span().attribute(
+      "class", "ms-2 badge rounded-pill text-bg-secondary align-text-top");
+  writer.text(std::to_string(count));
+  writer.close();
+  writer.close();
+  writer.close();
+}
+
+// A tab whose count only the browser can settle, which is why the badge names
+// the attribute that fills it rather than a number
+inline auto make_tab_button_counted(sourcemeta::core::HTMLWriter &writer,
+                                    const std::string_view label,
+                                    const std::string_view target,
+                                    const std::string_view count_attribute)
+    -> void {
+  writer.li().attribute("class", "nav-item");
+  writer.button()
+      .attribute("class", "nav-link")
+      .attribute("type", "button")
+      .attribute("role", "tab")
+      .attribute("data-sourcemeta-ui-tab-target", target);
+  writer.span(std::string{label});
+  writer.span()
+      .attribute("class",
+                 "ms-2 badge rounded-pill text-bg-secondary align-text-top")
+      .attribute(count_attribute, "");
+  writer.text("...");
+  writer.close();
+  writer.close();
+  writer.close();
+}
+
+// A panel the browser fills, which carries only what the request it makes
+// needs
+inline auto make_fetched_tab_panel(sourcemeta::core::HTMLWriter &writer,
+                                   const std::string_view tab,
+                                   const std::string_view attribute,
+                                   const sourcemeta::core::JSON::String &path,
+                                   const sourcemeta::core::JSON::String &uri,
+                                   const std::string_view kind = "") -> void {
+  writer.div()
+      .attribute("data-sourcemeta-ui-tab-id", tab)
+      .attribute("class", "d-none");
+  auto &panel{writer.div()
+                  .attribute(attribute, path)
+                  .attribute("data-sourcemeta-ui-identifier", uri)};
+  // What the browser calls the resource it reports on, which it cannot read
+  // off a path, and which a schema leaves to the default
+  if (!kind.empty()) {
+    panel.attribute("data-sourcemeta-ui-kind", kind);
+  }
+  writer.text("Loading...");
+  writer.close();
+  writer.close();
+}
+
+// Every lint finding of a resource, each one a link that takes the reader to
+// the place it names in the document above
+inline auto make_health_panel(sourcemeta::core::HTMLWriter &writer,
+                              const sourcemeta::core::JSON &health,
+                              const sourcemeta::core::JSON::String &path,
+                              const std::string_view noun) -> void {
+  const auto errors_count{health.at("errors").size()};
+  writer.div()
+      .attribute("data-sourcemeta-ui-tab-id", "health")
+      .attribute("class", "d-none");
+  if (errors_count == 1) {
+    writer.p("This " + std::string{noun} + " has " +
+             std::to_string(errors_count) + " quality error.");
+  } else {
+    writer.p("This " + std::string{noun} + " has " +
+             std::to_string(errors_count) + " quality errors.");
+  }
+
+  if (!health.at("errors").empty()) {
+    writer.div().attribute("class", "list-group");
+    for (const auto &error : health.at("errors").as_array()) {
+      assert(!error.at("pointers").empty());
+      std::ostringstream pointers;
+      sourcemeta::core::stringify(error.at("pointers"), pointers);
+
+      writer.a()
+          .attribute("href", "#")
+          .attribute("data-sourcemeta-ui-editor-highlight", path)
+          .attribute("data-sourcemeta-ui-editor-highlight-pointers",
+                     pointers.str())
+          .attribute("class", "list-group-item list-group-item-action py-3");
+
+      writer.code().attribute("class", "d-block text-primary");
+      writer.text(error.at("pointers").front().to_string());
+      writer.close();
+
+      if (error.at("custom").to_boolean()) {
+        writer.small().attribute("class", "d-block text-body-secondary");
+        writer.span().attribute("class", "badge text-bg-info me-1");
+        writer.text("Custom");
+        writer.close();
+        writer.span(error.at("name").to_string());
+        writer.close();
+      } else {
+        writer.small().attribute("class", "d-block text-body-secondary");
+        writer.text(error.at("name").to_string());
+        writer.close();
+      }
+
+      writer.div().attribute("class", "mb-0 mt-2");
+      writer.raw(
+          sourcemeta::core::markdown_to_html(error.at("message").to_string()));
+      writer.close();
+
+      if (error.at("description").is_string()) {
+        writer.div().attribute("class", "small mt-2");
+        writer.raw(sourcemeta::core::markdown_to_html(
+            error.at("description").to_string()));
+        writer.close();
+      }
+
+      writer.close();
+    }
+    writer.close();
+  }
   writer.close();
 }
 
@@ -353,7 +609,7 @@ inline auto make_file_manager_row(sourcemeta::core::HTMLWriter &writer,
           : "-");
   writer.close();
 
-  // OpenAPI column
+  // APIs column
   writer.td();
   writer.small(
       entry.defines("resources")
@@ -370,7 +626,7 @@ inline auto make_file_manager_row(sourcemeta::core::HTMLWriter &writer,
 
   // Health column
   writer.td().attribute("class", "align-middle");
-  make_schema_health_progress_bar(writer, entry.at("health").to_integer());
+  make_health_progress_bar(writer, entry.at("health").to_integer());
   writer.close();
 
   writer.close();

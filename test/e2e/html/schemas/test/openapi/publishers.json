@@ -1,0 +1,33 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Publishers",
+    "summary": "The shared half of the Bookstore API",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Publisher": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "pathItems": {
+      "Publishers": {
+        "get": {
+          "operationId": "listPublishers",
+          "responses": {
+            "200": {
+              "description": "Every publisher"
+            }
+          }
+        }
+      }
+    }
+  }
+}

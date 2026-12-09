@@ -146,4 +146,16 @@ test.describe('Search UI', () => {
     await expect(results).toHaveCount(1);
     await expect(results.nth(0)).toContainText('/test/schemas/camelcase');
   });
+
+  test('finds an OpenAPI description, not only schemas', async ({ page }) => {
+    const searchInput = page.locator('#search');
+    const searchResult = page.locator('#search-result');
+
+    await searchInput.fill('bookstore');
+    await expect(searchResult).not.toHaveClass(/d-none/, { timeout: 1000 });
+
+    const result = searchResult.locator(
+      'a[href="/test/openapi/bookstore"]');
+    await expect(result).toHaveCount(1);
+  });
 });
