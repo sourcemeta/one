@@ -594,7 +594,8 @@ control that reaches it is a form submission.
 
 ### Fetch
 
-*This endpoint fetches the JSON Schema located at the `{path}` parameter.*
+*This endpoint fetches the resource located at the `{path}` parameter, a JSON
+Schema or an OpenAPI description alike.*
 
 ```
 GET /{path}[.json][?bundle=1][?as={dialect}]
@@ -612,6 +613,9 @@ using the standard [JSON Schema
 Bundling](https://json-schema.org/blog/posts/bundling-json-schema-compound-documents)
 process. Meta-schemas are not embedded, as the registry serves every
 meta-schema that a schema may declare.
+
+A description bundles too, which embeds the documents it is built from and the
+schemas its Schema Objects reach.
 
 !!! warning "`bundle` is a presence flag, not a boolean"
 
@@ -715,12 +719,13 @@ property reports none for that schema.
 
 === "200"
 
-    The schema as JSON.
+    The resource as JSON.
 
 === "400"
 
     The `as` query parameter names a dialect the schema cannot be converted
-    into, or is combined with a query parameter other than `bundle`.
+    into, is set on an OpenAPI description, or is combined with a query
+    parameter other than `bundle`.
 
 === "403"
 
@@ -729,7 +734,7 @@ property reports none for that schema.
 
 === "404"
 
-    The schema does not exist.
+    The resource does not exist.
 
 === "405"
 
@@ -1205,7 +1210,10 @@ served in paginated form. Each resource's importance hint, inherited from its
 collection's [`x-sourcemeta-one:priority`](configuration.md) configuration
 value, is mapped to the standard MCP `annotations.priority` value, so that AI
 clients can rank resources by it. A resource listing names only the resources
-the client's credential reaches.
+the client's credential reaches, and both kinds are listed together.
+
+`resources/templates/list` offers one template per kind, `JSON Schema` and
+`OpenAPI Description`.
 
 **Tools.** Every action documented in this page is also exposed as an MCP tool
 that performs the same work over JSON-RPC. The server supports the full range

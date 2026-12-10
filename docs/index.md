@@ -190,9 +190,9 @@ solution the industry needs.
   data for faster troubleshooting
 - **Documentation Generation**: Human-readable schema documentation that
   business teams and non-technical stakeholders can easily understand
-- **Specification Support**: Native ingestion of OpenAPI, AsyncAPI, SDF, W3C
-  Web of Things, and other specifications that embed JSON Schema, with the full
-  benefits of Sourcemeta One
+- **More Specification Support**: Native ingestion of AsyncAPI, SDF, W3C Web of
+  Things, and other specifications that embed JSON Schema, with the full
+  benefits of Sourcemeta One. OpenAPI descriptions are served today
 - **Gateway Functionality**: Structured Output LLM negotiation, API
   specification testing proxy, data ingestion endpoints, and other advanced
   validation gateway capabilities (such as dynamically testing strictness of

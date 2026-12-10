@@ -142,6 +142,11 @@ contain the actual schema definitions that power your instance.
 *Sourcemeta One supports JSON Schema Draft 3, Draft 4, Draft 6, Draft 7,
 2019-09, and 2020-12, and custom meta-schemas based on those dialects.*
 
+A collection may also hold OpenAPI descriptions of revision 3.0, 3.1 or 3.2,
+alongside schemas or on their own. They are recognised by what the document
+declares rather than by configuration, so nothing here needs setting for one to
+be ingested and served.
+
 !!! warning
 
     Sourcemeta One maintains data integrity by rejecting any schemas that fail
@@ -185,7 +190,7 @@ contain the actual schema definitions that power your instance.
 | `/x-sourcemeta-one:alert`      | String  | No  | N/A | When set, provide a human-readable alert on both the API and the HTML explorer for every schema in the collection. This is useful to provide any important message to consumers. The web explorer renders this as Markdown |
 | `/x-sourcemeta-one:priority`      | Integer  | No  | `50` | A hint, from `0` (least important) to `100` (most important), that signals the relative importance of this collection compared to others in the same instance. Consumers may use this to rank or filter collections |
 
-!!! note "OpenAPI 3.0 collections"
+!!! note "Collections of OpenAPI 3.0 Schema Objects"
 
     [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.4.html#schema-object)
     Schema Objects do not support `$schema`. Set `defaultDialect` to
