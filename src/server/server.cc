@@ -44,7 +44,8 @@ static std::atomic<bool> termination_requested{false};
 // safe in practice. No formatting, no allocation, no locks.
 static auto on_signal(int /* signal */) noexcept -> void {
   constexpr std::string_view MESSAGE{"Terminating on requested signal\n"};
-  (void)::write(STDERR_FILENO, MESSAGE.data(), MESSAGE.size());
+  [[maybe_unused]] const auto written{
+      ::write(STDERR_FILENO, MESSAGE.data(), MESSAGE.size())};
   termination_requested.store(true, std::memory_order_release);
 }
 
@@ -106,8 +107,8 @@ auto main(int argc, char *argv[]) noexcept -> int {
   // Default stderr is unbuffered, so every `std::print` fragment turns
   // into its own `write` syscall. Line-buffer it so each request log
   // line lands on stderr as one syscall instead of several.
-  // NOLINTNEXTLINE(cert-err33-c)
-  std::setvbuf(stderr, nullptr, _IOLBF, 0);
+  [[maybe_unused]] const auto buffered{
+      std::setvbuf(stderr, nullptr, _IOLBF, 0)};
 
   try {
     const auto program{std::filesystem::path{argv[0]}.filename().string()};
@@ -147,10 +148,10 @@ auto main(int argc, char *argv[]) noexcept -> int {
     // readiness line and then asks this process to go away would otherwise be
     // able to land in the window before these are installed, where the default
     // disposition kills it outright rather than letting it stop gracefully
-    // NOLINTNEXTLINE(cert-err33-c)
-    std::signal(SIGINT, on_signal);
-    // NOLINTNEXTLINE(cert-err33-c)
-    std::signal(SIGTERM, on_signal);
+    [[maybe_unused]] const auto previous_interrupt{
+        std::signal(SIGINT, on_signal)};
+    [[maybe_unused]] const auto previous_termination{
+        std::signal(SIGTERM, on_signal)};
 
     std::optional<sourcemeta::one::HTTPServer> server;
     try {

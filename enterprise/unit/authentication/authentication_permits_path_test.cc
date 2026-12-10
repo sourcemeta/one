@@ -373,7 +373,8 @@ TEST(an_apikey_credential_never_triggers_a_jwt_fetch) {
 
   // A credential shaped like a token does reach the key set, which is what
   // makes the count above mean the key was decided without one
-  static_cast<void>(authentication.caller({.bearer = SIGNED_TOKEN}));
+  [[maybe_unused]] const auto derived{
+      authentication.caller({.bearer = SIGNED_TOKEN})};
   EXPECT_EQ(*calls, 1);
 }
 

@@ -384,6 +384,13 @@ private:
     this->workers_alive_.fetch_sub(1, std::memory_order_release);
   }
 
+  // What the hook hands back to decline a descriptor, as the loop adopts one
+  // only when offered the very value it passed in. Every bit set is the
+  // descriptor type's own out-of-band value on any platform, where a bare -1
+  // would rest on that type being signed
+  static constexpr LIBUS_SOCKET_DESCRIPTOR NOT_ADOPTED{
+      ~LIBUS_SOCKET_DESCRIPTOR{}};
+
   static auto load_balance(struct us_socket_context_t *,
                            LIBUS_SOCKET_DESCRIPTOR descriptor, char *, int)
       -> LIBUS_SOCKET_DESCRIPTOR {
@@ -395,7 +402,7 @@ private:
     // sockets actually close, and dispatching them to apps that are
     // about to disappear is wasted work.
     if (server->should_stop_.load(std::memory_order_acquire)) {
-      return -1;
+      return NOT_ADOPTED;
     }
 
     // No lock here, and none is needed. Reaching this point means this
@@ -410,7 +417,7 @@ private:
         receiving_app->adoptSocket(descriptor);
       });
     }
-    return -1;
+    return NOT_ADOPTED;
   }
 
   static inline thread_local HTTPServer *current{nullptr};
