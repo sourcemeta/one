@@ -21,6 +21,11 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 
+// Closing a bare descriptor is the socket library's own business, as only it
+// knows what one is on the platform at hand, but it keeps that out of its
+// public surface
+extern "C" void bsd_close_socket(LIBUS_SOCKET_DESCRIPTOR descriptor);
+
 namespace sourcemeta::one {
 
 class HTTPServer {
@@ -385,9 +390,11 @@ private:
   }
 
   // What the hook hands back to decline a descriptor, as the loop adopts one
-  // only when offered the very value it passed in. Every bit set is the
-  // descriptor type's own out-of-band value on any platform, where a bare -1
-  // would rest on that type being signed
+  // only when offered the very value it passed in. A declined descriptor is
+  // left to whoever declined it, so every path answering this either hands it
+  // on or closes it. Every bit set is the descriptor type's own out-of-band
+  // value on any platform, where a bare -1 would rest on that type being
+  // signed
   static constexpr LIBUS_SOCKET_DESCRIPTOR NOT_ADOPTED{
       ~LIBUS_SOCKET_DESCRIPTOR{}};
 
@@ -400,9 +407,11 @@ private:
     // Drop new accepts once shutdown has been requested. The kernel
     // can hand us connections for a short window before listen
     // sockets actually close, and dispatching them to apps that are
-    // about to disappear is wasted work.
+    // about to disappear is wasted work. Dropping one means closing it, or the
+    // peer is left waiting on a connection nobody is ever going to read
     if (server->should_stop_.load(std::memory_order_acquire)) {
-      return NOT_ADOPTED;
+      bsd_close_socket(descriptor);
+      return HTTPServer::NOT_ADOPTED;
     }
 
     // No lock here, and none is needed. Reaching this point means this
@@ -412,12 +421,15 @@ private:
         server->round_robin_.fetch_add(1, std::memory_order_relaxed) %
         server->concurrency_};
     auto *receiving_app{server->apps_[target].load(std::memory_order_acquire)};
-    if (receiving_app != nullptr) {
-      receiving_app->getLoop()->defer([descriptor, receiving_app] -> void {
-        receiving_app->adoptSocket(descriptor);
-      });
+    if (receiving_app == nullptr) {
+      bsd_close_socket(descriptor);
+      return HTTPServer::NOT_ADOPTED;
     }
-    return NOT_ADOPTED;
+
+    receiving_app->getLoop()->defer([descriptor, receiving_app] -> void {
+      receiving_app->adoptSocket(descriptor);
+    });
+    return HTTPServer::NOT_ADOPTED;
   }
 
   static inline thread_local HTTPServer *current{nullptr};
