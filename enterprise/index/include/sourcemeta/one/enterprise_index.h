@@ -1,19 +1,17 @@
 #ifndef SOURCEMETA_ONE_ENTERPRISE_INDEX_H_
 #define SOURCEMETA_ONE_ENTERPRISE_INDEX_H_
 
+#include <sourcemeta/blaze/alterschema.h>
+#include <sourcemeta/blaze/configuration.h>
+#include <sourcemeta/core/error.h>
+#include <sourcemeta/core/json.h>
+#include <sourcemeta/core/jsonschema.h>
+#include <sourcemeta/core/uritemplate.h>
 #include <sourcemeta/one/authentication.h>
 #include <sourcemeta/one/build.h>
 #include <sourcemeta/one/configuration.h>
 #include <sourcemeta/one/enterprise_conversion.h>
 #include <sourcemeta/one/resolver.h>
-
-#include <sourcemeta/blaze/alterschema.h>
-#include <sourcemeta/blaze/configuration.h>
-
-#include <sourcemeta/core/error.h>
-#include <sourcemeta/core/json.h>
-#include <sourcemeta/core/jsonschema.h>
-#include <sourcemeta/core/uritemplate.h>
 
 #include <cstddef>       // std::size_t
 #include <cstdint>       // std::uint32_t
@@ -45,9 +43,10 @@ class SchemaConversionError : public sourcemeta::core::Error {
 public:
   SchemaConversionError(std::filesystem::path path,
                         const std::string_view dialect, std::string reason)
-      : sourcemeta::core::
-            Error{"The schema could not be converted into another dialect"},
-        path_{std::move(path)}, dialect_{dialect}, reason_{std::move(reason)} {}
+      : sourcemeta::core::Error{
+            "The schema could not be converted into another dialect"},
+        path_{std::move(path)}, dialect_{dialect}, reason_{std::move(reason)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;

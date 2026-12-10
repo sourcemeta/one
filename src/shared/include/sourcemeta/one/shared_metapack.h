@@ -2,7 +2,6 @@
 #define SOURCEMETA_ONE_SHARED_METAPACK_H
 
 #include <sourcemeta/core/metapack.h>
-
 #include <sourcemeta/one/shared_leaf.h>
 
 #include <cassert>     // assert
@@ -17,6 +16,7 @@
 namespace sourcemeta::one {
 
 #pragma pack(push, 1)
+
 // The extension area of every leaf-scoped artifact begins with this
 struct MetapackLeafExtension {
   LeafKind kind;
@@ -38,6 +38,7 @@ struct MetapackOpenAPIExtension {
   MetapackLeafExtension leaf;
   std::uint16_t describedby_length;
 };
+
 #pragma pack(pop)
 
 static_assert(sizeof(MetapackLeafExtension) == 1,

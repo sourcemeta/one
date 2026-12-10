@@ -6,7 +6,6 @@
 #include <sourcemeta/core/numeric.h>
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/time.h>
-
 #include <sourcemeta/one/http_request.h>
 #include <sourcemeta/one/http_response.h>
 #include <sourcemeta/one/shared.h>

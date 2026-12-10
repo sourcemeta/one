@@ -33,9 +33,10 @@ auto shared_configuration() -> const sourcemeta::one::Configuration & {
       collection_name,                                                         \
       std::get<sourcemeta::one::Configuration::Collection>(                    \
           shared_configuration().entries.at(collection_name)),                 \
-      std::filesystem::path{SCHEMAS_PATH} / collection_name / (relative_path), \
+      std::filesystem::path{SCHEMAS_PATH} / (collection_name) /                \
+          (relative_path),                                                     \
       std::filesystem::last_write_time(std::filesystem::path{SCHEMAS_PATH} /   \
-                                       collection_name / (relative_path)))
+                                       (collection_name) / (relative_path)))
 
 #define RESOLVER_ADD(resolver, collection_name, relative_path,                 \
                      expected_current_uri, expected_final_uri,                 \

@@ -3,11 +3,9 @@
 
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/uri.h>
-
 #include <sourcemeta/one/configuration.h>
-#include <sourcemeta/one/shared_leaf.h>
-
 #include <sourcemeta/one/resolver_error.h>
+#include <sourcemeta/one/shared_leaf.h>
 
 #include <cstdint>    // std::uint8_t
 #include <filesystem> // std::filesystem::path, std::filesystem::file_time_type
@@ -52,6 +50,7 @@ enum class UnresolvedDialect : std::uint8_t { Withhold, Fallback };
 class Resolver {
 public:
   explicit Resolver(std::string_view server_url);
+  ~Resolver() = default;
 
   // Just to prevent mistakes
   Resolver(const Resolver &) = delete;
@@ -120,12 +119,25 @@ public:
 
   using Views = std::unordered_map<sourcemeta::core::JSON::String, Entry>;
 
-  auto reserve(std::size_t count) -> void { this->views_.reserve(count); }
+  auto reserve(std::size_t count) -> void {
+    this->views_.reserve(count);
+  }
 
-  [[nodiscard]] auto begin() const -> auto { return this->views_.begin(); }
-  [[nodiscard]] auto end() const -> auto { return this->views_.end(); }
-  [[nodiscard]] auto size() const -> auto { return this->views_.size(); }
-  [[nodiscard]] auto data() const -> const Views & { return this->views_; }
+  [[nodiscard]] auto begin() const -> auto {
+    return this->views_.begin();
+  }
+
+  [[nodiscard]] auto end() const -> auto {
+    return this->views_.end();
+  }
+
+  [[nodiscard]] auto size() const -> auto {
+    return this->views_.size();
+  }
+
+  [[nodiscard]] auto data() const -> const Views & {
+    return this->views_;
+  }
 
   [[nodiscard]] auto entry(std::string_view identifier) const -> const Entry &;
 

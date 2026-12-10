@@ -24,7 +24,8 @@ public:
       const sourcemeta::core::URITemplateRouter::Identifier identifier,
       sourcemeta::one::Router &dispatcher)
       : ActionServeSchemaArtifactV1{base,     router,     identifier,
-                                    "health", dispatcher, "uri"} {}
+                                    "health", dispatcher, "uri"} {
+  }
 };
 
 #endif

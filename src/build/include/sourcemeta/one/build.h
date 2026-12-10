@@ -6,7 +6,6 @@
 #endif
 
 #include <sourcemeta/core/json.h>
-
 #include <sourcemeta/one/build_error.h>
 #include <sourcemeta/one/build_state.h>
 
@@ -60,6 +59,10 @@ struct DeltaRuleSet {
   BuildPlan::Action::Type remove_action;
   BuildPlan::Type full_mode;
 };
+
+// Every reference to a template parameter of reference type below is reported
+// as a parenthesised expression, where the source holds no parentheses at all
+// NOLINTBEGIN(readability-redundant-parentheses)
 
 template <const auto &RuleSet>
 [[nodiscard]] consteval auto find_root_leaf_index() -> std::size_t {
@@ -291,6 +294,8 @@ auto delta(const BuildPhase phase, const BuildPlan::Type build_type,
                       views, visible, RuleSet.sentinel, RuleSet.remove_action,
                       RuleSet.full_mode, INDICES);
 }
+
+// NOLINTEND(readability-redundant-parentheses)
 
 } // namespace sourcemeta::one
 

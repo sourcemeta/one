@@ -1,7 +1,6 @@
 #include <sourcemeta/blaze/alterschema.h>
 #include <sourcemeta/blaze/compiler.h>
 #include <sourcemeta/blaze/configuration.h>
-
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/io.h>
 #include <sourcemeta/core/json.h>
@@ -13,7 +12,6 @@
 #include <sourcemeta/core/uri.h>
 #include <sourcemeta/core/uritemplate.h>
 #include <sourcemeta/core/yaml.h>
-
 #include <sourcemeta/one/build.h>
 #include <sourcemeta/one/configuration.h>
 #include <sourcemeta/one/resolver.h>
@@ -44,6 +42,9 @@
 #include <unordered_set> // std::unordered_set
 #include <vector>        // std::vector
 
+// The argument names the variable being declared, so no parentheses can go
+// around it
+// NOLINTBEGIN(bugprone-macro-parentheses)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define PROFILE_INIT(state)                                                    \
   std::pair<                                                                   \
@@ -52,6 +53,7 @@
       state {                                                                  \
     {}, std::chrono::steady_clock::now()                                       \
   }
+// NOLINTEND(bugprone-macro-parentheses)
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define PROFILE_END(state, label)                                              \

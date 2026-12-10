@@ -9,7 +9,6 @@
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uri.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/enterprise_conversion.h>
 #include <sourcemeta/one/enterprise_server_conversion.h>
 #include <sourcemeta/one/http.h>

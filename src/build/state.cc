@@ -1,6 +1,5 @@
-#include <sourcemeta/one/build_state.h>
-
 #include <sourcemeta/core/io.h>
+#include <sourcemeta/one/build_state.h>
 
 #include <bit>     // std::has_single_bit
 #include <cassert> // assert
@@ -21,6 +20,7 @@ constexpr std::uint32_t LEAF_INDEX_MAGIC{0x58444953};
 constexpr std::size_t HEADER_SIZE{36};
 
 #pragma pack(push, 1)
+
 struct LeafIndexRecord {
   std::uint32_t relative_path_offset;
   std::uint16_t relative_path_length;
@@ -29,6 +29,7 @@ struct LeafIndexRecord {
   std::uint8_t has_cross_leaf_deps;
   std::uint8_t padding;
 };
+
 #pragma pack(pop)
 static_assert(sizeof(LeafIndexRecord) == 20);
 
@@ -857,10 +858,9 @@ auto BuildState::rebuild_table(std::string &pool,
       if (this->deleted_.contains(key) || this->overlay_.contains(key)) {
         continue;
       }
-    } else if (old_kind == KIND_RESOLVER) {
-      if (this->resolver_overlay_.contains(key)) {
-        continue;
-      }
+    } else if (old_kind == KIND_RESOLVER &&
+               this->resolver_overlay_.contains(key)) {
+      continue;
     }
 
     const auto timestamp{read_field<std::int64_t>(old_slot, SLOT_TIMESTAMP)};

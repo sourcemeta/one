@@ -147,7 +147,7 @@ TEST(factory_exception_does_not_insert) {
   sourcemeta::one::RouterLRU<int, int> cache{3};
   try {
     [[maybe_unused]] const auto handle{cache.get_or_compute(
-        1, []() -> int { throw std::runtime_error{"boom"}; })};
+        1, [] -> int { throw std::runtime_error{"boom"}; })};
     FAIL();
   } catch (const std::runtime_error &error) {
     EXPECT_STREQ(error.what(), "boom");

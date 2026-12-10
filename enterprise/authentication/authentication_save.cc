@@ -1,8 +1,7 @@
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/io.h>
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/text.h>
+#include <sourcemeta/one/authentication.h>
 
 #include "authentication_format.h"
 

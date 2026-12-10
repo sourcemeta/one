@@ -99,7 +99,7 @@ auto Router::action(
   }
 
   auto &slot{this->slots_[identifier]};
-  std::call_once(slot.flag, [this, &slot, context, identifier]() -> void {
+  std::call_once(slot.flag, [this, &slot, context, identifier] -> void {
     slot.instance = this->constructors_[context](this->base_, this->router_,
                                                  identifier, *this);
   });

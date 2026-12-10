@@ -1,6 +1,8 @@
 #ifndef SOURCEMETA_ONE_ACTIONS_JSONSCHEMA_TRACE_V1_H
 #define SOURCEMETA_ONE_ACTIONS_JSONSCHEMA_TRACE_V1_H
 
+#include <sourcemeta/blaze/evaluator.h>
+#include <sourcemeta/blaze/output.h>
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/jsonpointer.h>
@@ -9,10 +11,6 @@
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/metapack.h>
 #include <sourcemeta/core/uritemplate.h>
-
-#include <sourcemeta/blaze/evaluator.h>
-#include <sourcemeta/blaze/output.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 #include <sourcemeta/one/shared.h>
@@ -31,7 +29,8 @@
 class TraceInstancePositionError : public sourcemeta::core::Error {
 public:
   TraceInstancePositionError()
-      : sourcemeta::core::Error{"Failed to resolve instance positions"} {}
+      : sourcemeta::core::Error{"Failed to resolve instance positions"} {
+  }
 };
 
 class ActionJSONSchemaTraceV1 : public sourcemeta::one::RouterAction {

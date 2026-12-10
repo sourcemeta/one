@@ -3,7 +3,6 @@
 
 #include <sourcemeta/core/http.h>
 #include <sourcemeta/core/uri.h>
-
 #include <sourcemeta/one/http_metrics.h>
 #include <sourcemeta/one/http_response.h>
 #include <sourcemeta/one/http_uwebsockets.h>
@@ -80,7 +79,8 @@ public:
               sourcemeta::one::Encoding encoding,
               uWS::HttpResponse<true> *response) noexcept
       : request_{nullptr}, response_{response}, method_{std::move(method)},
-        path_{std::move(path)}, response_encoding_{encoding} {}
+        path_{std::move(path)}, response_encoding_{encoding} {
+  }
 
   auto negotiate() -> void {
     const auto chosen{sourcemeta::core::http_negotiate_encoding(
@@ -235,7 +235,7 @@ public:
     auto buffer = std::make_shared<std::string>();
     auto completed = std::make_shared<bool>(false);
 
-    raw_response->onAborted([completed, snapshot]() mutable -> void {
+    raw_response->onAborted([completed, snapshot] mutable -> void {
       *completed = true;
       snapshot->observation_.abandon();
     });

@@ -1,16 +1,13 @@
-#include <sourcemeta/one/enterprise_index.h>
-
 #include <sourcemeta/blaze/alterschema.h>
 #include <sourcemeta/blaze/compiler.h>
-
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/oauth.h>
 #include <sourcemeta/core/uri.h>
 #include <sourcemeta/core/yaml.h>
-
 #include <sourcemeta/one/actions.h>
+#include <sourcemeta/one/enterprise_index.h>
 
 #include <algorithm>   // std::ranges::find
 #include <array>       // std::array

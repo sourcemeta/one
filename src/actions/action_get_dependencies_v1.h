@@ -30,7 +30,8 @@ public:
                                Tree::Schemas,
                                "uri",
                                "There is nothing at this URL",
-                               dispatcher} {}
+                               dispatcher} {
+  }
 };
 
 #endif

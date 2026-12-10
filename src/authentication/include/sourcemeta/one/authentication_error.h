@@ -22,7 +22,8 @@ class SOURCEMETA_ONE_AUTHENTICATION_EXPORT EnterpriseOnlyFeatureError
 public:
   EnterpriseOnlyFeatureError(std::filesystem::path path,
                              const sourcemeta::core::StaticString message)
-      : sourcemeta::core::Error{message}, path_{std::move(path)} {}
+      : sourcemeta::core::Error{message}, path_{std::move(path)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -40,7 +41,8 @@ public:
   AuthenticationUnknownPathError(std::filesystem::path path, std::string scope)
       : sourcemeta::core::Error{"An authentication policy matches no known "
                                 "collection, page, or route"},
-        path_{std::move(path)}, scope_{std::move(scope)} {}
+        path_{std::move(path)}, scope_{std::move(scope)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -62,9 +64,10 @@ class SOURCEMETA_ONE_AUTHENTICATION_EXPORT AuthenticationTooManyViewsError
     : public sourcemeta::core::Error {
 public:
   AuthenticationTooManyViewsError(std::string issuer, const std::size_t count)
-      : sourcemeta::core::
-            Error{"Too many authentication policies share an issuer"},
-        issuer_{std::move(issuer)}, count_{count} {}
+      : sourcemeta::core::Error{
+            "Too many authentication policies share an issuer"},
+        issuer_{std::move(issuer)}, count_{count} {
+  }
 
   [[nodiscard]] auto issuer() const noexcept -> const std::string & {
     return this->issuer_;
@@ -87,9 +90,10 @@ class SOURCEMETA_ONE_AUTHENTICATION_EXPORT AuthenticationPolicyNameError
     : public sourcemeta::core::Error {
 public:
   AuthenticationPolicyNameError(std::filesystem::path path, std::string name)
-      : sourcemeta::core::
-            Error{"An authentication policy requires a name of its own"},
-        path_{std::move(path)}, name_{std::move(name)} {}
+      : sourcemeta::core::Error{
+            "An authentication policy requires a name of its own"},
+        path_{std::move(path)}, name_{std::move(name)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -112,7 +116,8 @@ public:
   AuthenticationTooManyPoliciesError(std::filesystem::path path,
                                      const std::size_t count)
       : sourcemeta::core::Error{"Too many authentication policies"},
-        path_{std::move(path)}, count_{count} {}
+        path_{std::move(path)}, count_{count} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -135,7 +140,8 @@ public:
   AuthenticationMissingSecretError(std::filesystem::path path, std::string name)
       : sourcemeta::core::Error{"An interactive authentication policy requires "
                                 "a session secret"},
-        path_{std::move(path)}, name_{std::move(name)} {}
+        path_{std::move(path)}, name_{std::move(name)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -159,7 +165,8 @@ public:
                                        std::string name)
       : sourcemeta::core::Error{"An authentication policy name collides with a "
                                 "combination of others"},
-        path_{std::move(path)}, name_{std::move(name)} {}
+        path_{std::move(path)}, name_{std::move(name)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;

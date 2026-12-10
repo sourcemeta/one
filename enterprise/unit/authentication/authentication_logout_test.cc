@@ -35,7 +35,7 @@ TEST(signing_out_asks_the_provider_that_established_the_session) {
   const auto outcome{
       authentication.logout({.cookies = FIELDS(carried)}, INSTANCE_URL, "/")};
   EXPECT_TRUE(outcome.location.starts_with("https://provider.test/logout"));
-  EXPECT_TRUE(outcome.location.find("id_token_hint=") != std::string::npos);
+  EXPECT_TRUE(outcome.location.contains("id_token_hint="));
   // All three cookies expire whatever happened
   EXPECT_EQ(outcome.cookies.size(), 3);
 }

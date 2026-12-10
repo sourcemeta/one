@@ -1,10 +1,9 @@
-#include <sourcemeta/one/configuration.h>
-
 #include <sourcemeta/blaze/evaluator.h>
 #include <sourcemeta/blaze/output.h>
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uri.h>
+#include <sourcemeta/one/configuration.h>
 
 #include "template.h"
 
@@ -267,7 +266,7 @@ auto settle_authentication_issuers(
     // declare the prefix that was actually used. So the slash is not part of
     // the identifier and is dropped here, once, rather than left to disagree
     // with itself between building the URL and comparing what comes back
-    if (entry.issuer.ends_with("/")) {
+    if (entry.issuer.ends_with('/')) {
       entry.issuer.pop_back();
     }
 
@@ -428,10 +427,9 @@ auto Configuration::parse(const sourcemeta::core::JSON &data,
     }
   }
 
-  if (data.defines("api")) {
-    if (data.at("api").is_boolean() && !data.at("api").to_boolean()) {
-      result.api = false;
-    }
+  if (data.defines("api") && data.at("api").is_boolean() &&
+      !data.at("api").to_boolean()) {
+    result.api = false;
   }
 
   if (data.defines("authentication")) {

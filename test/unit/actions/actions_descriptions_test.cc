@@ -1,6 +1,5 @@
 #include <sourcemeta/core/test.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/actions.h>
 
 #include <limits>      // std::numeric_limits

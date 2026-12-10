@@ -1,5 +1,3 @@
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/crypto.h>
 #include <sourcemeta/core/http.h>
 #include <sourcemeta/core/io.h>
@@ -8,6 +6,7 @@
 #include <sourcemeta/core/oauth.h>
 #include <sourcemeta/core/oidc.h>
 #include <sourcemeta/core/uri.h>
+#include <sourcemeta/one/authentication.h>
 
 #include "authentication_claims.h"
 #include "authentication_format.h"
@@ -41,10 +40,12 @@ namespace {} // namespace
 namespace sourcemeta::one {
 
 Authentication::Table::Table(const std::filesystem::path &path)
-    : impl_{std::make_unique<Impl>(path)} {}
+    : impl_{std::make_unique<Impl>(path)} {
+}
 
 Authentication::Table::Table(const std::span<const std::byte> bytes)
-    : impl_{std::make_unique<Impl>(bytes)} {}
+    : impl_{std::make_unique<Impl>(bytes)} {
+}
 
 Authentication::Table::~Table() = default;
 

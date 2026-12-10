@@ -1,8 +1,5 @@
 #include <sourcemeta/one/actions.h>
 
-#include <cassert>     // assert
-#include <string_view> // std::string_view
-
 #include "action_auth_callback_v1.h"
 #include "action_auth_login_page_v1.h"
 #include "action_auth_login_v1.h"
@@ -30,6 +27,9 @@
 #include "action_serve_explorer_artifact_v1.h"
 #include "action_serve_schema_artifact_v1.h"
 #include "action_serve_static_v1.h"
+
+#include <cassert>     // assert
+#include <string_view> // std::string_view
 
 namespace {
 
@@ -59,7 +59,7 @@ namespace sourcemeta::one {
   table[ACTION_TYPE_##Name] = &make_router_action<Class>;
 
 const std::array<RouterActionConstructor, ACTION_TYPE_COUNT> CONSTRUCTORS{
-    []() noexcept -> std::array<RouterActionConstructor, ACTION_TYPE_COUNT> {
+    [] noexcept -> std::array<RouterActionConstructor, ACTION_TYPE_COUNT> {
       std::array<RouterActionConstructor, ACTION_TYPE_COUNT> table{};
       SOURCEMETA_ONE_FOR_EACH_ACTION(SOURCEMETA_ONE_MAKE_CONSTRUCTOR_ENTRY)
       return table;

@@ -9,7 +9,6 @@
 #include <sourcemeta/core/jsonrpc.h>
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/authentication.h>
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router_lru.h>
@@ -36,7 +35,8 @@ class RouterAction;
 struct SchemaPostRequestError final : sourcemeta::core::Error {
   SchemaPostRequestError()
       : sourcemeta::core::Error{
-            "The request body does not match the expected schema"} {}
+            "The request body does not match the expected schema"} {
+  }
 };
 
 // What a playground compilation refused, carried out of the deferred body so
@@ -48,7 +48,8 @@ public:
                         const sourcemeta::core::StaticString detail,
                         std::string reference = {}, std::string location = {})
       : sourcemeta::core::Error{detail}, status_{status}, type_{type},
-        reference_{std::move(reference)}, location_{std::move(location)} {}
+        reference_{std::move(reference)}, location_{std::move(location)} {
+  }
 
   [[nodiscard]] auto status() const noexcept
       -> const sourcemeta::core::HTTPStatus & {
@@ -197,8 +198,11 @@ public:
 
 private:
   friend class RouterAction;
+
   explicit ResolvedArtifact(std::filesystem::path path)
-      : path_{std::move(path)} {}
+      : path_{std::move(path)} {
+  }
+
   std::filesystem::path path_;
 };
 
@@ -219,7 +223,9 @@ public:
   RouterAction(const std::filesystem::path &index_directory,
                const std::string_view server_uri, Router &dispatcher)
       : index_directory_{index_directory}, server_uri_{server_uri},
-        dispatcher_{dispatcher} {}
+        dispatcher_{dispatcher} {
+  }
+
   virtual ~RouterAction() = default;
 
   // To avoid mistakes

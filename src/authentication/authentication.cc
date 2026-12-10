@@ -1,6 +1,5 @@
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/io.h>
+#include <sourcemeta/one/authentication.h>
 
 #include <cstddef>     // std::byte, std::size_t
 #include <filesystem>  // std::filesystem::path
@@ -49,9 +48,11 @@ auto Authentication::Table::write(const std::span<const std::byte> bytes,
   sourcemeta::core::write_file(destination, bytes);
 }
 
-Authentication::Table::Table(const std::filesystem::path &) {}
+Authentication::Table::Table(const std::filesystem::path &) {
+}
 
-Authentication::Table::Table(const std::span<const std::byte>) {}
+Authentication::Table::Table(const std::span<const std::byte>) {
+}
 
 Authentication::Table::~Table() = default;
 
@@ -62,7 +63,8 @@ auto Authentication::Table::operator=(Authentication::Table &&) noexcept
 
 // NOLINTNEXTLINE(performance-unnecessary-value-param)
 Authentication::Authentication(Authentication::Table &&table, Fetcher)
-    : table_{std::move(table)} {}
+    : table_{std::move(table)} {
+}
 
 auto Authentication::table() const noexcept -> const Authentication::Table & {
   return this->table_;

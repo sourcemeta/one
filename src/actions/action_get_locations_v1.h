@@ -28,7 +28,8 @@ public:
       const sourcemeta::core::URITemplateRouter::Identifier identifier,
       sourcemeta::one::Router &dispatcher)
       : ActionServeSchemaArtifactV1{base,        router,     identifier,
-                                    "locations", dispatcher, "uri"} {}
+                                    "locations", dispatcher, "uri"} {
+  }
 };
 
 #endif

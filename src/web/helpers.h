@@ -62,7 +62,7 @@ inline auto
 make_health_progress_bar(sourcemeta::core::HTMLWriter &writer,
                          const sourcemeta::core::JSON::Integer health) -> void {
   const auto [progress_class, progress_style] =
-      [health]() -> std::pair<std::string, std::string> {
+      [health] -> std::pair<std::string, std::string> {
     if (health > 90) {
       return {"progress-bar text-bg-success",
               "width:" + std::to_string(health) + "%"};
@@ -322,7 +322,7 @@ inline auto make_tab_button(sourcemeta::core::HTMLWriter &writer,
       .attribute("type", "button")
       .attribute("role", "tab")
       .attribute("data-sourcemeta-ui-tab-target", target);
-  writer.span(std::string{label});
+  writer.span(label);
   writer.span().attribute(
       "class", "ms-2 badge rounded-pill text-bg-secondary align-text-top");
   writer.text(std::to_string(count));
@@ -344,7 +344,7 @@ inline auto make_tab_button_counted(sourcemeta::core::HTMLWriter &writer,
       .attribute("type", "button")
       .attribute("role", "tab")
       .attribute("data-sourcemeta-ui-tab-target", target);
-  writer.span(std::string{label});
+  writer.span(label);
   writer.span()
       .attribute("class",
                  "ms-2 badge rounded-pill text-bg-secondary align-text-top")

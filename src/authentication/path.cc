@@ -1,7 +1,6 @@
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uri.h>
+#include <sourcemeta/one/authentication.h>
 
 #include <cstddef>     // std::size_t
 #include <exception>   // std::exception
@@ -31,8 +30,8 @@ auto decode_unreserved(const std::string_view segment) -> std::string {
   std::size_t cursor{0};
   while (cursor < segment.size()) {
     if (segment[cursor] != '%' || cursor + 2 >= segment.size() ||
-        HEX_DIGITS.find(segment[cursor + 1]) == std::string_view::npos ||
-        HEX_DIGITS.find(segment[cursor + 2]) == std::string_view::npos) {
+        !HEX_DIGITS.contains(segment[cursor + 1]) ||
+        !HEX_DIGITS.contains(segment[cursor + 2])) {
       result += segment[cursor];
       cursor += 1;
       continue;

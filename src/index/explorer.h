@@ -1,16 +1,6 @@
 #ifndef SOURCEMETA_ONE_INDEX_EXPLORER_H_
 #define SOURCEMETA_ONE_INDEX_EXPLORER_H_
 
-#include "edges.h"
-#include "endpoints.h"
-#include "metaschema.h"
-
-#include <sourcemeta/one/authentication.h>
-#include <sourcemeta/one/configuration.h>
-#include <sourcemeta/one/resolver.h>
-#include <sourcemeta/one/search.h>
-#include <sourcemeta/one/shared.h>
-
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/core/mcp.h>
@@ -18,8 +8,16 @@
 #include <sourcemeta/core/openapi.h>
 #include <sourcemeta/core/semver.h>
 #include <sourcemeta/core/text.h>
-
+#include <sourcemeta/one/authentication.h>
 #include <sourcemeta/one/build.h>
+#include <sourcemeta/one/configuration.h>
+#include <sourcemeta/one/resolver.h>
+#include <sourcemeta/one/search.h>
+#include <sourcemeta/one/shared.h>
+
+#include "edges.h"
+#include "endpoints.h"
+#include "metaschema.h"
 
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
 #include <sourcemeta/one/enterprise_index.h>
@@ -156,6 +154,7 @@ make_private(const sourcemeta::one::Authentication::Table &authentication,
 namespace sourcemeta::one {
 
 #pragma pack(push, 1)
+
 struct MetapackVersionInfo {
   std::uint8_t is_version;
   std::uint32_t major;
@@ -214,6 +213,7 @@ struct MetapackDirectoryExtension {
   std::uint16_t github_length;
   std::uint16_t website_length;
 };
+
 #pragma pack(pop)
 
 static auto parse_version_info(const std::string_view name)

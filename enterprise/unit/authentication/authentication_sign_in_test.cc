@@ -45,6 +45,7 @@ static auto SIGN_IN(const sourcemeta::one::Authentication &authentication,
       {.state = QUERY_OF(started.location, "state"), .code = "a-code"},
       {.cookies = presented});
 }
+
 // NOLINTEND(readability-identifier-naming)
 
 // A policy naming no rule admits whoever its provider vouched for, so signing
@@ -743,7 +744,7 @@ TEST(a_token_larger_than_a_session_holds_signs_in_without_it) {
   const auto ended{
       authentication.logout({.cookies = FIELDS(kept)}, INSTANCE_URL, "/")};
   EXPECT_TRUE(ended.location.starts_with("https://provider.test/logout"));
-  EXPECT_TRUE(ended.location.find("id_token_hint=") != std::string::npos);
+  EXPECT_TRUE(ended.location.contains("id_token_hint="));
 
   const std::string enormous{R"JSON({ "sub": "a1b2", "picture": ")JSON" +
                              std::string(4000, 'a') + R"JSON(" })JSON"};
@@ -758,7 +759,7 @@ TEST(a_token_larger_than_a_session_holds_signs_in_without_it) {
   const auto finished{
       authentication.logout({.cookies = FIELDS(without)}, INSTANCE_URL, "/")};
   EXPECT_TRUE(finished.location.starts_with("https://provider.test/logout"));
-  EXPECT_TRUE(finished.location.find("id_token_hint=") == std::string::npos);
+  EXPECT_FALSE(finished.location.contains("id_token_hint="));
 }
 
 // Where a completed sign-in left the browser. Every case below is about the
@@ -777,6 +778,7 @@ static auto RETURNED_TO(const sourcemeta::one::Authentication &authentication,
             sourcemeta::one::Authentication::Outcome::Result::Redirect);
   return outcome.location;
 }
+
 // NOLINTEND(readability-identifier-naming)
 
 // Where a browser lands once a login completes is chosen by whoever asked for

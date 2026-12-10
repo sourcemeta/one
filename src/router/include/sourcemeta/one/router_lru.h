@@ -17,7 +17,10 @@ class RouterLRU {
 public:
   using value_handle = std::shared_ptr<const Value>;
 
-  explicit RouterLRU(const std::size_t capacity) : capacity_{capacity} {}
+  explicit RouterLRU(const std::size_t capacity) : capacity_{capacity} {
+  }
+
+  ~RouterLRU() = default;
 
   // To avoid mistakes
   RouterLRU(const RouterLRU &) = delete;

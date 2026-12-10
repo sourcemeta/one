@@ -3,8 +3,9 @@
 #include <sourcemeta/core/preprocessor.h>
 #include <sourcemeta/core/stacktrace.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/actions.h>
+
+#include <unistd.h> // write, STDERR_FILENO
 
 #include <array>       // std::array
 #include <atomic>      // std::atomic
@@ -21,7 +22,6 @@
 #include <string>      // std::string, std::to_string
 #include <string_view> // std::string_view
 #include <thread>      // std::this_thread
-#include <unistd.h>    // write, STDERR_FILENO
 
 // POSIX.1-2017 §2.4.3 limits signal handlers to a fixed function set,
 // and C++ only allows `std::atomic<T>::store` from one when the type
@@ -106,6 +106,7 @@ auto main(int argc, char *argv[]) noexcept -> int {
   // Default stderr is unbuffered, so every `std::print` fragment turns
   // into its own `write` syscall. Line-buffer it so each request log
   // line lands on stderr as one syscall instead of several.
+  // NOLINTNEXTLINE(cert-err33-c)
   std::setvbuf(stderr, nullptr, _IOLBF, 0);
 
   try {
@@ -146,7 +147,9 @@ auto main(int argc, char *argv[]) noexcept -> int {
     // readiness line and then asks this process to go away would otherwise be
     // able to land in the window before these are installed, where the default
     // disposition kills it outright rather than letting it stop gracefully
+    // NOLINTNEXTLINE(cert-err33-c)
     std::signal(SIGINT, on_signal);
+    // NOLINTNEXTLINE(cert-err33-c)
     std::signal(SIGTERM, on_signal);
 
     std::optional<sourcemeta::one::HTTPServer> server;

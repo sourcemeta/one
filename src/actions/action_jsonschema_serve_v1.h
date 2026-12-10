@@ -11,7 +11,6 @@
 #include <sourcemeta/core/jsonrpc.h>
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 #include <sourcemeta/one/shared.h>
@@ -43,8 +42,7 @@ public:
                     sourcemeta::one::HTTPRequest &request,
                     sourcemeta::one::HTTPResponse &response,
                     std::string_view error_schema) -> void {
-    if (schema_path.find('#') != std::string_view::npos ||
-        schema_path.find("%23") != std::string_view::npos) {
+    if (schema_path.contains('#') || schema_path.contains("%23")) {
       sourcemeta::one::json_error(
           request, response, sourcemeta::core::HTTP_STATUS_BAD_REQUEST,
           "urn:sourcemeta:one:invalid-schema-uri",

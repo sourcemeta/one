@@ -29,7 +29,8 @@ public:
                                Tree::Explorer,
                                "uri",
                                "There is nothing at this URL",
-                               dispatcher} {}
+                               dispatcher} {
+  }
 };
 
 #endif

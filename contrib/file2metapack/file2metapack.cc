@@ -19,7 +19,7 @@ auto main(int argc, char *argv[]) noexcept -> int {
     const std::filesystem::path output{app.positional().at(2)};
     std::filesystem::create_directories(output.parent_path());
     sourcemeta::core::metapack_write_file(
-        output, app.positional().at(0), std::string{app.positional().at(1)},
+        output, app.positional().at(0), app.positional().at(1),
         app.contains("gzip") ? sourcemeta::core::MetapackEncoding::GZIP
                              : sourcemeta::core::MetapackEncoding::Identity,
         {});

@@ -6,7 +6,6 @@
 #endif
 
 #include <sourcemeta/core/io.h>
-
 #include <sourcemeta/one/shared_leaf.h>
 
 #include <array>       // std::array
@@ -287,7 +286,9 @@ public:
             std::string_view sentinel) -> void;
   auto save(const std::filesystem::path &path) const -> void;
 
-  [[nodiscard]] auto empty() const -> bool { return this->entry_count_ == 0; }
+  [[nodiscard]] auto empty() const -> bool {
+    return this->entry_count_ == 0;
+  }
 
   // Whether the state on disk was built from the same inputs this build is
   // applying, which is what makes anything derived from them reusable rather
@@ -295,7 +296,10 @@ public:
   [[nodiscard]] auto built_from_these_inputs() const -> bool {
     return this->inputs_match_;
   }
-  [[nodiscard]] auto size() const -> std::size_t { return this->entry_count_; }
+
+  [[nodiscard]] auto size() const -> std::size_t {
+    return this->entry_count_;
+  }
 
   [[nodiscard]] auto contains(std::string_view key) const -> bool;
   [[nodiscard]] auto entry(std::string_view key) const -> const Entry *;
@@ -320,6 +324,7 @@ public:
 
   struct TransparentHash {
     using is_transparent = void;
+
     auto operator()(std::string_view value) const noexcept -> std::size_t {
       return std::hash<std::string_view>{}(value);
     }
@@ -327,6 +332,7 @@ public:
 
   struct TransparentEqual {
     using is_transparent = void;
+
     auto operator()(std::string_view left,
                     std::string_view right) const noexcept -> bool {
       return left == right;
@@ -360,6 +366,7 @@ private:
                   &overlay_updates,
               std::unordered_set<std::string, TransparentHash, TransparentEqual>
                   &resolver_updates) const -> void;
+
   // Where a key or a string of the pool is read from, as a patched table
   // addresses what it kept apart from what this build appended
   struct PoolView {
@@ -367,6 +374,7 @@ private:
     std::uint32_t old_pool_size;
     bool can_patch;
   };
+
   [[nodiscard]] auto patched_slot_key(const std::uint8_t *slot,
                                       const PoolView &view) const
       -> std::string_view;

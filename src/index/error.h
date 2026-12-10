@@ -2,7 +2,6 @@
 #define SOURCEMETA_ONE_INDEX_ERROR_H_
 
 #include <sourcemeta/blaze/output.h>
-
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/jsonpointer.h>
 
@@ -37,7 +36,8 @@ class MetaschemaError : public sourcemeta::core::Error {
 public:
   MetaschemaError(const sourcemeta::blaze::SimpleOutput &output)
       : sourcemeta::core::Error{"The schema does not adhere to its metaschema"},
-        stacktrace_{describe_output(output)} {}
+        stacktrace_{describe_output(output)} {
+  }
 
   [[nodiscard]] auto stacktrace() const noexcept -> const std::string & {
     return this->stacktrace_;
@@ -57,7 +57,8 @@ public:
       : sourcemeta::core::Error{"The OpenAPI description does not adhere to "
                                 "the revision it declares"},
         path_{std::move(path)}, revision_{std::move(revision)},
-        stacktrace_{describe_output(output)} {}
+        stacktrace_{describe_output(output)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -88,7 +89,8 @@ public:
       : sourcemeta::core::Error{"The OpenAPI description holds a schema that "
                                 "does not adhere to its dialect"},
         path_{std::move(path)}, location_{std::move(location)},
-        dialect_{std::move(dialect)}, stacktrace_{describe_output(output)} {}
+        dialect_{std::move(dialect)}, stacktrace_{describe_output(output)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -118,7 +120,8 @@ class OptionInvalidNumericValueError : public sourcemeta::core::Error {
 public:
   OptionInvalidNumericValueError(std::string option, std::string value)
       : sourcemeta::core::Error{"Expected a valid numeric value for option"},
-        option_{std::move(option)}, value_{std::move(value)} {}
+        option_{std::move(option)}, value_{std::move(value)} {
+  }
 
   [[nodiscard]] auto option() const noexcept -> const std::string & {
     return this->option_;
@@ -137,7 +140,8 @@ class OptionInvalidURIValueError : public sourcemeta::core::Error {
 public:
   OptionInvalidURIValueError(std::string option, std::string value)
       : sourcemeta::core::Error{"Expected a valid URI value for option"},
-        option_{std::move(option)}, value_{std::move(value)} {}
+        option_{std::move(option)}, value_{std::move(value)} {
+  }
 
   [[nodiscard]] auto option() const noexcept -> const std::string & {
     return this->option_;
@@ -159,7 +163,8 @@ public:
       : sourcemeta::core::Error{"A resource cannot reference one behind "
                                 "a stricter authentication policy"},
         path_{std::move(path)}, referrer_{std::move(referrer)},
-        referent_{std::move(referent)} {}
+        referent_{std::move(referent)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;

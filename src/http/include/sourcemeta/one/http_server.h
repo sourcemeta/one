@@ -71,7 +71,7 @@ public:
     try {
       while (started < this->concurrency_) {
         this->threads_.emplace_back(std::make_unique<std::thread>(
-            [this, index = started, target_port]() -> void {
+            [this, index = started, target_port] -> void {
               this->work(index, target_port);
             }));
         ++started;
@@ -106,7 +106,9 @@ public:
     }
   }
 
-  ~HTTPServer() { this->stop(); }
+  ~HTTPServer() {
+    this->stop();
+  }
 
   HTTPServer(const HTTPServer &) = delete;
   HTTPServer(HTTPServer &&) = delete;
@@ -156,7 +158,7 @@ public:
         auto *app{this->apps_[index].load(std::memory_order_acquire)};
         if (app != nullptr) {
           // `us_socket_context_close` must run on the loop's thread
-          app->getLoop()->defer([app]() -> void { app->close(); });
+          app->getLoop()->defer([app] -> void { app->close(); });
         }
       }
     }
@@ -213,7 +215,7 @@ private:
       // in its loop's post phase, so closing on a loop that never runs would
       // keep the socket. The loop has nothing left to poll once that socket is
       // gone, so it falls out of `run` on its own
-      app.getLoop()->defer([&app]() -> void { app.close(); });
+      app.getLoop()->defer([&app] -> void { app.close(); });
       app.run();
     } catch (...) {
       // However that went wrong, the port still has to go back, or it stays
@@ -236,7 +238,7 @@ private:
     // mean serving whatever that loop was already carrying. Anything thrown
     // over there is carried back by hand, since an exception left to escape a
     // thread takes the whole process with it
-    std::thread probe{[&found, &failure]() -> void {
+    std::thread probe{[&found, &failure] -> void {
       try {
         found = HTTPServer::probe_free_port();
       } catch (...) {
@@ -393,7 +395,7 @@ private:
     // sockets actually close, and dispatching them to apps that are
     // about to disappear is wasted work.
     if (server->should_stop_.load(std::memory_order_acquire)) {
-      return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
+      return -1;
     }
 
     // No lock here, and none is needed. Reaching this point means this
@@ -404,11 +406,11 @@ private:
         server->concurrency_};
     auto *receiving_app{server->apps_[target].load(std::memory_order_acquire)};
     if (receiving_app != nullptr) {
-      receiving_app->getLoop()->defer([descriptor, receiving_app]() -> void {
+      receiving_app->getLoop()->defer([descriptor, receiving_app] -> void {
         receiving_app->adoptSocket(descriptor);
       });
     }
-    return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
+    return -1;
   }
 
   static inline thread_local HTTPServer *current{nullptr};
