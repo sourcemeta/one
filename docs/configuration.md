@@ -190,7 +190,7 @@ be ingested and served.
 | `/x-sourcemeta-one:alert`      | String  | No  | N/A | When set, provide a human-readable alert on both the API and the HTML explorer for every schema in the collection. This is useful to provide any important message to consumers. The web explorer renders this as Markdown |
 | `/x-sourcemeta-one:priority`      | Integer  | No  | `50` | A hint, from `0` (least important) to `100` (most important), that signals the relative importance of this collection compared to others in the same instance. Consumers may use this to rank or filter collections |
 
-!!! note "OpenAPI 3.0 collections"
+!!! note "Collections of OpenAPI 3.0 Schema Objects"
 
     [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.4.html#schema-object)
     Schema Objects do not support `$schema`. Set `defaultDialect` to
