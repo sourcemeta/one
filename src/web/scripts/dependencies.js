@@ -2,7 +2,24 @@ function pluralize(count, singular, plural) {
   return count === 1 ? singular : plural;
 }
 
-function schemaLink(url, origin) {
+// What the page calls the resource it is showing, as a description is no
+// schema and the summaries below name it
+function resourceNoun(element) {
+  return element.getAttribute("data-sourcemeta-ui-kind") === "openapi"
+    ? "OpenAPI description"
+    : "schema";
+}
+
+// Marks the far end of an edge that is an OpenAPI description, as a link
+// alone cannot say which of the two kinds it reaches
+function openapiBadge() {
+  const badge = document.createElement("span");
+  badge.className = "badge text-bg-info ms-2";
+  badge.textContent = "OpenAPI";
+  return badge;
+}
+
+function resourceLink(url, origin) {
   if (url.startsWith(origin)) {
     let path = url.substring(origin.length);
     if (path.endsWith(".json")) {
@@ -38,7 +55,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependencies]").forEach(async (el
 
   element.innerHTML = "";
   const summary = document.createElement("p");
-  summary.textContent = "This schema has " +
+  summary.textContent = "This " + resourceNoun(element) + " has " +
     direct.length + " direct " + pluralize(direct.length, "dependency", "dependencies") +
     " and " + indirect.length + " indirect " +
     pluralize(indirect.length, "dependency", "dependencies") + ".";
@@ -83,7 +100,10 @@ document.querySelectorAll("[data-sourcemeta-ui-dependencies]").forEach(async (el
       }
 
       const depCell = document.createElement("td");
-      depCell.appendChild(schemaLink(dependency.to.identifier, origin));
+      depCell.appendChild(resourceLink(dependency.to.identifier, origin));
+      if (dependency.to.type === "openapi") {
+        depCell.appendChild(openapiBadge());
+      }
       row.appendChild(originCell);
       row.appendChild(depCell);
       tbody.appendChild(row);
@@ -111,30 +131,30 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
   }
 
   const dependents = await response.json();
-  const directSchemas = new Set();
-  const indirectSchemas = new Set();
+  const directDependents = new Map();
+  const indirectDependents = new Map();
   for (const dependent of dependents) {
     if (dependent.to.identifier === identifier) {
-      directSchemas.add(dependent.from.identifier);
+      directDependents.set(dependent.from.identifier, dependent.from.type);
     } else {
-      indirectSchemas.add(dependent.from.identifier);
+      indirectDependents.set(dependent.from.identifier, dependent.from.type);
     }
   }
 
-  for (const schema of directSchemas) {
-    indirectSchemas.delete(schema);
+  for (const identifier of directDependents.keys()) {
+    indirectDependents.delete(identifier);
   }
 
   element.innerHTML = "";
   const summary = document.createElement("p");
-  summary.textContent = "This schema has " +
-    directSchemas.size + " direct " +
-    pluralize(directSchemas.size, "dependent", "dependents") +
-    " and " + indirectSchemas.size + " indirect " +
-    pluralize(indirectSchemas.size, "dependent", "dependents") + ".";
+  summary.textContent = "This " + resourceNoun(element) + " has " +
+    directDependents.size + " direct " +
+    pluralize(directDependents.size, "dependent", "dependents") +
+    " and " + indirectDependents.size + " indirect " +
+    pluralize(indirectDependents.size, "dependent", "dependents") + ".";
   element.appendChild(summary);
 
-  if (directSchemas.size > 0 || indirectSchemas.size > 0) {
+  if (directDependents.size > 0 || indirectDependents.size > 0) {
     const table = document.createElement("table");
     table.className = "table table-bordered";
 
@@ -153,7 +173,7 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
 
     const tbody = document.createElement("tbody");
 
-    const renderRow = (schema, isDirect) => {
+    const renderRow = (identifier, kind, isDirect) => {
       const row = document.createElement("tr");
       const typeCell = document.createElement("td");
       const badge = document.createElement("span");
@@ -161,18 +181,21 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
       badge.textContent = isDirect ? "Direct" : "Indirect";
       typeCell.appendChild(badge);
       const depCell = document.createElement("td");
-      depCell.appendChild(schemaLink(schema, origin));
+      depCell.appendChild(resourceLink(identifier, origin));
+      if (kind === "openapi") {
+        depCell.appendChild(openapiBadge());
+      }
       row.appendChild(typeCell);
       row.appendChild(depCell);
       tbody.appendChild(row);
     };
 
-    for (const schema of Array.from(directSchemas).sort()) {
-      renderRow(schema, true);
+    for (const each of Array.from(directDependents.keys()).sort()) {
+      renderRow(each, directDependents.get(each), true);
     }
 
-    for (const schema of Array.from(indirectSchemas).sort()) {
-      renderRow(schema, false);
+    for (const each of Array.from(indirectDependents.keys()).sort()) {
+      renderRow(each, indirectDependents.get(each), false);
     }
 
     table.appendChild(tbody);
@@ -182,6 +205,6 @@ document.querySelectorAll("[data-sourcemeta-ui-dependents]").forEach(async (elem
   const badge = document.querySelector(
     "[data-sourcemeta-ui-dependents-count]");
   if (badge) {
-    badge.textContent = String(directSchemas.size + indirectSchemas.size);
+    badge.textContent = String(directDependents.size + indirectDependents.size);
   }
 });

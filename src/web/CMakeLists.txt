@@ -3,6 +3,7 @@ sourcemeta_library(NAMESPACE sourcemeta PROJECT one NAME web
     pages/index.cc
     pages/directory.cc
     pages/schema.cc
+    pages/openapi.cc
     pages/not_found.cc
     pages/login.cc)
 

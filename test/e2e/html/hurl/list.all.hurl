@@ -20,7 +20,7 @@ jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
 jsonpath "$.resources.schema" == 130
-jsonpath "$.resources.openapi" == 0
+jsonpath "$.resources.openapi" == 2
 jsonpath "$.health" == 63
 jsonpath "$.entries" count >= 2
 jsonpath "$.private" == false
@@ -38,9 +38,9 @@ jsonpath "$.entries[1].private" == false
 jsonpath "$.entries[1].title" == "Test"
 jsonpath "$.entries[1].description" == "A directory full of testing schemas"
 jsonpath "$.entries[1].type" == "directory"
-jsonpath "$.entries[1].health" == 26
+jsonpath "$.entries[1].health" == 25
 jsonpath "$.entries[1].resources.schema" == 57
-jsonpath "$.entries[1].resources.openapi" == 0
+jsonpath "$.entries[1].resources.openapi" == 2
 jsonpath "$.entries[1].path" == "/test/"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -84,8 +84,8 @@ jsonpath "$.breadcrumb[0].path" == "/test/"
 jsonpath "$.description" == "A directory full of testing schemas"
 jsonpath "$.title" == "Test"
 jsonpath "$.resources.schema" == 57
-jsonpath "$.resources.openapi" == 0
-jsonpath "$.health" == 26
+jsonpath "$.resources.openapi" == 2
+jsonpath "$.health" == 25
 jsonpath "$.entries" count == 15
 jsonpath "$.private" == false
 jsonpath "$.entries[0].name" == "v2.0"
@@ -164,9 +164,9 @@ jsonpath "$.entries[9].path" == "/test/no-blaze/"
 jsonpath "$.entries[10].name" == "openapi"
 jsonpath "$.entries[10].private" == false
 jsonpath "$.entries[10].type" == "directory"
-jsonpath "$.entries[10].health" == 100
+jsonpath "$.entries[10].health" == 97
 jsonpath "$.entries[10].resources.schema" == 3
-jsonpath "$.entries[10].resources.openapi" == 0
+jsonpath "$.entries[10].resources.openapi" == 2
 jsonpath "$.entries[10].path" == "/test/openapi/"
 jsonpath "$.entries[11].name" == "openapi3.0"
 jsonpath "$.entries[11].private" == false

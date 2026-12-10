@@ -300,29 +300,35 @@ const InstanceEditor = () => {
             </p>
           )}
         </div>
-        <div className="flex gap-2 shrink-0">
-          <button
-            onClick={runEvaluate}
-            disabled={resultLoading}
-            className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Evaluate
-          </button>
-          <button
-            onClick={runTrace}
-            disabled={resultLoading}
-            className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--accent)]/50 bg-[var(--accent)]/12 text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Trace
-          </button>
-          <button
-            onClick={runRdf}
-            disabled={resultLoading}
-            className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--info)]/50 bg-[var(--info)]/12 text-[var(--info)] hover:bg-[var(--info)]/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            RDF
-          </button>
-        </div>
+        {schemaMetadata?.type === "openapi" ? (
+          <span className="text-xs text-[var(--text-secondary)] shrink-0">
+            Not offered on an OpenAPI description
+          </span>
+        ) : (
+          <div className="flex gap-2 shrink-0">
+            <button
+              onClick={runEvaluate}
+              disabled={resultLoading}
+              className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Evaluate
+            </button>
+            <button
+              onClick={runTrace}
+              disabled={resultLoading}
+              className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--accent)]/50 bg-[var(--accent)]/12 text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Trace
+            </button>
+            <button
+              onClick={runRdf}
+              disabled={resultLoading}
+              className="h-8 px-3 text-sm rounded-[var(--radius-sm)] border border-[var(--info)]/50 bg-[var(--info)]/12 text-[var(--info)] hover:bg-[var(--info)]/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              RDF
+            </button>
+          </div>
+        )}
       </div>
 
       <MetadataTable />

@@ -97,6 +97,7 @@ static constexpr std::array<BuildHandlerFunction, sourcemeta::one::ACTION_COUNT>
         &sourcemeta::one::GenerateWebNotFound::handler,
         &sourcemeta::one::GenerateWebDirectory::handler,
         &sourcemeta::one::GenerateWebSchema::handler,
+        &sourcemeta::one::GenerateWebOpenAPI::handler,
         &sourcemeta::one::GenerateComment::handler,
         &sourcemeta::one::GenerateConfiguration::handler,
         &sourcemeta::one::GenerateVersion::handler,

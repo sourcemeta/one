@@ -52,37 +52,7 @@ auto GenerateWebSchema::handler(
         // Content wrapper div
         body.div();
 
-        // Header div
-        body.div();
-        if (meta.at("private").to_boolean()) {
-          body.div().attribute("class", "mb-3");
-          html::make_private_badge(body);
-          body.close();
-        }
-        if (meta.defines("title")) {
-          body.h2().attribute("class", "fw-bold h4");
-          body.text(title);
-          body.close();
-        }
-        if (meta.defines("description")) {
-          body.div().attribute("class", "text-secondary");
-          body.raw(sourcemeta::core::markdown_to_html(
-              meta.at("description").to_string()));
-          body.close();
-        }
-        body.a()
-            .attribute("href", meta.at("path").to_string() + ".json")
-            .attribute("class", "btn btn-primary me-2")
-            .attribute("role", "button");
-        body.text("Get JSON Schema");
-        body.close();
-        body.a()
-            .attribute("href", meta.at("path").to_string() + ".json?bundle=1")
-            .attribute("class", "btn btn-secondary")
-            .attribute("role", "button");
-        body.text("Bundle");
-        body.close();
-        body.close();
+        html::make_resource_header(body, meta, title, "Get JSON Schema");
 
         // Integration snippets
         const auto schema_name{
@@ -197,61 +167,24 @@ auto GenerateWebSchema::handler(
         // Information table
         body.table().attribute("class", "table table-bordered my-4");
 
-        // Identifier row
-        body.tr();
-        body.th().attribute("scope", "row").attribute("class", "text-nowrap");
-        body.text("Identifier");
-        body.close();
-        body.td();
-        body.code();
-        body.a().attribute("href", meta.at("identifier").to_string());
-        body.text(meta.at("identifier").to_string());
-        body.close();
-        body.close();
-        body.close();
-        body.close();
+        html::make_identifier_row(body, meta.at("identifier").to_string());
 
         // Base Dialect row
-        body.tr();
-        body.th().attribute("scope", "row").attribute("class", "text-nowrap");
-        body.text("Base Dialect");
-        body.close();
+        html::make_table_row_label(body, "Base Dialect");
         body.td();
         html::make_conformance_badge(body, meta.at("conformsTo").to_string());
         body.close();
         body.close();
 
         // Dialect row
-        body.tr();
-        body.th().attribute("scope", "row").attribute("class", "text-nowrap");
-        body.text("Dialect");
-        body.close();
+        html::make_table_row_label(body, "Dialect");
         body.td();
         body.code(meta.at("dialect").to_string());
         body.close();
         body.close();
 
-        // Health row
-        body.tr();
-        body.th().attribute("scope", "row").attribute("class", "text-nowrap");
-        body.text("Health");
-        body.close();
-        body.td().attribute("class", "align-middle");
-        body.div().attribute("style", "max-width: 300px");
-        html::make_schema_health_progress_bar(body,
-                                              meta.at("health").to_integer());
-        body.close();
-        body.close();
-        body.close();
-
-        // Size row
-        body.tr();
-        body.th().attribute("scope", "row").attribute("class", "text-nowrap");
-        body.text("Size");
-        body.close();
-        body.td(std::to_string(meta.at("bytes").as_real() / (1024 * 1024)) +
-                " MB");
-        body.close();
+        html::make_health_row(body, meta.at("health").to_integer());
+        html::make_size_row(body, meta.at("bytes").as_real());
 
         body.close();
 
@@ -260,26 +193,9 @@ auto GenerateWebSchema::handler(
 
         body.close();
 
-        // Alert section
-        if (meta.at("alert").is_string()) {
-          body.div()
-              .attribute("class", "alert alert-warning mb-3")
-              .attribute("role", "alert");
-          body.raw(
-              sourcemeta::core::markdown_to_html(meta.at("alert").to_string()));
-          body.close();
-        }
-
-        // Schema editor
-        body.div()
-            .attribute("id", "schema")
-            .attribute("class", "border overflow-auto")
-            .attribute("style", "max-height: 400px;")
-            .attribute("data-sourcemeta-ui-editor", meta.at("path").to_string())
-            .attribute("data-sourcemeta-ui-editor-mode", "readonly")
-            .attribute("data-sourcemeta-ui-editor-language", "json");
-        body.text("Loading schema...");
-        body.close();
+        html::make_alert(body, meta);
+        html::make_document_viewer(body, meta.at("path").to_string(),
+                                   "Loading schema...");
 
         // Details tab group
         body.div()
@@ -289,74 +205,14 @@ auto GenerateWebSchema::handler(
         // Tab navigation
         body.ul().attribute("class", "nav nav-tabs mt-4 mb-3");
 
-        // Examples tab button
-        body.li().attribute("class", "nav-item");
-        body.button()
-            .attribute("class", "nav-link")
-            .attribute("type", "button")
-            .attribute("role", "tab")
-            .attribute("data-sourcemeta-ui-tab-target", "examples");
-        body.span("Examples");
-        body.span().attribute(
-            "class",
-            "ms-2 badge rounded-pill text-bg-secondary align-text-top");
-        body.text(std::to_string(meta.at("examples").size()));
-        body.close();
-        body.close();
-        body.close();
-
-        // Dependencies tab button
-        body.li().attribute("class", "nav-item");
-        body.button()
-            .attribute("class", "nav-link")
-            .attribute("type", "button")
-            .attribute("role", "tab")
-            .attribute("data-sourcemeta-ui-tab-target", "dependencies");
-        body.span("Dependencies");
-        body.span()
-            .attribute(
-                "class",
-                "ms-2 badge rounded-pill text-bg-secondary align-text-top")
-            .attribute("data-sourcemeta-ui-dependencies-count", "");
-        body.text("...");
-        body.close();
-        body.close();
-        body.close();
-
-        // Dependents tab button
-        body.li().attribute("class", "nav-item");
-        body.button()
-            .attribute("class", "nav-link")
-            .attribute("type", "button")
-            .attribute("role", "tab")
-            .attribute("data-sourcemeta-ui-tab-target", "dependents");
-        body.span("Dependents");
-        body.span()
-            .attribute(
-                "class",
-                "ms-2 badge rounded-pill text-bg-secondary align-text-top")
-            .attribute("data-sourcemeta-ui-dependents-count", "");
-        body.text("...");
-        body.close();
-        body.close();
-        body.close();
-
-        // Health tab button
-        body.li().attribute("class", "nav-item");
-        body.button()
-            .attribute("class", "nav-link")
-            .attribute("type", "button")
-            .attribute("role", "tab")
-            .attribute("data-sourcemeta-ui-tab-target", "health");
-        body.span("Health");
-        body.span().attribute(
-            "class",
-            "ms-2 badge rounded-pill text-bg-secondary align-text-top");
-        body.text(std::to_string(health.at("errors").size()));
-        body.close();
-        body.close();
-        body.close();
-
+        html::make_tab_button(body, "Examples", "examples",
+                              meta.at("examples").size());
+        html::make_tab_button_counted(body, "Dependencies", "dependencies",
+                                      "data-sourcemeta-ui-dependencies-count");
+        html::make_tab_button_counted(body, "Dependents", "dependents",
+                                      "data-sourcemeta-ui-dependents-count");
+        html::make_tab_button(body, "Health", "health",
+                              health.at("errors").size());
         body.close();
 
         // Examples tab content
@@ -380,93 +236,15 @@ auto GenerateWebSchema::handler(
         }
         body.close();
 
-        // Dependencies tab content
-        body.div()
-            .attribute("data-sourcemeta-ui-tab-id", "dependencies")
-            .attribute("class", "d-none");
-        body.div()
-            .attribute("data-sourcemeta-ui-dependencies",
-                       meta.at("path").to_string())
-            .attribute("data-sourcemeta-ui-identifier", canonical);
-        body.text("Loading...");
-        body.close();
-        body.close();
+        html::make_fetched_tab_panel(body, "dependencies",
+                                     "data-sourcemeta-ui-dependencies",
+                                     meta.at("path").to_string(), canonical);
+        html::make_fetched_tab_panel(body, "dependents",
+                                     "data-sourcemeta-ui-dependents",
+                                     meta.at("path").to_string(), canonical);
 
-        // Dependents tab content
-        body.div()
-            .attribute("data-sourcemeta-ui-tab-id", "dependents")
-            .attribute("class", "d-none");
-        body.div()
-            .attribute("data-sourcemeta-ui-dependents",
-                       meta.at("path").to_string())
-            .attribute("data-sourcemeta-ui-identifier", canonical);
-        body.text("Loading...");
-        body.close();
-        body.close();
-
-        // Health tab content
-        const auto errors_count{health.at("errors").size()};
-        body.div()
-            .attribute("data-sourcemeta-ui-tab-id", "health")
-            .attribute("class", "d-none");
-        if (errors_count == 1) {
-          body.p("This schema has " + std::to_string(errors_count) +
-                 " quality error.");
-        } else {
-          body.p("This schema has " + std::to_string(errors_count) +
-                 " quality errors.");
-        }
-
-        if (!health.at("errors").empty()) {
-          body.div().attribute("class", "list-group");
-          for (const auto &error : health.at("errors").as_array()) {
-            assert(!error.at("pointers").empty());
-            std::ostringstream pointers;
-            sourcemeta::core::stringify(error.at("pointers"), pointers);
-
-            body.a()
-                .attribute("href", "#")
-                .attribute("data-sourcemeta-ui-editor-highlight",
-                           meta.at("path").to_string())
-                .attribute("data-sourcemeta-ui-editor-highlight-pointers",
-                           pointers.str())
-                .attribute("class",
-                           "list-group-item list-group-item-action py-3");
-
-            body.code().attribute("class", "d-block text-primary");
-            body.text(error.at("pointers").front().to_string());
-            body.close();
-
-            if (error.at("custom").to_boolean()) {
-              body.small().attribute("class", "d-block text-body-secondary");
-              body.span().attribute("class", "badge text-bg-info me-1");
-              body.text("Custom");
-              body.close();
-              body.span(error.at("name").to_string());
-              body.close();
-            } else {
-              body.small().attribute("class", "d-block text-body-secondary");
-              body.text(error.at("name").to_string());
-              body.close();
-            }
-
-            body.div().attribute("class", "mb-0 mt-2");
-            body.raw(sourcemeta::core::markdown_to_html(
-                error.at("message").to_string()));
-            body.close();
-
-            if (error.at("description").is_string()) {
-              body.div().attribute("class", "small mt-2");
-              body.raw(sourcemeta::core::markdown_to_html(
-                  error.at("description").to_string()));
-              body.close();
-            }
-
-            body.close();
-          }
-          body.close();
-        }
-        body.close();
+        html::make_health_panel(body, health, meta.at("path").to_string(),
+                                "schema");
 
         body.close();
 
