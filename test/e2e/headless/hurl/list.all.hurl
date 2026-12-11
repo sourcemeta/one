@@ -20,7 +20,7 @@ jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
 jsonpath "$.resources.schema" == 89
-jsonpath "$.resources.openapi" == 9
+jsonpath "$.resources.openapi" == 10
 jsonpath "$.health" == 59
 jsonpath "$.entries" count >= 2
 jsonpath "$.private" == false
@@ -39,8 +39,8 @@ jsonpath "$.entries[1].title" == "Test"
 jsonpath "$.entries[1].description" == "A directory full of testing schemas"
 jsonpath "$.entries[1].type" == "directory"
 jsonpath "$.entries[1].resources.schema" == 16
-jsonpath "$.entries[1].resources.openapi" == 9
-jsonpath "$.entries[1].health" == 17
+jsonpath "$.entries[1].resources.openapi" == 10
+jsonpath "$.entries[1].health" == 18
 jsonpath "$.entries[1].path" == "/test/"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -84,8 +84,8 @@ jsonpath "$.breadcrumb[0].path" == "/test/"
 jsonpath "$.description" == "A directory full of testing schemas"
 jsonpath "$.title" == "Test"
 jsonpath "$.resources.schema" == 16
-jsonpath "$.resources.openapi" == 9
-jsonpath "$.health" == 17
+jsonpath "$.resources.openapi" == 10
+jsonpath "$.health" == 18
 jsonpath "$.entries" count == 3
 jsonpath "$.private" == false
 
@@ -165,7 +165,7 @@ jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
 jsonpath "$.resources.schema" == 89
-jsonpath "$.resources.openapi" == 9
+jsonpath "$.resources.openapi" == 10
 jsonpath "$.health" == 59
 jsonpath "$.entries" count >= 2
 jsonpath "$.private" == false
@@ -184,8 +184,8 @@ jsonpath "$.entries[1].title" == "Test"
 jsonpath "$.entries[1].description" == "A directory full of testing schemas"
 jsonpath "$.entries[1].type" == "directory"
 jsonpath "$.entries[1].resources.schema" == 16
-jsonpath "$.entries[1].resources.openapi" == 9
-jsonpath "$.entries[1].health" == 17
+jsonpath "$.entries[1].resources.openapi" == 10
+jsonpath "$.entries[1].health" == 18
 jsonpath "$.entries[1].path" == "/test/"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -232,8 +232,8 @@ jsonpath "$.breadcrumb[0].path" == "/test/"
 jsonpath "$.description" == "A directory full of testing schemas"
 jsonpath "$.title" == "Test"
 jsonpath "$.resources.schema" == 16
-jsonpath "$.resources.openapi" == 9
-jsonpath "$.health" == 17
+jsonpath "$.resources.openapi" == 10
+jsonpath "$.health" == 18
 jsonpath "$.entries" count == 3
 jsonpath "$.private" == false
 jsonpath "$.entries[0].name" == "no-base"
@@ -291,8 +291,8 @@ jsonpath "$.breadcrumb[0].path" == "/test/"
 jsonpath "$.description" == "A directory full of testing schemas"
 jsonpath "$.title" == "Test"
 jsonpath "$.resources.schema" == 16
-jsonpath "$.resources.openapi" == 9
-jsonpath "$.health" == 17
+jsonpath "$.resources.openapi" == 10
+jsonpath "$.health" == 18
 jsonpath "$.entries" count == 3
 jsonpath "$.private" == false
 jsonpath "$.entries[0].name" == "no-base"
