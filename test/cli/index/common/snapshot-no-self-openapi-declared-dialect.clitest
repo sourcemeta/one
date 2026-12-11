@@ -1,6 +1,6 @@
-// A description may name the dialect of its own revision, which the JSON
-// Schema specification publishes rather than this catalog holding it. Both
-// revisions that have a dialect of their own name it the same way.
+// An OpenAPI description may name the dialect of its own revision, which the
+// specification publishes rather than this catalog holding it. Both revisions
+// that have a dialect of their own name it the same way.
 
 MAKE DIRECTORY api
 
