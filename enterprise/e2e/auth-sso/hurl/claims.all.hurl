@@ -122,28 +122,47 @@ Access-Control-Expose-Headers: Link, ETag
 root_listing: body
 root_listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
-jsonpath "$.path" == "/"
-jsonpath "$.url" == "{{base}}"
-jsonpath "$.breadcrumb" count == 0
-jsonpath "$.resources.schema" == 74
-jsonpath "$.resources.openapi" == 0
-jsonpath "$.health" == 50
-jsonpath "$.private" == false
-jsonpath "$.entries" count == 2
-jsonpath "$.entries[0].name" == "public"
-jsonpath "$.entries[0].type" == "directory"
-jsonpath "$.entries[0].path" == "/public/"
-jsonpath "$.entries[0].private" == false
-jsonpath "$.entries[0].resources.schema" == 1
-jsonpath "$.entries[0].resources.openapi" == 0
-jsonpath "$.entries[0].health" == 0
-jsonpath "$.entries[1].name" == "self"
-jsonpath "$.entries[1].type" == "directory"
-jsonpath "$.entries[1].path" == "/self/"
-jsonpath "$.entries[1].private" == false
-jsonpath "$.entries[1].resources.schema" == 73
-jsonpath "$.entries[1].resources.openapi" == 0
-jsonpath "$.entries[1].health" == 100
+header "ETag" matches /^"[0-9a-f]{64}"$/
+{
+  "health": 75,
+  "resources": {
+    "schema": 74,
+    "openapi": 1
+  },
+  "entries": [
+    {
+      "name": "public",
+      "type": "directory",
+      "health": 50,
+      "resources": {
+        "schema": 1,
+        "openapi": 1
+      },
+      "path": "/public/",
+      "private": false
+    },
+    {
+      "name": "self",
+      "type": "directory",
+      "health": 100,
+      "resources": {
+        "schema": 73,
+        "openapi": 0
+      },
+      "path": "/self/",
+      "title": "Self",
+      "description": "The schemas that define the current version of this instance",
+      "email": "hello@sourcemeta.com",
+      "github": "sourcemeta/one",
+      "website": "https://www.sourcemeta.com",
+      "private": false
+    }
+  ],
+  "private": false,
+  "path": "/",
+  "url": "{{base}}",
+  "breadcrumb": []
+}
 
 POST {{base}}/self/v1/api/schemas/evaluate{{root_listing_schema}}
 ```

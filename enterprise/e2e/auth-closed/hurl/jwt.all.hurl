@@ -42,8 +42,87 @@ Link: </self/v1/schemas/api/list/response>; rel="describedby"
 listing_body: body
 listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
-jsonpath "$.entries" count == 3
-jsonpath "$.private" == true
+header "ETag" matches /^"[0-9a-f]{64}"$/
+{
+  "health": 42,
+  "resources": {
+    "schema": 3,
+    "openapi": 1
+  },
+  "entries": [
+    {
+      "name": "nested",
+      "type": "directory",
+      "health": 0,
+      "resources": {
+        "schema": 1,
+        "openapi": 0
+      },
+      "path": "/catalog/nested/",
+      "private": true
+    },
+    {
+      "name": "classified",
+      "type": "schema",
+      "path": "/catalog/classified",
+      "identifier": "{{base}}/catalog/classified",
+      "bytes": 386,
+      "bytesBundled": 386,
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema",
+      "conformsTo": "https://json-schema.org/draft/2020-12/schema",
+      "dialect": "https://json-schema.org/draft/2020-12/schema",
+      "health": 67,
+      "dependencies": 0,
+      "priority": 50,
+      "title": "Classified Acquisition Schema",
+      "description": "Internal-only structure describing a pending acquisition",
+      "alert": null,
+      "private": true
+    },
+    {
+      "name": "example",
+      "type": "schema",
+      "path": "/catalog/example",
+      "identifier": "{{base}}/catalog/example",
+      "bytes": 133,
+      "bytesBundled": 133,
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema",
+      "conformsTo": "https://json-schema.org/draft/2020-12/schema",
+      "dialect": "https://json-schema.org/draft/2020-12/schema",
+      "health": 0,
+      "dependencies": 0,
+      "priority": 50,
+      "alert": null,
+      "private": true
+    },
+    {
+      "name": "private-api",
+      "type": "openapi",
+      "path": "/catalog/private-api",
+      "identifier": "{{base}}/catalog/private-api",
+      "bytes": 576,
+      "bytesBundled": 782,
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema",
+      "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+      "health": 100,
+      "dependencies": 1,
+      "priority": 50,
+      "conformsTo": "https://spec.openapis.org/oas/v3.1",
+      "title": "A locked API",
+      "alert": null,
+      "private": true
+    }
+  ],
+  "private": true,
+  "path": "/catalog",
+  "url": "{{base}}/catalog",
+  "breadcrumb": [
+    {
+      "name": "catalog",
+      "path": "/catalog/"
+    }
+  ]
+}
 
 POST {{base}}/self/v1/api/schemas/evaluate{{listing_schema}}
 Authorization: Bearer {{access_token}}
@@ -75,8 +154,14 @@ Access-Control-Expose-Headers: Link, ETag
 [Captures]
 wrong_audience_denied: body
 [Asserts]
-jsonpath "$.type" == "urn:sourcemeta:one:not-found"
-jsonpath "$.status" == 404
+header "ETag" not exists
+header "WWW-Authenticate" not exists
+{
+  "type": "urn:sourcemeta:one:not-found",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "There is nothing at this URL"
+}
 
 POST {{base}}/self/v1/api/schemas/evaluate/self/v1/schemas/api/error
 Authorization: Bearer {{access_token}}
@@ -99,8 +184,14 @@ Access-Control-Expose-Headers: Link, ETag
 [Captures]
 tampered_denied: body
 [Asserts]
-jsonpath "$.type" == "urn:sourcemeta:one:not-found"
-jsonpath "$.status" == 404
+header "ETag" not exists
+header "WWW-Authenticate" not exists
+{
+  "type": "urn:sourcemeta:one:not-found",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "There is nothing at this URL"
+}
 
 POST {{base}}/self/v1/api/schemas/evaluate/self/v1/schemas/api/error
 Authorization: Bearer {{access_token}}
