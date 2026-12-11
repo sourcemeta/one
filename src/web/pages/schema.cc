@@ -1,12 +1,11 @@
-#include <sourcemeta/one/web.h>
-
-#include "../helpers.h"
-#include "../page.h"
-
 #include <sourcemeta/core/html.h>
 #include <sourcemeta/core/markdown.h>
 #include <sourcemeta/core/metapack.h>
 #include <sourcemeta/one/shared.h>
+#include <sourcemeta/one/web.h>
+
+#include "../helpers.h"
+#include "../page.h"
 
 #include <cassert>    // assert
 #include <chrono>     // std::chrono

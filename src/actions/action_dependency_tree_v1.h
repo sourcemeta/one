@@ -7,7 +7,6 @@
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/metapack.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 
@@ -78,8 +77,7 @@ public:
       return;
     }
 
-    if (matches.front().find('#') != std::string_view::npos ||
-        matches.front().find("%23") != std::string_view::npos) {
+    if (matches.front().contains('#') || matches.front().contains("%23")) {
       sourcemeta::one::json_error(
           request, response, sourcemeta::core::HTTP_STATUS_BAD_REQUEST,
           "urn:sourcemeta:one:invalid-schema-uri",
@@ -178,11 +176,9 @@ protected:
       const std::string_view metapack, const Tree tree,
       const std::string_view argument, const std::string_view missing,
       sourcemeta::one::Router &dispatcher)
-      : sourcemeta::one::RouterAction{base, router.base_url(), dispatcher} {
-    this->metapack_ = metapack;
-    this->tree_ = tree;
-    this->argument_ = argument;
-    this->missing_ = missing;
+      : sourcemeta::one::RouterAction{base, router.base_url(), dispatcher},
+        metapack_{metapack}, tree_{tree}, argument_{argument},
+        missing_{missing} {
     router.arguments(
         identifier, [this](const auto &key, const auto &value) -> void {
           if (key == "responseSchema") {

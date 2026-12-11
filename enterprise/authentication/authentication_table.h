@@ -1,14 +1,13 @@
 #ifndef SOURCEMETA_ONE_ENTERPRISE_AUTHENTICATION_TABLE_H_
 #define SOURCEMETA_ONE_ENTERPRISE_AUTHENTICATION_TABLE_H_
 
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/crypto.h>
 #include <sourcemeta/core/io.h>
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/oauth.h>
 #include <sourcemeta/core/oidc.h>
+#include <sourcemeta/one/authentication.h>
 
 #include "authentication_claims.h"
 #include "authentication_format.h"

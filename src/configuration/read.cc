@@ -1,6 +1,5 @@
-#include <sourcemeta/one/configuration.h>
-
 #include <sourcemeta/core/io.h>
+#include <sourcemeta/one/configuration.h>
 
 #include <algorithm>     // std::ranges
 #include <cassert>       // assert

@@ -1,10 +1,9 @@
 #ifndef SOURCEMETA_ONE_ENTERPRISE_SERVER_CONVERSION_H_
 #define SOURCEMETA_ONE_ENTERPRISE_SERVER_CONVERSION_H_
 
+#include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/one/enterprise_conversion.h>
 #include <sourcemeta/one/router.h>
-
-#include <sourcemeta/core/jsonschema.h>
 
 #include <optional> // std::optional, std::nullopt
 

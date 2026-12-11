@@ -16,7 +16,8 @@ class ResolverNotAResourceError : public sourcemeta::core::Error {
 public:
   ResolverNotAResourceError(std::filesystem::path path)
       : sourcemeta::core::Error{"The file does not contain a valid resource"},
-        path_{std::move(path)} {}
+        path_{std::move(path)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -33,7 +34,8 @@ public:
   ResolverUnknownDialectError(std::filesystem::path path)
       : sourcemeta::core::Error{"Could not determine the dialect of the "
                                 "schema"},
-        path_{std::move(path)} {}
+        path_{std::move(path)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -49,7 +51,8 @@ class ResolverBooleanSchemaError : public sourcemeta::core::Error {
 public:
   ResolverBooleanSchemaError(std::filesystem::path path)
       : sourcemeta::core::Error{"The schema must be an object"},
-        path_{std::move(path)} {}
+        path_{std::move(path)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -68,7 +71,8 @@ public:
                                          sourcemeta::core::JSON::String version)
       : sourcemeta::core::Error{"The OpenAPI description declares a revision "
                                 "that is not supported"},
-        path_{std::move(path)}, version_{std::move(version)} {}
+        path_{std::move(path)}, version_{std::move(version)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -97,7 +101,8 @@ public:
       : sourcemeta::core::Error{"Could not resolve a reference in the OpenAPI "
                                 "description"},
         path_{std::move(path)}, reference_{std::move(reference)},
-        location_{std::move(location)} {}
+        location_{std::move(location)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -133,7 +138,8 @@ public:
       : sourcemeta::core::Error{"A schema cannot reference an OpenAPI "
                                 "description"},
         path_{std::move(path)}, reference_{std::move(reference)},
-        location_{std::move(location)} {}
+        location_{std::move(location)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -166,7 +172,8 @@ public:
                                       sourcemeta::core::JSON::String identifier)
       : sourcemeta::core::Error{"A schema cannot declare an OpenAPI "
                                 "description as its dialect"},
-        path_{std::move(path)}, identifier_{std::move(identifier)} {}
+        path_{std::move(path)}, identifier_{std::move(identifier)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -191,7 +198,8 @@ public:
   ResolverMissingCachedArtifactError(std::filesystem::path path)
       : sourcemeta::core::Error{"The build state references an artifact that "
                                 "no longer exists on disk"},
-        path_{std::move(path)} {}
+        path_{std::move(path)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -208,7 +216,8 @@ public:
                            sourcemeta::core::JSON::String base)
       : sourcemeta::core::Error{"The identifier is not relative to the "
                                 "corresponding base"},
-        path_{std::move(path)}, uri_{std::move(uri)}, base_{std::move(base)} {}
+        path_{std::move(path)}, uri_{std::move(uri)}, base_{std::move(base)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -237,7 +246,8 @@ public:
                              std::filesystem::path target)
       : sourcemeta::core::Error{"The resolve target does not exist"},
         path_{std::move(path)}, uri_{std::move(uri)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -265,7 +275,8 @@ public:
                               std::filesystem::path target)
       : sourcemeta::core::Error{"The resolve target is not a file"},
         path_{std::move(path)}, uri_{std::move(uri)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -293,7 +304,8 @@ public:
                                   std::filesystem::path target)
       : sourcemeta::core::Error{"The resolve target is not a valid resource"},
         path_{std::move(path)}, uri_{std::move(uri)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -322,7 +334,8 @@ public:
       : sourcemeta::core::Error{"The resolve target is not served by any "
                                 "schema collection"},
         path_{std::move(path)}, uri_{std::move(uri)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -351,7 +364,8 @@ public:
       : sourcemeta::core::Error{"The resolve target is part of more than one "
                                 "schema collection"},
         path_{std::move(path)}, uri_{std::move(uri)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;

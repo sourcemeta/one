@@ -21,6 +21,11 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 
+// Closing a bare descriptor is the socket library's own business, as only it
+// knows what one is on the platform at hand, but it keeps that out of its
+// public surface
+extern "C" void bsd_close_socket(LIBUS_SOCKET_DESCRIPTOR descriptor);
+
 namespace sourcemeta::one {
 
 class HTTPServer {
@@ -71,7 +76,7 @@ public:
     try {
       while (started < this->concurrency_) {
         this->threads_.emplace_back(std::make_unique<std::thread>(
-            [this, index = started, target_port]() -> void {
+            [this, index = started, target_port] -> void {
               this->work(index, target_port);
             }));
         ++started;
@@ -106,7 +111,9 @@ public:
     }
   }
 
-  ~HTTPServer() { this->stop(); }
+  ~HTTPServer() {
+    this->stop();
+  }
 
   HTTPServer(const HTTPServer &) = delete;
   HTTPServer(HTTPServer &&) = delete;
@@ -156,7 +163,7 @@ public:
         auto *app{this->apps_[index].load(std::memory_order_acquire)};
         if (app != nullptr) {
           // `us_socket_context_close` must run on the loop's thread
-          app->getLoop()->defer([app]() -> void { app->close(); });
+          app->getLoop()->defer([app] -> void { app->close(); });
         }
       }
     }
@@ -213,7 +220,7 @@ private:
       // in its loop's post phase, so closing on a loop that never runs would
       // keep the socket. The loop has nothing left to poll once that socket is
       // gone, so it falls out of `run` on its own
-      app.getLoop()->defer([&app]() -> void { app.close(); });
+      app.getLoop()->defer([&app] -> void { app.close(); });
       app.run();
     } catch (...) {
       // However that went wrong, the port still has to go back, or it stays
@@ -236,7 +243,7 @@ private:
     // mean serving whatever that loop was already carrying. Anything thrown
     // over there is carried back by hand, since an exception left to escape a
     // thread takes the whole process with it
-    std::thread probe{[&found, &failure]() -> void {
+    std::thread probe{[&found, &failure] -> void {
       try {
         found = HTTPServer::probe_free_port();
       } catch (...) {
@@ -382,6 +389,15 @@ private:
     this->workers_alive_.fetch_sub(1, std::memory_order_release);
   }
 
+  // What the hook hands back to decline a descriptor, as the loop adopts one
+  // only when offered the very value it passed in. A declined descriptor is
+  // left to whoever declined it, so every path answering this either hands it
+  // on or closes it. Every bit set is the descriptor type's own out-of-band
+  // value on any platform, where a bare -1 would rest on that type being
+  // signed
+  static constexpr LIBUS_SOCKET_DESCRIPTOR NOT_ADOPTED{
+      ~LIBUS_SOCKET_DESCRIPTOR{}};
+
   static auto load_balance(struct us_socket_context_t *,
                            LIBUS_SOCKET_DESCRIPTOR descriptor, char *, int)
       -> LIBUS_SOCKET_DESCRIPTOR {
@@ -391,9 +407,11 @@ private:
     // Drop new accepts once shutdown has been requested. The kernel
     // can hand us connections for a short window before listen
     // sockets actually close, and dispatching them to apps that are
-    // about to disappear is wasted work.
+    // about to disappear is wasted work. Dropping one means closing it, or the
+    // peer is left waiting on a connection nobody is ever going to read
     if (server->should_stop_.load(std::memory_order_acquire)) {
-      return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
+      bsd_close_socket(descriptor);
+      return HTTPServer::NOT_ADOPTED;
     }
 
     // No lock here, and none is needed. Reaching this point means this
@@ -403,12 +421,15 @@ private:
         server->round_robin_.fetch_add(1, std::memory_order_relaxed) %
         server->concurrency_};
     auto *receiving_app{server->apps_[target].load(std::memory_order_acquire)};
-    if (receiving_app != nullptr) {
-      receiving_app->getLoop()->defer([descriptor, receiving_app]() -> void {
-        receiving_app->adoptSocket(descriptor);
-      });
+    if (receiving_app == nullptr) {
+      bsd_close_socket(descriptor);
+      return HTTPServer::NOT_ADOPTED;
     }
-    return static_cast<LIBUS_SOCKET_DESCRIPTOR>(-1);
+
+    receiving_app->getLoop()->defer([descriptor, receiving_app] -> void {
+      receiving_app->adoptSocket(descriptor);
+    });
+    return HTTPServer::NOT_ADOPTED;
   }
 
   static inline thread_local HTTPServer *current{nullptr};

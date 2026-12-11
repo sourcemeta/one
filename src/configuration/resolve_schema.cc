@@ -1,7 +1,6 @@
-#include <sourcemeta/one/configuration.h>
-
 #include <sourcemeta/core/io.h>
 #include <sourcemeta/core/uri.h>
+#include <sourcemeta/one/configuration.h>
 
 namespace sourcemeta::one {
 

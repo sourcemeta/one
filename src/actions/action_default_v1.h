@@ -8,7 +8,6 @@
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uri.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 
@@ -113,7 +112,7 @@ public:
             caller, path, Tree::Explorer, this->schema_artifact())};
         const auto directory_html{this->artifact_resolve_path(
             caller, path, Tree::Explorer, this->html_artifact())};
-        if (!path.ends_with("/") && schema_html.path.has_value()) {
+        if (!path.ends_with('/') && schema_html.path.has_value()) {
           this->artifact_serve(
               this->html_target(schema_html.path.value()),
               sourcemeta::core::HTTP_STATUS_OK, false, {}, {},
@@ -145,7 +144,7 @@ public:
       const auto directory_html{this->artifact_resolve_path(
           caller, path, Tree::Explorer, this->html_artifact())};
       if (schema_json.path.has_value() ||
-          (!path.ends_with("/") && schema_html.path.has_value()) ||
+          (!path.ends_with('/') && schema_html.path.has_value()) ||
           directory_html.path.has_value()) {
         sourcemeta::one::json_error(
             request, response, sourcemeta::core::HTTP_STATUS_METHOD_NOT_ALLOWED,

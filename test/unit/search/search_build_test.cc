@@ -1,7 +1,6 @@
-#include <sourcemeta/one/search.h>
-
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/test.h>
+#include <sourcemeta/one/search.h>
 
 #include <cstddef>     // std::size_t
 #include <cstdint>     // std::uint8_t

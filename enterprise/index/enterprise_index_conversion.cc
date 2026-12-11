@@ -1,10 +1,8 @@
-#include <sourcemeta/one/enterprise_index.h>
-
 #include <sourcemeta/blaze/convert.h>
 #include <sourcemeta/blaze/convert_error.h>
-
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/jsonschema.h>
+#include <sourcemeta/one/enterprise_index.h>
 
 #include <string>      // std::string
 #include <string_view> // std::string_view

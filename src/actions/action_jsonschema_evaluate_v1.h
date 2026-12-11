@@ -5,7 +5,6 @@
 #include <sourcemeta/core/jsonrpc.h>
 #include <sourcemeta/core/mcp.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 #include <sourcemeta/one/shared.h>
@@ -154,8 +153,7 @@ public:
     }
 
     const auto &path{matches.front()};
-    if (path.find('#') != std::string_view::npos ||
-        path.find("%23") != std::string_view::npos) {
+    if (path.contains('#') || path.contains("%23")) {
       sourcemeta::one::json_error(
           request, response, sourcemeta::core::HTTP_STATUS_BAD_REQUEST,
           "urn:sourcemeta:one:invalid-schema-uri",

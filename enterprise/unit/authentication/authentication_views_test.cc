@@ -18,6 +18,7 @@ static auto VIEW_NAMES(const sourcemeta::one::Authentication::Table &table)
 
   return result;
 }
+
 // NOLINTEND(readability-identifier-naming)
 
 TEST(an_instance_that_read_no_artifact_shows_nothing) {

@@ -32,6 +32,7 @@ struct TestLeafEntry {
 class TestLeaves {
 public:
   TestLeaves() = default;
+
   TestLeaves(std::initializer_list<TestLeafEntry> init)
       : storage_(init.begin(), init.end()) {
     refs_.reserve(storage_.size());
@@ -55,7 +56,9 @@ public:
   ~TestLeaves() = default;
 
   // NOLINTNEXTLINE(google-explicit-constructor)
-  operator sourcemeta::one::LeafSet() const { return refs_; }
+  operator sourcemeta::one::LeafSet() const {
+    return refs_;
+  }
 
 private:
   std::vector<TestLeafEntry> storage_;

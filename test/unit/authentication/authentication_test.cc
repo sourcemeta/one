@@ -20,7 +20,9 @@ static auto at(const std::string_view input)
 
 // These tests name locations directly rather than modelling what an instance
 // serves, so every path a policy is scoped to is one to gate
-static auto anywhere(const std::string_view) -> bool { return true; }
+static auto anywhere(const std::string_view) -> bool {
+  return true;
+}
 
 // The artifact is compiled and then persisted, which the tests below do
 // together because they read it back through a file

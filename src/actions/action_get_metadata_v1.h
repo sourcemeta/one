@@ -25,7 +25,8 @@ public:
       const sourcemeta::core::URITemplateRouter::Identifier identifier,
       sourcemeta::one::Router &dispatcher)
       : ActionServeExplorerArtifactV1{base, router, identifier, "metadata",
-                                      dispatcher} {}
+                                      dispatcher} {
+  }
 };
 
 #endif

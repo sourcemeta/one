@@ -48,6 +48,7 @@ static constexpr std::array<std::string_view, 2> SEAL_SECRETS_ROTATED{
     {"ONE_TEST_SEAL_ROTATED", "ONE_TEST_SEAL_SECRET"}};
 static constexpr std::array<std::string_view, 1> SEAL_SECRETS{
     {"ONE_TEST_SEAL_SECRET"}};
+
 // Change one character of one field, which is the smallest disturbance that
 // should cost a value its signature.
 //

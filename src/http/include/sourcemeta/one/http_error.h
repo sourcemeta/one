@@ -15,7 +15,8 @@ class HTTPServerListenError : public sourcemeta::core::Error {
 public:
   HTTPServerListenError(const sourcemeta::core::StaticString message,
                         const std::uint16_t port)
-      : sourcemeta::core::Error{message}, port_{port} {}
+      : sourcemeta::core::Error{message}, port_{port} {
+  }
 
   // The port that could not be bound
   [[nodiscard]] auto port() const noexcept -> std::uint16_t {

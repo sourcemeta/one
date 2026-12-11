@@ -48,6 +48,7 @@ public:
   };
 
   HTTPMetrics() = default;
+  ~HTTPMetrics() = default;
 
   // To avoid mistakes
   HTTPMetrics(const HTTPMetrics &) = delete;

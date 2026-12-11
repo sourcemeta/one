@@ -1,13 +1,12 @@
 #ifndef SOURCEMETA_ONE_INDEX_EDGES_H_
 #define SOURCEMETA_ONE_INDEX_EDGES_H_
 
-#include <sourcemeta/one/build.h>
-#include <sourcemeta/one/resolver.h>
-#include <sourcemeta/one/shared.h>
-
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/core/openapi.h>
+#include <sourcemeta/one/build.h>
+#include <sourcemeta/one/resolver.h>
+#include <sourcemeta/one/shared.h>
 
 #include <cassert>       // assert
 #include <format>        // std::format

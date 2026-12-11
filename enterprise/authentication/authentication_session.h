@@ -1,11 +1,10 @@
 #ifndef SOURCEMETA_ONE_ENTERPRISE_AUTHENTICATION_SESSION_H_
 #define SOURCEMETA_ONE_ENTERPRISE_AUTHENTICATION_SESSION_H_
 
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/crypto.h>
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/numeric.h>
+#include <sourcemeta/one/authentication.h>
 
 #include <algorithm>   // std::max
 #include <array>       // std::array

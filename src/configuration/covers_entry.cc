@@ -1,6 +1,5 @@
-#include <sourcemeta/one/configuration.h>
-
 #include <sourcemeta/core/io.h>
+#include <sourcemeta/one/configuration.h>
 
 #include <filesystem> // std::filesystem::path
 

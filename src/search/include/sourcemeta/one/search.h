@@ -45,6 +45,7 @@ struct SearchListEntry {
 };
 
 #pragma pack(push, 1)
+
 struct SearchIndexHeader {
   std::uint32_t entry_count;
   std::uint32_t records_offset;
@@ -61,6 +62,7 @@ struct SearchRecordHeader {
   std::uint8_t health;
   std::uint8_t kind;
 };
+
 #pragma pack(pop)
 
 // The catalog ranks every kind together, since what a caller searches for is

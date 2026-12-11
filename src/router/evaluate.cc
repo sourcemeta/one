@@ -1,10 +1,8 @@
 #include <sourcemeta/blaze/compiler.h>
 #include <sourcemeta/blaze/evaluator.h>
 #include <sourcemeta/blaze/output.h>
-
 #include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/core/metapack.h>
-
 #include <sourcemeta/one/router.h>
 
 #include <cassert>     // assert
@@ -40,7 +38,8 @@ class PlaygroundSchemaResolver {
 public:
   PlaygroundSchemaResolver(const RouterAction &action,
                            const Authentication::Caller &caller)
-      : action_{&action}, caller_{&caller} {}
+      : action_{&action}, caller_{&caller} {
+  }
 
   [[nodiscard]] auto operator()(const std::string_view identifier) const
       -> sourcemeta::core::SchemaResolverResult {
@@ -181,7 +180,7 @@ auto exceeds_json_depth(const sourcemeta::core::JSON &document,
 auto Router::blaze_template(const ResolvedArtifact &artifact)
     -> std::shared_ptr<const sourcemeta::blaze::Template> {
   return this->template_cache_.get_or_compute(
-      artifact.path(), [&artifact]() -> sourcemeta::blaze::Template {
+      artifact.path(), [&artifact] -> sourcemeta::blaze::Template {
         const auto template_json{
             sourcemeta::core::metapack_read_json(artifact.path())};
         assert(template_json.has_value());

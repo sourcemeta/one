@@ -1,14 +1,12 @@
 #ifndef SOURCEMETA_ONE_AUTHENTICATION_FORMAT_H_
 #define SOURCEMETA_ONE_AUTHENTICATION_FORMAT_H_
 
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/jose.h>
-
-#include <limits> // std::numeric_limits
+#include <sourcemeta/one/authentication.h>
 
 #include <cstddef>       // std::byte, std::size_t
 #include <cstdint>       // std::uint32_t, std::uint64_t, std::uint8_t
+#include <limits>        // std::numeric_limits
 #include <span>          // std::span
 #include <string_view>   // std::string_view
 #include <unordered_set> // std::unordered_set
@@ -143,6 +141,7 @@ struct JWTPolicy {
   std::string_view token_type;
   std::vector<sourcemeta::core::JWSAlgorithm> algorithms;
 };
+
 struct OIDCPolicyMetadata {
   std::string_view issuer;
   std::string_view client_id;

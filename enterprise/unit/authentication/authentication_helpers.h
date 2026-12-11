@@ -1,14 +1,13 @@
 #ifndef SOURCEMETA_ONE_ENTERPRISE_UNIT_AUTHENTICATION_HELPERS_H_
 #define SOURCEMETA_ONE_ENTERPRISE_UNIT_AUTHENTICATION_HELPERS_H_
 
-#include <sourcemeta/one/authentication.h>
-
 #include <sourcemeta/core/crypto.h>
 #include <sourcemeta/core/http.h>
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/test.h>
 #include <sourcemeta/core/uri.h>
+#include <sourcemeta/one/authentication.h>
 
 #include <array>       // std::array
 #include <chrono>      // std::chrono::sys_seconds, std::chrono::seconds
@@ -40,7 +39,9 @@ inline auto AT(const std::string_view input)
 
 // These tests name locations directly rather than modelling what an instance
 // serves, so every path a policy is scoped to is one to gate
-inline auto ANYWHERE(const std::string_view) -> bool { return true; }
+inline auto ANYWHERE(const std::string_view) -> bool {
+  return true;
+}
 
 // One cookie field, which is what a browser conforming to RFC 6265 sends
 inline auto FIELDS(const std::string_view value)
@@ -156,6 +157,7 @@ inline constexpr std::string_view CLAIMS_SCOPE{
         "values": [ "registry:read" ]
       }
     })JSON"};
+
 // A token from the issuer and audience the claim tests configure, carrying
 // whatever additional claims a case is about
 inline auto TOKEN_WITH(const std::string_view claims) -> std::string {
@@ -315,6 +317,7 @@ inline constexpr std::array<std::string_view, 1> SESSION_SECRETS{
     {SESSION_SECRET_VARIABLE}};
 inline constexpr std::array<std::string_view, 1> SESSION_SECRETS_UNUSED{
     {"ONE_TEST_OIDC_SESSION_UNUSED"}};
+
 // Every outbound call this module makes goes through one function, so a test
 // answers them all from a map and nothing here reaches a network
 inline auto STUB_FETCHER(std::map<std::string, std::string> responses,
@@ -632,6 +635,7 @@ struct TestAssembledView {
   std::string_view name;
   std::uint64_t policies;
 };
+
 static_assert(assembled_from_a_set<TestAssembledView>);
 static_assert(states_a_set<TestAssembledView>);
 

@@ -5,7 +5,6 @@
 #include <sourcemeta/core/jose.h>
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/uri.h>
-
 #include <sourcemeta/one/configuration_error.h>
 
 #include <algorithm>     // std::clamp

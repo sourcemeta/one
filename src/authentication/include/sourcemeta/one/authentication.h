@@ -5,10 +5,9 @@
 #include <sourcemeta/one/authentication_export.h>
 #endif
 
-#include <sourcemeta/one/authentication_error.h>
-
 #include <sourcemeta/core/crypto.h>
 #include <sourcemeta/core/jose.h>
+#include <sourcemeta/one/authentication_error.h>
 
 #include <chrono>      // std::chrono::sys_seconds
 #include <cstddef>     // std::size_t
@@ -82,7 +81,10 @@ public:
 
   private:
     Path() = default;
-    explicit Path(std::string value) : value_{std::move(value)} {}
+
+    explicit Path(std::string value) : value_{std::move(value)} {
+    }
+
     std::string value_;
   };
 
@@ -93,7 +95,8 @@ public:
   class RouteTarget {
   public:
     explicit RouteTarget(const std::string_view value) noexcept
-        : value_{value} {}
+        : value_{value} {
+    }
 
     [[nodiscard]] auto value() const noexcept -> std::string_view {
       return this->value_;

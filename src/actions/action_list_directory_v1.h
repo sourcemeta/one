@@ -8,7 +8,6 @@
 #include <sourcemeta/core/metapack.h>
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>
 

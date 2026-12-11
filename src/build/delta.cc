@@ -636,7 +636,7 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
       continue;
     }
 
-    if (!scope.entries.in_overlay(std::string{key})) {
+    if (!scope.entries.in_overlay(key)) {
       continue;
     }
 
@@ -1548,7 +1548,7 @@ static auto compute_dag_waves(TargetMap &targets,
   std::vector<std::vector<BuildPlan::Action>> dag_waves;
 
   for (const auto &target_path : dirty_set) {
-    if (targets.find(target_path) == targets.end()) {
+    if (!targets.contains(target_path)) {
       continue;
     }
 

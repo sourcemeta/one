@@ -7,7 +7,6 @@
 #include <sourcemeta/core/process.h>
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uritemplate.h>
-
 #include <sourcemeta/one/actions.h>
 #include <sourcemeta/one/http.h>
 #include <sourcemeta/one/router.h>

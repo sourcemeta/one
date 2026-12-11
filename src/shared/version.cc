@@ -4,7 +4,9 @@
 
 namespace sourcemeta::one {
 
-auto version() noexcept -> std::string_view { return PROJECT_VERSION; }
+auto version() noexcept -> std::string_view {
+  return PROJECT_VERSION;
+}
 
 auto build_identity() noexcept -> std::string_view {
   return PROJECT_BUILD_IDENTITY;

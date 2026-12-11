@@ -3,9 +3,8 @@
 
 #include <sourcemeta/core/gzip.h>
 #include <sourcemeta/core/http.h>
-#include <sourcemeta/one/shared.h>
-
 #include <sourcemeta/one/http_uwebsockets.h>
+#include <sourcemeta/one/shared.h>
 
 #include <cstddef>     // std::size_t
 #include <cstdint>     // std::uint8_t
@@ -18,7 +17,8 @@ namespace sourcemeta::one {
 class HTTPResponse {
 public:
   HTTPResponse(uWS::HttpResponse<true> *response) noexcept
-      : response_{response} {}
+      : response_{response} {
+  }
 
   auto write_status(const sourcemeta::core::HTTPStatus &status) -> void {
     this->response_->writeStatus(status.wire);
@@ -29,7 +29,9 @@ public:
     this->response_->writeHeader(name, value);
   }
 
-  auto send_without_content() -> void { this->response_->end(); }
+  auto send_without_content() -> void {
+    this->response_->end();
+  }
 
   template <typename Request>
   auto send(const Request &request, const std::string_view message,

@@ -1,19 +1,11 @@
 #ifndef SOURCEMETA_ONE_INDEX_GENERATORS_H_
 #define SOURCEMETA_ONE_INDEX_GENERATORS_H_
 
-#include "edges.h"
-#include "endpoints.h"
-#include "error.h"
-#include "metaschema.h"
-
-#include <sourcemeta/one/actions.h>
-#include <sourcemeta/one/authentication.h>
-#include <sourcemeta/one/build.h>
-#include <sourcemeta/one/resolver.h>
-#include <sourcemeta/one/shared.h>
-
 #include <sourcemeta/blaze/alterschema.h>
+#include <sourcemeta/blaze/compiler.h>
+#include <sourcemeta/blaze/configuration.h>
 #include <sourcemeta/blaze/editor.h>
+#include <sourcemeta/blaze/evaluator.h>
 #include <sourcemeta/core/io.h>
 #include <sourcemeta/core/json.h>
 #include <sourcemeta/core/jsonpointer.h>
@@ -21,10 +13,16 @@
 #include <sourcemeta/core/metapack.h>
 #include <sourcemeta/core/openapi.h>
 #include <sourcemeta/core/uritemplate.h>
+#include <sourcemeta/one/actions.h>
+#include <sourcemeta/one/authentication.h>
+#include <sourcemeta/one/build.h>
+#include <sourcemeta/one/resolver.h>
+#include <sourcemeta/one/shared.h>
 
-#include <sourcemeta/blaze/compiler.h>
-#include <sourcemeta/blaze/configuration.h>
-#include <sourcemeta/blaze/evaluator.h>
+#include "edges.h"
+#include "endpoints.h"
+#include "error.h"
+#include "metaschema.h"
 
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
 #include <sourcemeta/one/enterprise_index.h>
@@ -399,7 +397,7 @@ struct GenerateMaterialisedSchema {
     // Validate the schemas against their meta-schemas
     const auto &schema_template{compiled_validator(
         std::string{dialect_identifier},
-        [&metaschema]() -> const sourcemeta::core::JSON & {
+        [&metaschema] -> const sourcemeta::core::JSON & {
           return metaschema.value();
         },
         resolver)};
@@ -512,7 +510,7 @@ struct GenerateMaterialisedOpenAPI {
 
       const auto &schema_template{compiled_validator(
           dialect,
-          [&metaschema]() -> const sourcemeta::core::JSON & {
+          [&metaschema] -> const sourcemeta::core::JSON & {
             return metaschema.value();
           },
           resolver)};
@@ -530,7 +528,7 @@ struct GenerateMaterialisedOpenAPI {
         sourcemeta::core::openapi_version_name(frame.version())};
     const auto &document_template{compiled_validator(
         std::format("openapi-{}", revision),
-        [&frame]() {
+        [&frame] {
           return sourcemeta::core::read_json(
               openapi_document_schema_file(frame.version()));
         },

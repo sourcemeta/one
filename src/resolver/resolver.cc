@@ -1,6 +1,3 @@
-#include <sourcemeta/one/resolver.h>
-#include <sourcemeta/one/shared.h>
-
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/jsonschema.h>
 #include <sourcemeta/core/metapack.h>
@@ -8,6 +5,8 @@
 #include <sourcemeta/core/text.h>
 #include <sourcemeta/core/uri.h>
 #include <sourcemeta/core/yaml.h>
+#include <sourcemeta/one/resolver.h>
+#include <sourcemeta/one/shared.h>
 
 #include <algorithm>     // std::ranges::find_if
 #include <cassert>       // assert
@@ -182,7 +181,7 @@ static auto normalise_identifier(const std::string_view identifier)
   sourcemeta::core::to_lowercase(lowercase);
 
   while (true) {
-    if (lowercase.ends_with("#")) {
+    if (lowercase.ends_with('#')) {
       lowercase.resize(lowercase.size() - 1);
     } else if (lowercase.ends_with(".json") || lowercase.ends_with(".yaml")) {
       lowercase.resize(lowercase.size() - 5);
@@ -383,11 +382,11 @@ settle_identity(const sourcemeta::one::Configuration::Collection &collection,
                                                     collection.base);
   }
   // Otherwise we have things like "../" that should not be there
-  assert(identifier.find("..") == std::string::npos);
+  assert(!identifier.contains(".."));
 
   auto served{rebase(collection, identifier, server, location)};
   // Otherwise we have things like "../" that should not be there
-  assert(served.find("..") == std::string::npos);
+  assert(!served.contains(".."));
   return {.current = std::move(identifier), .served = std::move(served)};
 }
 
@@ -596,7 +595,8 @@ auto settle_resolve_targets(Configuration &configuration,
 }
 
 Resolver::Resolver(const std::string_view url)
-    : server_url_{url}, server_uri_{std::string{url}} {}
+    : server_url_{url}, server_uri_{std::string{url}} {
+}
 
 auto Resolver::operator()(const Configuration::Collection &collection,
                           const std::string_view identifier,
@@ -635,9 +635,20 @@ auto Resolver::operator()(
   }
 
   struct ResolveGuard {
+    explicit ResolveGuard(std::string_view resolved) : uri{resolved} {
+    }
+
+    ~ResolveGuard() {
+      resolving.erase(this->uri);
+    }
+
+    ResolveGuard(const ResolveGuard &) = delete;
+    ResolveGuard(ResolveGuard &&) = delete;
+    auto operator=(const ResolveGuard &) -> ResolveGuard & = delete;
+    auto operator=(ResolveGuard &&) -> ResolveGuard & = delete;
+
     std::string uri;
-    ~ResolveGuard() { resolving.erase(uri); }
-  } resolve_guard{std::string{identifier}};
+  } resolve_guard{identifier};
 
   // The cached materialisation path is the only part of an entry that is
   // mutated after registration, and those writes happen concurrently with
@@ -966,7 +977,7 @@ first_unreached_connection(const sourcemeta::one::Resolver &resolver,
       continue;
     }
 
-    const OpenAPIDanglingConnection connection{
+    OpenAPIDanglingConnection connection{
         .reference = entry.second.original,
         .document =
             reference_lands_at(identity, server, document, frame.schemas(), {},
@@ -984,7 +995,7 @@ first_unreached_connection(const sourcemeta::one::Resolver &resolver,
       continue;
     }
 
-    const OpenAPIDanglingConnection connection{
+    OpenAPIDanglingConnection connection{
         .reference = entry.second.original,
         .document =
             reference_lands_at(identity, server, document, frame.schemas(), {},
@@ -1011,7 +1022,7 @@ first_unreached_connection(const sourcemeta::one::Resolver &resolver,
     // what it stands for is settled from the entry document wherever it sits,
     // so one that lands nowhere names a component this OpenAPI description
     // does not hold rather than a document this instance does not serve
-    const OpenAPIDanglingConnection connection{
+    OpenAPIDanglingConnection connection{
         .reference = written,
         .document = discriminator.by_name
                         ? sourcemeta::core::JSON::String{}

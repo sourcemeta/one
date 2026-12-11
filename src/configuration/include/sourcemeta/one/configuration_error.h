@@ -2,7 +2,6 @@
 #define SOURCEMETA_ONE_CONFIGURATION_ERROR_H_
 
 #include <sourcemeta/blaze/output.h>
-
 #include <sourcemeta/core/error.h>
 #include <sourcemeta/core/jsonpointer.h>
 
@@ -55,7 +54,8 @@ public:
                          std::filesystem::path target)
       : sourcemeta::core::Error{"Could not read referenced file"},
         from_{std::move(from)}, location_{std::move(location)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto from() const noexcept -> const auto & {
     return this->from_;
@@ -80,9 +80,10 @@ class ConfigurationDuplicateAuthenticationNameError
 public:
   ConfigurationDuplicateAuthenticationNameError(std::filesystem::path path,
                                                 std::string name)
-      : sourcemeta::core::
-            Error{"An authentication policy name is used more than once"},
-        path_{std::move(path)}, name_{std::move(name)} {}
+      : sourcemeta::core::Error{
+            "An authentication policy name is used more than once"},
+        path_{std::move(path)}, name_{std::move(name)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -103,10 +104,11 @@ public:
   ConfigurationSharedAuthenticationKeyError(std::filesystem::path path,
                                             std::string name,
                                             std::string variable)
-      : sourcemeta::core::
-            Error{"An authentication policy key is used more than once"},
+      : sourcemeta::core::Error{
+            "An authentication policy key is used more than once"},
         path_{std::move(path)}, name_{std::move(name)},
-        variable_{std::move(variable)} {}
+        variable_{std::move(variable)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -131,9 +133,10 @@ class ConfigurationReservedAuthenticationNameError
 public:
   ConfigurationReservedAuthenticationNameError(std::filesystem::path path,
                                                std::string name)
-      : sourcemeta::core::
-            Error{"An authentication policy may not use a reserved name"},
-        path_{std::move(path)}, name_{std::move(name)} {}
+      : sourcemeta::core::Error{
+            "An authentication policy may not use a reserved name"},
+        path_{std::move(path)}, name_{std::move(name)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -155,7 +158,8 @@ public:
                                     std::filesystem::path target)
       : sourcemeta::core::Error{"Circular reference detected in configuration"},
         from_{std::move(from)}, location_{std::move(location)},
-        target_{std::move(target)} {}
+        target_{std::move(target)} {
+  }
 
   [[nodiscard]] auto from() const noexcept -> const std::filesystem::path & {
     return this->from_;
@@ -187,7 +191,8 @@ public:
       : sourcemeta::core::Error{"An interactive authentication policy requires "
                                 "an https instance, or a loopback one for "
                                 "local development"},
-        path_{std::move(path)}, name_{std::move(name)}, url_{std::move(url)} {}
+        path_{std::move(path)}, name_{std::move(name)}, url_{std::move(url)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -216,7 +221,8 @@ class ConfigurationInstancePathError : public sourcemeta::core::Error {
 public:
   ConfigurationInstancePathError(std::filesystem::path path, std::string url)
       : sourcemeta::core::Error{"The instance URL must contain no path"},
-        path_{std::move(path)}, url_{std::move(url)} {}
+        path_{std::move(path)}, url_{std::move(url)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -241,7 +247,8 @@ public:
   ConfigurationInstanceOriginError(std::filesystem::path path, std::string url)
       : sourcemeta::core::Error{"The instance URL must contain no credentials, "
                                 "query, or fragment"},
-        path_{std::move(path)}, url_{std::move(url)} {}
+        path_{std::move(path)}, url_{std::move(url)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
@@ -264,10 +271,11 @@ public:
   ConfigurationInvalidAuthenticationIssuerError(std::filesystem::path path,
                                                 std::string name,
                                                 std::string issuer)
-      : sourcemeta::core::
-            Error{"An authentication policy issuer must be an https URL"},
+      : sourcemeta::core::Error{
+            "An authentication policy issuer must be an https URL"},
         path_{std::move(path)}, name_{std::move(name)},
-        issuer_{std::move(issuer)} {}
+        issuer_{std::move(issuer)} {
+  }
 
   [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
     return this->path_;
