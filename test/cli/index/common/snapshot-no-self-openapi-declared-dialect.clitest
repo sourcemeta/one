@@ -1,0 +1,102 @@
+// A description may name the dialect of its own revision, which the JSON
+// Schema specification publishes rather than this catalog holding it. Both
+// revisions that have a dialect of their own name it the same way.
+
+MAKE DIRECTORY api
+
+WRITE api/petstore-3-1.json UNTIL EOF
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Petstore",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base"
+}
+EOF
+
+WRITE api/petstore-3-2.json UNTIL EOF
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Petstore",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/petstore-3-1
+./explorer/public/api/petstore-3-1/%
+./explorer/public/api/petstore-3-1/%/dependents.metapack
+./explorer/public/api/petstore-3-1/%/metadata.metapack
+./explorer/public/api/petstore-3-2
+./explorer/public/api/petstore-3-2/%
+./explorer/public/api/petstore-3-2/%/dependents.metapack
+./explorer/public/api/petstore-3-2/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/petstore-3-1
+./schemas/api/petstore-3-1/%
+./schemas/api/petstore-3-1/%/bundle.metapack
+./schemas/api/petstore-3-1/%/data.metapack
+./schemas/api/petstore-3-1/%/dependencies.metapack
+./schemas/api/petstore-3-1/%/health.metapack
+./schemas/api/petstore-3-1/%/locations.metapack
+./schemas/api/petstore-3-1/%/positions.metapack
+./schemas/api/petstore-3-1/%/stats.metapack
+./schemas/api/petstore-3-2
+./schemas/api/petstore-3-2/%
+./schemas/api/petstore-3-2/%/bundle.metapack
+./schemas/api/petstore-3-2/%/data.metapack
+./schemas/api/petstore-3-2/%/dependencies.metapack
+./schemas/api/petstore-3-2/%/health.metapack
+./schemas/api/petstore-3-2/%/locations.metapack
+./schemas/api/petstore-3-2/%/positions.metapack
+./schemas/api/petstore-3-2/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt

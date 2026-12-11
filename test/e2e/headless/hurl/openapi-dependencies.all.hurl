@@ -379,6 +379,65 @@ header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
 
+# A description may name the dialect of its own revision, which the JSON
+# Schema specification publishes rather than this catalog holding it. Naming
+# it is an edge, and so is every reference the dialect itself makes
+GET {{base}}/self/v1/api/dependencies/test/schemas/openapi-declared-dialect
+HTTP 200
+Cache-Control: public, max-age=0, must-revalidate
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/dependencies/response>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" == "Accept-Encoding"
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+header "ETag" exists
+header "Last-Modified" exists
+jsonpath "$" count == 3
+jsonpath "$[0].from.identifier" == "http://localhost:8000/test/schemas/openapi-declared-dialect"
+jsonpath "$[0].from.type" == "openapi"
+jsonpath "$[0].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[0].from.location" == "/jsonSchemaDialect"
+jsonpath "$[0].to.identifier" == "https://spec.openapis.org/oas/3.1/dialect/base"
+jsonpath "$[0].to.type" == "schema"
+jsonpath "$[0].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[1].from.identifier" == "https://spec.openapis.org/oas/3.1/dialect/base"
+jsonpath "$[1].from.type" == "schema"
+jsonpath "$[1].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[1].from.location" == "/allOf/0/$ref"
+jsonpath "$[1].to.identifier" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[1].to.type" == "schema"
+jsonpath "$[1].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[2].from.identifier" == "https://spec.openapis.org/oas/3.1/dialect/base"
+jsonpath "$[2].from.type" == "schema"
+jsonpath "$[2].from.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+jsonpath "$[2].from.location" == "/allOf/1/$ref"
+jsonpath "$[2].to.identifier" == "https://spec.openapis.org/oas/3.1/meta/base"
+jsonpath "$[2].to.type" == "schema"
+jsonpath "$[2].to.baseDialect" == "https://json-schema.org/draft/2020-12/schema"
+
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
 # A conditional request asks for the headers alone
 HEAD {{base}}/self/v1/api/dependencies/test/schemas/openapi-split-entry
 HTTP 200
