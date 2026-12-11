@@ -412,6 +412,193 @@ Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 [Asserts]
 jsonpath "$.valid" == true
 
+# And the same sweep the other way round, so the line each endpoint draws
+# belongs to the policy rather than to whichever description happened to
+# be asked for. Without this half, an endpoint that leaked the vault to the
+# ledger credential would pass every assertion above
+
+GET {{base}}/self/v1/api/metadata/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+metadata_mirror_body: body
+metadata_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{metadata_mirror_schema}}
+```
+{{metadata_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/dependencies/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+dependencies_mirror_body: body
+dependencies_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{dependencies_mirror_schema}}
+```
+{{dependencies_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/dependents/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+dependents_mirror_body: body
+dependents_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{dependents_mirror_schema}}
+```
+{{dependents_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/health/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+health_mirror_body: body
+health_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{health_mirror_schema}}
+```
+{{health_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/locations/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+locations_mirror_body: body
+locations_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{locations_mirror_schema}}
+```
+{{locations_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/positions/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+positions_mirror_body: body
+positions_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{positions_mirror_schema}}
+```
+{{positions_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
+GET {{base}}/self/v1/api/schemas/stats/vault/secret-api
+Authorization: Bearer ledger-secret-key
+HTTP 404
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+stats_mirror_body: body
+stats_mirror_schema: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "ETag" not exists
+header "Last-Modified" not exists
+body == {{anonymous_denial_body}}
+
+POST {{base}}/self/v1/api/schemas/evaluate{{stats_mirror_schema}}
+```
+{{stats_mirror_body}}
+```
+HTTP 200
+Cache-Control: no-store
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+jsonpath "$.valid" == true
+
 GET {{base}}/self/v1/api/list/ledger
 Authorization: Bearer vault-secret-key
 HTTP 404

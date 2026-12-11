@@ -91,6 +91,12 @@ jsonpath "$.result.resources[1].size" == 259
 jsonpath "$.result.resources[1].annotations.priority" == 0.5
 jsonpath "$.result.resources[2].uri" == "{{base}}/orphan/lonely"
 jsonpath "$.result.resources[3].uri" == "{{base}}/public/string"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/strict/rule"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/typed/thing"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/telemetry/metric"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/secret"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/vault-api"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/internal/handbook"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{mcp_schema}}
 Authorization: Bearer {{machine_token}}
