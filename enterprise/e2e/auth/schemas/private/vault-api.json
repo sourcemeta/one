@@ -1,0 +1,30 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Vault",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tokens": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Every token this vault holds",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Label" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Label": {
+        "$ref": "/public/string"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+// Neither of two policies that admit nobody in common is as reachable as the
+// other, so a description held back from the public may still not reach a
+// schema held back from it. Being governed is not the same as being governed
+// by the same policy.
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "authentication": [
+    {
+      "type": "apiKey",
+      "algorithm": "identity",
+      "name": "alpha",
+      "paths": [ "/alpha" ],
+      "keys": [ { "environmentVariable": "ONE_TEST_KEY_ALPHA" } ]
+    },
+    {
+      "type": "apiKey",
+      "algorithm": "identity",
+      "name": "beta",
+      "paths": [ "/beta" ],
+      "keys": [ { "environmentVariable": "ONE_TEST_KEY_BETA" } ]
+    }
+  ],
+  "contents": {
+    "alpha": { "path": "./alpha" },
+    "beta": { "path": "./beta" }
+  }
+}
+EOF
+
+MAKE DIRECTORY alpha
+MAKE DIRECTORY beta
+
+WRITE beta/two.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "name": {
+      "type": "string"
+    }
+  }
+}
+EOF
+
+WRITE alpha/api.json UNTIL EOF
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Alpha",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Name": {
+        "$ref": "/beta/two#/$defs/name"
+      }
+    }
+  }
+}
+EOF
+
+RUN --skip-banner --concurrency 1 one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 1
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected.txt UNTIL EOF
+2> error: A resource cannot reference one behind a stricter authentication policy
+2>   at resource http://localhost:8000/alpha/api
+2>   with reference http://localhost:8000/beta/two
+2>   at path [CWD]/one.json
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected.txt

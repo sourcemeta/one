@@ -145,16 +145,21 @@ jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 2
 jsonpath "$.error" not exists
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 2
+jsonpath "$.result.content" count == 3
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "http://localhost:8000/private/secret"
+jsonpath "$.result.content[1].mimeType" == "application/schema+json"
+jsonpath "$.result.content[2].type" == "resource_link"
+jsonpath "$.result.content[2].uri" == "http://localhost:8000/private/vault-api"
+jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.resources.schema" == 2
-jsonpath "$.result.structuredContent.resources.openapi" == 0
-jsonpath "$.result.structuredContent.health" == 34
-jsonpath "$.result.structuredContent.entries" count == 2
+jsonpath "$.result.structuredContent.resources.openapi" == 1
+jsonpath "$.result.structuredContent.health" == 56
+jsonpath "$.result.structuredContent.entries" count == 3
 jsonpath "$.result.structuredContent.entries[0].name" == "open"
 jsonpath "$.result.structuredContent.entries[1].name" == "secret"
+jsonpath "$.result.structuredContent.entries[2].name" == "vault-api"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{admitted_listing_schema}}
 ```

@@ -43,7 +43,7 @@ Link: </self/v1/schemas/api/list/response>; rel="describedby"
 listing_body: body
 listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
-jsonpath "$.entries" count == 3
+jsonpath "$.entries" count == 4
 jsonpath "$.private" == true
 jsonpath "$.entries[0].name" == "nested"
 jsonpath "$.entries[0].type" == "directory"
@@ -52,6 +52,11 @@ jsonpath "$.entries[1].title" == "Classified Acquisition Schema"
 jsonpath "$.entries[1].description" == "Internal-only structure describing a pending acquisition"
 jsonpath "$.entries[1].identifier" == "{{base}}/catalog/classified"
 jsonpath "$.entries[2].name" == "example"
+jsonpath "$.entries[3].name" == "private-api"
+jsonpath "$.entries[3].type" == "openapi"
+jsonpath "$.entries[3].title" == "A locked API"
+jsonpath "$.entries[3].identifier" == "{{base}}/catalog/private-api"
+jsonpath "$.entries[3].conformsTo" == "https://spec.openapis.org/oas/v3.1"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{listing_schema}}
 Authorization: Bearer full-secret-key

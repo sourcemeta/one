@@ -20,8 +20,8 @@ jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
 jsonpath "$.resources.schema" == 75
-jsonpath "$.resources.openapi" == 0
-jsonpath "$.health" == 50
+jsonpath "$.resources.openapi" == 1
+jsonpath "$.health" == 67
 jsonpath "$.private" == false
 jsonpath "$.entries" count == 3
 jsonpath "$.entries[0].name" == "orphan"
@@ -36,8 +36,8 @@ jsonpath "$.entries[1].type" == "directory"
 jsonpath "$.entries[1].path" == "/public/"
 jsonpath "$.entries[1].private" == false
 jsonpath "$.entries[1].resources.schema" == 1
-jsonpath "$.entries[1].resources.openapi" == 0
-jsonpath "$.entries[1].health" == 0
+jsonpath "$.entries[1].resources.openapi" == 1
+jsonpath "$.entries[1].health" == 50
 jsonpath "$.entries[2].name" == "self"
 jsonpath "$.entries[2].type" == "directory"
 jsonpath "$.entries[2].path" == "/self/"
@@ -78,8 +78,8 @@ jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
 jsonpath "$.resources.schema" == 78
-jsonpath "$.resources.openapi" == 0
-jsonpath "$.health" == 47
+jsonpath "$.resources.openapi" == 2
+jsonpath "$.health" == 61
 jsonpath "$.private" == false
 jsonpath "$.entries" count == 5
 jsonpath "$.entries[0].name" == "orphan"
@@ -94,15 +94,15 @@ jsonpath "$.entries[1].type" == "directory"
 jsonpath "$.entries[1].path" == "/private/"
 jsonpath "$.entries[1].private" == true
 jsonpath "$.entries[1].resources.schema" == 2
-jsonpath "$.entries[1].resources.openapi" == 0
-jsonpath "$.entries[1].health" == 34
+jsonpath "$.entries[1].resources.openapi" == 1
+jsonpath "$.entries[1].health" == 56
 jsonpath "$.entries[2].name" == "public"
 jsonpath "$.entries[2].type" == "directory"
 jsonpath "$.entries[2].path" == "/public/"
 jsonpath "$.entries[2].private" == false
 jsonpath "$.entries[2].resources.schema" == 1
-jsonpath "$.entries[2].resources.openapi" == 0
-jsonpath "$.entries[2].health" == 0
+jsonpath "$.entries[2].resources.openapi" == 1
+jsonpath "$.entries[2].health" == 50
 jsonpath "$.entries[3].name" == "reports"
 jsonpath "$.entries[3].type" == "directory"
 jsonpath "$.entries[3].path" == "/reports/"
@@ -141,9 +141,9 @@ public_listing: body
 public_listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
 jsonpath "$.resources.schema" == 1
-jsonpath "$.resources.openapi" == 0
-jsonpath "$.health" == 0
-jsonpath "$.entries" count == 1
+jsonpath "$.resources.openapi" == 1
+jsonpath "$.health" == 50
+jsonpath "$.entries" count == 2
 jsonpath "$.private" == false
 jsonpath "$.entries[0].name" == "string"
 jsonpath "$.entries[0].type" == "schema"
@@ -206,7 +206,7 @@ Link: </self/v1/schemas/api/list/response>; rel="describedby"
 private_listing: body
 private_listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
-jsonpath "$.entries" count == 2
+jsonpath "$.entries" count == 3
 jsonpath "$.private" == true
 jsonpath "$.entries[0].name" == "open"
 jsonpath "$.entries[0].type" == "directory"

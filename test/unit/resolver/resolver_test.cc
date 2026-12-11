@@ -758,6 +758,27 @@ TEST(no_base_openapi) {
   })JSON");
 }
 
+// A dialect already named the way this instance serves it is carried over as
+// it stands. A collection that declares no base takes the instance URL as one,
+// so the two namespaces share an authority, and measuring the dialect against
+// the collection would prepend the collection's own prefix a second time
+TEST(no_base_openapi_served_dialect) {
+  sourcemeta::one::Resolver resolver{shared_configuration().url};
+
+  RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-served-dialect.json",
+                       "http://localhost:8000/openapi-served-dialect",
+                       "http://localhost:8000/no-base/openapi-served-dialect",
+                       R"JSON({
+    "openapi": "3.1.1",
+    "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
+    "info": {
+      "title": "Served dialect",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  })JSON");
+}
+
 // The schema half of the resolver answers for no OpenAPI description, which is
 // what makes a catalog schema referencing into one fail the way a reference to
 // nothing fails

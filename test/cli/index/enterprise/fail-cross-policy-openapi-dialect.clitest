@@ -1,0 +1,64 @@
+// The dialect a description names is one of the things it reaches for, so it
+// is held to the same rule as every other. Analysing a Schema Object of the
+// public description means reading the private dialect, which a caller the
+// dialect is kept from would then be answered from.
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "authentication": [
+    {
+      "type": "apiKey",
+      "algorithm": "identity",
+      "name": "private",
+      "paths": [ "/private" ],
+      "keys": [ { "environmentVariable": "ONE_TEST_CROSS_POLICY_KEY" } ]
+    }
+  ],
+  "contents": {
+    "public": { "path": "./public" },
+    "private": { "path": "./private" }
+  }
+}
+EOF
+
+MAKE DIRECTORY public
+MAKE DIRECTORY private
+
+WRITE private/dialect.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Secret dialect"
+}
+EOF
+
+WRITE public/leak.json UNTIL EOF
+{
+  "openapi": "3.1.1",
+  "jsonSchemaDialect": "http://localhost:8000/private/dialect",
+  "info": {
+    "title": "Leak",
+    "version": "1.0.0"
+  },
+  "paths": {}
+}
+EOF
+
+RUN --skip-banner --concurrency 1 one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 1
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected.txt UNTIL EOF
+2> error: A resource cannot reference one behind a stricter authentication policy
+2>   at resource http://localhost:8000/public/leak
+2>   with reference http://localhost:8000/private/dialect
+2>   at path [CWD]/one.json
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected.txt
