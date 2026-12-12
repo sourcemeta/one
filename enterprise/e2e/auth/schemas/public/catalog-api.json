@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Catalog",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/labels": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Every label this catalog publishes",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

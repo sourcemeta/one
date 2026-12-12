@@ -3,10 +3,17 @@
 # disclosure this precomputes away: the answer is built per view at index time
 # rather than filtered when the question arrives.
 #
-# Two schemas point at /public/string, which anybody may read: /orphan/lonely,
-# which anybody may read too, and /reports/quarterly, which the reports policy
-# gates. So the graph narrows rather than empties, and a view that reported
-# nothing at all would fail here as loudly as one that reported everything.
+# Three resources point at /public/string, which anybody may read:
+# /orphan/lonely, which anybody may read too, /reports/quarterly, which the
+# reports policy gates, and /private/vault-api, an OpenAPI description the
+# reports policy gates as well. So the graph narrows rather than empties, and a
+# view that reported nothing at all would fail here as loudly as one that
+# reported everything.
+#
+# The gated referrers are of both kinds on purpose. A Schema Object of a
+# description points at a schema the way a schema does, so a view that
+# narrowed to the one kind and not the other would carry a description nobody
+# asked for into an answer anybody may read.
 
 # Anonymous, so the answer holds only the referrer anybody may read.
 #
@@ -99,6 +106,19 @@ header "ETag" != {{anonymous_etag}}
   },
   {
     "from": {
+      "identifier": "{{base}}/private/vault-api",
+      "type": "openapi",
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema",
+      "location": "/components/schemas/Label/$ref"
+    },
+    "to": {
+      "identifier": "{{base}}/public/string",
+      "type": "schema",
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema"
+    }
+  },
+  {
+    "from": {
       "identifier": "{{base}}/reports/quarterly",
       "type": "schema",
       "baseDialect": "https://json-schema.org/draft/2020-12/schema",
@@ -144,6 +164,19 @@ header "ETag" == {{reports_etag}}
       "type": "schema",
       "baseDialect": "https://json-schema.org/draft/2020-12/schema",
       "location": "/properties/label/$ref"
+    },
+    "to": {
+      "identifier": "{{base}}/public/string",
+      "type": "schema",
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema"
+    }
+  },
+  {
+    "from": {
+      "identifier": "{{base}}/private/vault-api",
+      "type": "openapi",
+      "baseDialect": "https://json-schema.org/draft/2020-12/schema",
+      "location": "/components/schemas/Label/$ref"
     },
     "to": {
       "identifier": "{{base}}/public/string",

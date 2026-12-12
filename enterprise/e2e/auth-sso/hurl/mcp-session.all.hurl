@@ -30,8 +30,10 @@ mcp_schema: header "Link" regex "<([^>]+)>"
 jsonpath "$.error" not exists
 jsonpath "$.result.resources" count == 50
 jsonpath "$.result.nextCursor" == "50"
-jsonpath "$.result.resources[0].uri" == "{{base}}/public/string"
+jsonpath "$.result.resources[0].uri" == "{{base}}/public/catalog-api"
+jsonpath "$.result.resources[1].uri" == "{{base}}/public/string"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/secret"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/secret-api"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/archive/record"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{mcp_schema}}
@@ -313,15 +315,24 @@ session_body: body
 jsonpath "$.error" not exists
 jsonpath "$.result.resources" count == 50
 jsonpath "$.result.nextCursor" == "50"
-jsonpath "$.result.resources[0].uri" == "{{base}}/archive/record"
-jsonpath "$.result.resources[0].name" == "/archive/record"
-jsonpath "$.result.resources[0].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[0].size" == 181
+jsonpath "$.result.resources[0].uri" == "{{base}}/private/secret-api"
+jsonpath "$.result.resources[0].name" == "A gated API"
+jsonpath "$.result.resources[0].mimeType" == "application/openapi+json"
+jsonpath "$.result.resources[0].size" == 581
 jsonpath "$.result.resources[0].annotations.priority" == 0.5
-jsonpath "$.result.resources[1].uri" == "{{base}}/private/secret"
-jsonpath "$.result.resources[1].name" == "/private/secret"
-jsonpath "$.result.resources[1].size" == 209
-jsonpath "$.result.resources[2].uri" == "{{base}}/public/string"
+jsonpath "$.result.resources[1].uri" == "{{base}}/public/catalog-api"
+jsonpath "$.result.resources[1].name" == "An open API"
+jsonpath "$.result.resources[1].mimeType" == "application/openapi+json"
+jsonpath "$.result.resources[1].size" == 284
+jsonpath "$.result.resources[2].uri" == "{{base}}/archive/record"
+jsonpath "$.result.resources[2].name" == "/archive/record"
+jsonpath "$.result.resources[2].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[2].size" == 181
+jsonpath "$.result.resources[2].annotations.priority" == 0.5
+jsonpath "$.result.resources[3].uri" == "{{base}}/private/secret"
+jsonpath "$.result.resources[3].name" == "/private/secret"
+jsonpath "$.result.resources[3].size" == 209
+jsonpath "$.result.resources[4].uri" == "{{base}}/public/string"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/discovery/thing"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/unavailable/thing"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/rotated/thing"
@@ -357,7 +368,7 @@ Link: </self/v1/schemas/mcp/response>; rel="describedby"
 [Captures]
 session_page_two: body
 [Asserts]
-jsonpath "$.result.resources" count == 26
+jsonpath "$.result.resources" count == 28
 jsonpath "$.result.nextCursor" not exists
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/discovery/thing"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/unavailable/thing"

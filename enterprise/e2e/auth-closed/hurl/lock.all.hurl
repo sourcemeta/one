@@ -146,7 +146,7 @@ catalog_schema: header "Link" regex "<([^>]+)>"
 header "ETag" exists
 jsonpath "$.path" == "/catalog"
 jsonpath "$.private" == true
-jsonpath "$.entries" count == 3
+jsonpath "$.entries" count == 4
 jsonpath "$.entries[0].name" == "nested"
 jsonpath "$.entries[0].type" == "directory"
 jsonpath "$.entries[0].private" == true
@@ -156,6 +156,9 @@ jsonpath "$.entries[1].private" == true
 jsonpath "$.entries[2].name" == "example"
 jsonpath "$.entries[2].type" == "schema"
 jsonpath "$.entries[2].private" == true
+jsonpath "$.entries[3].name" == "private-api"
+jsonpath "$.entries[3].type" == "openapi"
+jsonpath "$.entries[3].private" == true
 
 POST {{base}}/self/v1/api/schemas/evaluate{{catalog_schema}}
 Authorization: Bearer full-secret-key

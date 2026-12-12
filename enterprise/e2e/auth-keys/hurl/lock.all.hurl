@@ -201,7 +201,9 @@ xpath "count(//i[contains(@class, 'bi-lock-fill')])" == 0
 
 # And the data the lock is drawn from says the same thing. An entry says
 # whether anything governs it, inherited policies included, which is why the
-# mark needs nothing beyond the listing it is rendered from
+# mark needs nothing beyond the listing it is rendered from. A description is
+# marked on the same grounds as a schema, so the kind of resource a row stands
+# for is not what decides whether it carries the mark
 GET {{base}}/self/v1/api/list/vault
 Authorization: Bearer vault-secret-key
 HTTP 200
@@ -217,7 +219,7 @@ vault_schema: header "Link" regex "<([^>]+)>"
 header "ETag" exists
 jsonpath "$.path" == "/vault"
 jsonpath "$.private" == true
-jsonpath "$.entries" count == 3
+jsonpath "$.entries" count == 4
 jsonpath "$.entries[0].name" == "inner"
 jsonpath "$.entries[0].type" == "directory"
 jsonpath "$.entries[0].private" == true
@@ -227,6 +229,9 @@ jsonpath "$.entries[1].private" == true
 jsonpath "$.entries[2].name" == "typed"
 jsonpath "$.entries[2].type" == "schema"
 jsonpath "$.entries[2].private" == true
+jsonpath "$.entries[3].name" == "secret-api"
+jsonpath "$.entries[3].type" == "openapi"
+jsonpath "$.entries[3].private" == true
 
 POST {{base}}/self/v1/api/schemas/evaluate{{vault_schema}}
 ```

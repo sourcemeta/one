@@ -58,7 +58,8 @@ jsonpath "$.valid" == true
 # The catalog a token sees is the anonymous one plus exactly what its policy
 # gates. The instance holds 76 resources reachable without a credential, and
 # this token adds one, so the count is the whole assertion: anything else
-# admitted or withheld moves it
+# admitted or withheld moves it. A description anybody may read is listed the
+# way a schema is, and the one another policy gates is withheld on both pages
 POST {{base}}/self/v1/mcp
 Authorization: Bearer {{machine_token}}
 MCP-Protocol-Version: 2025-11-25
@@ -78,13 +79,24 @@ jsonpath "$.id" == 2
 jsonpath "$.error" not exists
 jsonpath "$.result.resources" count == 50
 jsonpath "$.result.nextCursor" == "50"
-jsonpath "$.result.resources[0].uri" == "{{base}}/machine/config"
-jsonpath "$.result.resources[0].name" == "/machine/config"
-jsonpath "$.result.resources[0].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[0].size" == 259
+jsonpath "$.result.resources[0].uri" == "{{base}}/public/catalog-api"
+jsonpath "$.result.resources[0].name" == "Catalog"
+jsonpath "$.result.resources[0].mimeType" == "application/openapi+json"
+jsonpath "$.result.resources[0].size" == 452
 jsonpath "$.result.resources[0].annotations.priority" == 0.5
-jsonpath "$.result.resources[1].uri" == "{{base}}/orphan/lonely"
-jsonpath "$.result.resources[2].uri" == "{{base}}/public/string"
+jsonpath "$.result.resources[1].uri" == "{{base}}/machine/config"
+jsonpath "$.result.resources[1].name" == "/machine/config"
+jsonpath "$.result.resources[1].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[1].size" == 259
+jsonpath "$.result.resources[1].annotations.priority" == 0.5
+jsonpath "$.result.resources[2].uri" == "{{base}}/orphan/lonely"
+jsonpath "$.result.resources[3].uri" == "{{base}}/public/string"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/strict/rule"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/typed/thing"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/telemetry/metric"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/secret"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/vault-api"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/internal/handbook"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{mcp_schema}}
 Authorization: Bearer {{machine_token}}
@@ -119,12 +131,13 @@ Link: </self/v1/schemas/mcp/response>; rel="describedby"
 [Captures]
 page_two_body: body
 [Asserts]
-jsonpath "$.result.resources" count == 26
+jsonpath "$.result.resources" count == 27
 jsonpath "$.result.nextCursor" not exists
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/strict/rule"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/typed/thing"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/telemetry/metric"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/secret"
+jsonpath "$.result.resources[*].uri" not includes "{{base}}/private/vault-api"
 jsonpath "$.result.resources[*].uri" not includes "{{base}}/internal/handbook"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{mcp_schema}}

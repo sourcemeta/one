@@ -110,7 +110,12 @@ bytes count == 0
 
 # With the credential the gate is the only thing that was hiding the interior:
 # the listing enumerates, revealing the nested names and the per-child metadata
-# (identifier, sizes, dialect, health) withheld until now. Served private
+# (identifier, sizes, dialect, health) withheld until now. Served private.
+#
+# The interior holds a resource of each kind, so a row the gate was keeping
+# back is read here either way. A description's row names what it is a
+# description of and how much of this catalog it reaches, neither of which a
+# caller the gate turns away is told
 GET {{base}}/self/v1/api/list/private
 Authorization: Bearer primary-secret-key
 HTTP 200
@@ -124,7 +129,7 @@ listing_body: body
 listing_schema: header "Link" regex "<([^>]+)>"
 [Asserts]
 header "ETag" exists
-jsonpath "$.entries" count == 2
+jsonpath "$.entries" count == 3
 jsonpath "$.private" == true
 jsonpath "$.entries[0].name" == "open"
 jsonpath "$.entries[0].type" == "directory"
@@ -138,6 +143,17 @@ jsonpath "$.entries[1].identifier" == "{{base}}/private/secret"
 jsonpath "$.entries[1].health" exists
 jsonpath "$.entries[1].bytes" exists
 jsonpath "$.entries[1].dialect" exists
+jsonpath "$.entries[2].name" == "vault-api"
+jsonpath "$.entries[2].type" == "openapi"
+jsonpath "$.entries[2].path" == "/private/vault-api"
+jsonpath "$.entries[2].private" == true
+jsonpath "$.entries[2].identifier" == "{{base}}/private/vault-api"
+jsonpath "$.entries[2].title" == "Vault"
+jsonpath "$.entries[2].conformsTo" == "https://spec.openapis.org/oas/v3.1"
+jsonpath "$.entries[2].dialect" == "https://spec.openapis.org/oas/3.1/dialect/base"
+jsonpath "$.entries[2].health" exists
+jsonpath "$.entries[2].bytes" exists
+jsonpath "$.entries[2].dependencies" == 1
 
 POST {{base}}/self/v1/api/schemas/evaluate{{listing_schema}}
 ```
