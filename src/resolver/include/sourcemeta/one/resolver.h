@@ -175,9 +175,9 @@ private:
   mutable std::shared_mutex mutex_;
   std::string_view server_url_;
   sourcemeta::core::URI server_uri_;
-  // The path prefixes this instance answers for. A name landing under one of
-  // them already says where this instance serves it, which is what tells it
-  // apart from one measured against a collection's own base
+  // The path prefixes this instance serves a collection at. A name landing
+  // under one of them already says where this instance serves it, which is
+  // what tells it apart from one measured against a collection's own base
   std::vector<std::string> served_entries_;
 
   // Schemas that act as meta-schemas of other schemas get resolved over

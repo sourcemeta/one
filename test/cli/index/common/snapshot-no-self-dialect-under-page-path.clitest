@@ -1,0 +1,113 @@
+// A page serves no schema, so a name landing under one reaches nothing and is
+// measured against the collection's base like any other. Reading such a name
+// as one this instance already answers for would leave it pointing nowhere,
+// and declaring a page would then break a dialect that resolved without it.
+
+MAKE DIRECTORY api
+MAKE DIRECTORY api/docs
+
+WRITE api/docs/dialect.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "http://localhost:8000/docs/dialect",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Page shaped dialect"
+}
+EOF
+
+WRITE api/thing.json UNTIL EOF
+{
+  "$schema": "http://localhost:8000/docs/dialect",
+  "type": "string"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api"
+    },
+    "docs": {
+      "title": "Docs"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/docs
+./explorer/public/api/docs/%
+./explorer/public/api/docs/%/directory.metapack
+./explorer/public/api/docs/dialect
+./explorer/public/api/docs/dialect/%
+./explorer/public/api/docs/dialect/%/dependents.metapack
+./explorer/public/api/docs/dialect/%/metadata.metapack
+./explorer/public/api/thing
+./explorer/public/api/thing/%
+./explorer/public/api/thing/%/dependents.metapack
+./explorer/public/api/thing/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/docs
+./schemas/api/docs/dialect
+./schemas/api/docs/dialect/%
+./schemas/api/docs/dialect/%/blaze-exhaustive.metapack
+./schemas/api/docs/dialect/%/blaze-fast.metapack
+./schemas/api/docs/dialect/%/bundle.metapack
+./schemas/api/docs/dialect/%/data.metapack
+./schemas/api/docs/dialect/%/dependencies.metapack
+./schemas/api/docs/dialect/%/editor.metapack
+./schemas/api/docs/dialect/%/health.metapack
+./schemas/api/docs/dialect/%/locations.metapack
+./schemas/api/docs/dialect/%/positions.metapack
+./schemas/api/docs/dialect/%/stats.metapack
+./schemas/api/thing
+./schemas/api/thing/%
+./schemas/api/thing/%/blaze-exhaustive.metapack
+./schemas/api/thing/%/blaze-fast.metapack
+./schemas/api/thing/%/bundle.metapack
+./schemas/api/thing/%/data.metapack
+./schemas/api/thing/%/dependencies.metapack
+./schemas/api/thing/%/editor.metapack
+./schemas/api/thing/%/health.metapack
+./schemas/api/thing/%/locations.metapack
+./schemas/api/thing/%/positions.metapack
+./schemas/api/thing/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt

@@ -285,10 +285,10 @@ static auto is_served_form(const sourcemeta::core::URI &uri,
   return uri.scheme() == server.scheme() && uri.has_same_authority(server);
 }
 
-// Whether a URI lands under a prefix this instance answers for. The served
-// namespace is divided up by the prefixes entries are declared at, so a path
-// lying under one of them is already the form this instance answers, while one
-// landing elsewhere in the same authority is a name a base still has to carry
+// Whether a URI lands under a prefix this instance serves a collection at. The
+// served namespace is divided up by those prefixes, so a path lying under one
+// of them is already the form this instance answers, while one landing
+// elsewhere in the same authority is a name a base still has to carry
 static auto names_served_entry(const sourcemeta::core::URI &uri,
                                const std::vector<std::string> &served_entries)
     -> bool {
@@ -636,7 +636,12 @@ Resolver::Resolver(const Configuration &configuration)
     : server_url_{configuration.url}, server_uri_{configuration.url} {
   this->served_entries_.reserve(configuration.entries.size());
   for (const auto &entry : configuration.entries) {
-    this->served_entries_.push_back(entry.first.string());
+    // Only a collection serves anything a dialect can name, so a page's
+    // prefix must not keep a base from being carried into a name landing
+    // under it, which would leave that name pointing at nothing
+    if (configuration.is_collection_base(entry.first)) {
+      this->served_entries_.push_back(entry.first.string());
+    }
   }
 }
 
