@@ -686,7 +686,7 @@ static auto index_main(const std::string_view &program,
   // (6) Resolve all detected schemas in parallel
   /////////////////////////////////////////////////////////////////////////////
 
-  sourcemeta::one::Resolver resolver{configuration.url};
+  sourcemeta::one::Resolver resolver{configuration};
   resolver.reserve(detected_schemas.size());
 
   // Phase 1: populate resolver from cache for unchanged source files.

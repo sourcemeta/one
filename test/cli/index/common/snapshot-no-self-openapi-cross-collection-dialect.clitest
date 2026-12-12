@@ -1,8 +1,7 @@
 // A description may name a dialect this catalog holds in another collection,
-// which it does through a mapping naming what this instance serves it as. The
-// mapping is what says so: a collection declaring no base takes the instance
-// URL as one, so a bare absolute URI of that shape would otherwise read as the
-// collection's own namespace and be measured against it.
+// which it does the way this instance serves it. A collection that declares no
+// base takes the instance URL as one, so that name and the collection's own
+// namespace share an authority without being the same thing.
 
 MAKE DIRECTORY api
 MAKE DIRECTORY dialects
@@ -22,7 +21,7 @@ EOF
 WRITE api/petstore.json UNTIL EOF
 {
   "openapi": "3.1.1",
-  "jsonSchemaDialect": "urn:example:custom-dialect",
+  "jsonSchemaDialect": "http://localhost:8000/dialects/custom",
   "info": {
     "title": "Petstore",
     "version": "1.0.0"
@@ -36,12 +35,7 @@ WRITE one.json UNTIL EOF
   "url": "http://localhost:8000",
   "html": false,
   "contents": {
-    "api": {
-      "path": "./api",
-      "resolve": {
-        "urn:example:custom-dialect": "http://localhost:8000/dialects/custom"
-      }
-    },
+    "api": { "path": "./api" },
     "dialects": { "path": "./dialects" }
   }
 }

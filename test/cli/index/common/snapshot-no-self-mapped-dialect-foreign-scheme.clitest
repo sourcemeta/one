@@ -1,0 +1,109 @@
+// A mapping names what this instance serves only when it agrees on the scheme
+// too. One carrying the scheme of the collection's own base names where that
+// base names, however much the rest of it reads like this instance, so it is
+// measured against the base rather than taken as already served.
+
+MAKE DIRECTORY api
+
+WRITE api/custom.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localhost:8000/schemas/custom",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Custom dialect"
+}
+EOF
+
+WRITE api/thing.json UNTIL EOF
+{
+  "$schema": "urn:example:custom",
+  "type": "string"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api",
+      "baseUri": "https://localhost:8000/schemas",
+      "resolve": {
+        "urn:example:custom": "https://localhost:8000/schemas/custom"
+      }
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/custom
+./explorer/public/api/custom/%
+./explorer/public/api/custom/%/dependents.metapack
+./explorer/public/api/custom/%/metadata.metapack
+./explorer/public/api/thing
+./explorer/public/api/thing/%
+./explorer/public/api/thing/%/dependents.metapack
+./explorer/public/api/thing/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/custom
+./schemas/api/custom/%
+./schemas/api/custom/%/blaze-exhaustive.metapack
+./schemas/api/custom/%/blaze-fast.metapack
+./schemas/api/custom/%/bundle.metapack
+./schemas/api/custom/%/data.metapack
+./schemas/api/custom/%/dependencies.metapack
+./schemas/api/custom/%/editor.metapack
+./schemas/api/custom/%/health.metapack
+./schemas/api/custom/%/locations.metapack
+./schemas/api/custom/%/positions.metapack
+./schemas/api/custom/%/stats.metapack
+./schemas/api/thing
+./schemas/api/thing/%
+./schemas/api/thing/%/blaze-exhaustive.metapack
+./schemas/api/thing/%/blaze-fast.metapack
+./schemas/api/thing/%/bundle.metapack
+./schemas/api/thing/%/data.metapack
+./schemas/api/thing/%/dependencies.metapack
+./schemas/api/thing/%/editor.metapack
+./schemas/api/thing/%/health.metapack
+./schemas/api/thing/%/locations.metapack
+./schemas/api/thing/%/positions.metapack
+./schemas/api/thing/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt

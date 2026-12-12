@@ -67,7 +67,7 @@ auto shared_configuration() -> const sourcemeta::one::Configuration & {
   }
 
 TEST(idempotent) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD(resolver, "example", "2020-12-with-id.json",
                "https://example.com/schemas/2020-12-with-id",
@@ -95,7 +95,7 @@ TEST(idempotent) {
 }
 
 TEST(iterators) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id.json",
                "https://example.com/schemas/2020-12-with-id",
                "http://localhost:8000/example/2020-12-with-id",
@@ -114,7 +114,7 @@ TEST(iterators) {
 }
 
 TEST(duplicate_id) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id-json.json",
                "https://example.com/schemas/2020-12-with-id-json",
                "http://localhost:8000/example/2020-12-with-id-json",
@@ -133,7 +133,7 @@ TEST(duplicate_id) {
 }
 
 TEST(case_insensitive_lookup) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id.json",
                "https://example.com/schemas/2020-12-with-id",
                "http://localhost:8000/example/2020-12-with-id",
@@ -165,7 +165,7 @@ TEST(case_insensitive_lookup) {
 // over an OpenAPI description, as the dialect of a Schema Object is fixed by
 // the revision with `jsonSchemaDialect` as the only override
 TEST(example_openapi_3_1) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-description.json",
                        "https://example.com/schemas/openapi-description",
@@ -181,7 +181,7 @@ TEST(example_openapi_3_1) {
 }
 
 TEST(example_openapi_3_0) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-3-0.json",
                        "https://example.com/schemas/openapi-3-0",
@@ -200,7 +200,7 @@ TEST(example_openapi_3_0) {
 // document declared none, or every relative reference in the served document
 // would resolve against the wrong origin
 TEST(example_openapi_3_2_without_self) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-3-2.json",
                        "https://example.com/schemas/openapi-3-2",
@@ -217,7 +217,7 @@ TEST(example_openapi_3_2_without_self) {
 }
 
 TEST(example_openapi_3_2_with_self) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-3-2-self.json",
                        "https://example.com/schemas/petstore-api",
@@ -234,7 +234,7 @@ TEST(example_openapi_3_2_with_self) {
 }
 
 TEST(example_openapi_3_2_with_relative_self) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-3-2-self-relative.json",
                        "https://example.com/schemas/relative-api",
@@ -251,7 +251,7 @@ TEST(example_openapi_3_2_with_relative_self) {
 }
 
 TEST(example_openapi_3_2_with_self_outside_base) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   try {
     RESOLVER_IMPORT(resolver, "example", "openapi-3-2-self-outside-base.json");
@@ -265,7 +265,7 @@ TEST(example_openapi_3_2_with_self_outside_base) {
 }
 
 TEST(example_openapi_unsupported_version) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   try {
     RESOLVER_IMPORT(resolver, "example", "openapi-unsupported-version.json");
@@ -281,7 +281,7 @@ TEST(example_openapi_unsupported_version) {
 // A reference reaching a document nothing holds resolves nowhere, which has
 // nothing to do with what this version supports
 TEST(example_openapi_external_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "openapi-external-reference.json")};
@@ -301,7 +301,7 @@ TEST(example_openapi_external_reference) {
 // And neither does a reference naming a position of the OpenAPI description
 // itself that the OpenAPI description does not hold
 TEST(example_openapi_internal_dangling_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   const auto result{RESOLVER_IMPORT(
       resolver, "example", "openapi-internal-dangling-reference.json")};
@@ -323,7 +323,7 @@ TEST(example_openapi_internal_dangling_reference) {
 // made of, each of them reaching the others under the identity this instance
 // gives them
 TEST(example_openapi_sibling_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-sibling-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -349,7 +349,7 @@ TEST(example_openapi_sibling_reference) {
 // identity it is served under. A reference written against the root of this
 // instance is already in those terms, so it is left exactly as it was
 TEST(example_openapi_reference_spellings) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-spellings-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -415,7 +415,7 @@ TEST(example_openapi_reference_spellings) {
 // a spelling only the schemas admit, as a reference of this specification
 // names a position and nothing else
 TEST(example_openapi_anchor_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-anchor-target.json");
   RESOLVER_ADD_OPENAPI(resolver, "example", "openapi-anchor-reference.json",
@@ -442,7 +442,7 @@ TEST(example_openapi_anchor_reference) {
 // percent encoded template expression in the pointer included, which comes
 // back exactly as it went in
 TEST(example_openapi_templated_path_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-templated-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -473,7 +473,7 @@ TEST(example_openapi_templated_path_reference) {
 // the identity of the document that names it, which is the directory it sits
 // in rather than the root of the collection it belongs to
 TEST(example_openapi_relative_dialect) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(
       resolver, "example", "nested/openapi-relative-dialect.json",
@@ -496,7 +496,7 @@ TEST(example_openapi_relative_dialect) {
 // written relative to the document carries along with it and everything under
 // it is rebased against it rather than against the document
 TEST(example_openapi_nested_identifier) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "nested/openapi-nested-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -537,7 +537,7 @@ TEST(example_openapi_nested_identifier) {
 // Discriminator Object sits, so serving the document elsewhere does not move
 // what a name reaches
 TEST(example_openapi_discriminator_mapping) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-spellings-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -587,7 +587,7 @@ TEST(example_openapi_discriminator_mapping) {
 // written alongside it, and a mapping that does name a component is left as it
 // was written even where the two spellings coincide
 TEST(example_openapi_discriminator_mapping_single_segment) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "openapi-discriminator-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -634,7 +634,7 @@ TEST(example_openapi_discriminator_mapping_single_segment) {
 // it is left as it is rather than turned into a reference to the collection
 // that holds the document
 TEST(example_openapi_discriminator_mapping_self_anchor) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(
       resolver, "example", "openapi-discriminator-self-anchor.json",
@@ -675,7 +675,7 @@ TEST(example_openapi_discriminator_mapping_self_anchor) {
 // readings it takes on its own, as no name a component goes by is spelled that
 // way, so nothing is added to it
 TEST(example_openapi_discriminator_mapping_nested_path) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_IMPORT(resolver, "example", "nested/openapi-nested-target.json");
   RESOLVER_ADD_OPENAPI(
@@ -714,7 +714,7 @@ TEST(example_openapi_discriminator_mapping_nested_path) {
 // identity would lead nowhere once the identity is the one this instance serves
 // it under, so it is relativised the way a schema reference is
 TEST(example_openapi_absolute_self_reference) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(
       resolver, "example", "openapi-absolute-self-reference.json",
@@ -743,7 +743,7 @@ TEST(example_openapi_absolute_self_reference) {
 // A collection that declares no base takes the instance URL as one, so a
 // description has an absolute retrieval URI to be addressed by either way
 TEST(no_base_openapi) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi.json",
                        "http://localhost:8000/openapi",
@@ -763,7 +763,7 @@ TEST(no_base_openapi) {
 // instance URL as one, so a dialect naming that base is carried into the
 // collection's own served prefix rather than left where it was written
 TEST(no_base_openapi_collection_base_dialect) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-base-dialect.json",
                        "http://localhost:8000/openapi-base-dialect",
@@ -783,8 +783,27 @@ TEST(no_base_openapi_collection_base_dialect) {
 // what tells it apart from a collection's base happening to read the same way.
 // So the mapped dialect stands as it is, and keeps naming the collection it
 // points into rather than gaining the prefix of the one that pointed
+// One naming where this instance serves its own collection is already the
+// form this instance answers for, so no base is carried into it a second time
+TEST(no_base_openapi_served_dialect) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-served-dialect.json",
+                       "http://localhost:8000/openapi-served-dialect",
+                       "http://localhost:8000/no-base/openapi-served-dialect",
+                       R"JSON({
+    "openapi": "3.1.1",
+    "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
+    "info": {
+      "title": "Served dialect",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  })JSON");
+}
+
 TEST(no_base_openapi_mapped_dialect) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-mapped-dialect.json",
                        "http://localhost:8000/openapi-mapped-dialect",
@@ -804,7 +823,7 @@ TEST(no_base_openapi_mapped_dialect) {
 // what makes a catalog schema referencing into one fail the way a reference to
 // nothing fails
 TEST(example_openapi_is_no_schema) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "openapi-description.json")};
@@ -814,7 +833,7 @@ TEST(example_openapi_is_no_schema) {
 // And the OpenAPI half answers for no schema, which is what keeps a reference
 // that spelled out a document of this specification from being handed one
 TEST(example_schema_is_no_openapi) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "2020-12-with-id.json")};
@@ -824,7 +843,7 @@ TEST(example_schema_is_no_openapi) {
 // An `openapi` member of any other type declares no revision, so the file goes
 // on being read as a schema
 TEST(example_openapi_non_string_version) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD(resolver, "example", "openapi-non-string-version.json",
                "https://example.com/schemas/openapi-non-string-version",
@@ -838,7 +857,7 @@ TEST(example_openapi_non_string_version) {
 }
 
 TEST(example_official_2020_12_meta) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto resolved{resolver("https://json-schema.org/draft/2020-12/schema")};
   EXPECT_TRUE(resolved.has_value());
   const auto official{sourcemeta::core::schema_resolver(
@@ -848,7 +867,7 @@ TEST(example_official_2020_12_meta) {
 }
 
 TEST(example_2020_12_with_id) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id.json",
                "https://example.com/schemas/2020-12-with-id",
                "http://localhost:8000/example/2020-12-with-id",
@@ -859,7 +878,7 @@ TEST(example_2020_12_with_id) {
 }
 
 TEST(example_2020_12_with_id_json) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id-json.json",
                "https://example.com/schemas/2020-12-with-id-json",
                "http://localhost:8000/example/2020-12-with-id-json",
@@ -870,7 +889,7 @@ TEST(example_2020_12_with_id_json) {
 }
 
 TEST(example_2020_12_with_id_schema_json) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-with-id.schema.json",
                "https://example.com/schemas/2020-12-with-id",
                "http://localhost:8000/example/2020-12-with-id",
@@ -881,7 +900,7 @@ TEST(example_2020_12_with_id_schema_json) {
 }
 
 TEST(example_2020_12_without_id_schema_json) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-without-id.schema.json",
                "https://example.com/schemas/2020-12-without-id",
                "http://localhost:8000/example/2020-12-without-id",
@@ -892,7 +911,7 @@ TEST(example_2020_12_without_id_schema_json) {
 }
 
 TEST(example_2020_12_schema_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-schema-extension.json",
                "https://example.com/schemas/schema-extension",
                "http://localhost:8000/example/schema-extension",
@@ -903,7 +922,7 @@ TEST(example_2020_12_schema_extension) {
 }
 
 TEST(example_2020_12_yaml_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-yaml-extension.json",
                "https://example.com/schemas/yaml-extension",
                "http://localhost:8000/example/yaml-extension",
@@ -914,7 +933,7 @@ TEST(example_2020_12_yaml_extension) {
 }
 
 TEST(example_2020_12_yml_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-yml-extension.json",
                "https://example.com/schemas/yml-extension",
                "http://localhost:8000/example/yml-extension",
@@ -925,7 +944,7 @@ TEST(example_2020_12_yml_extension) {
 }
 
 TEST(example_2020_12_schema_yaml_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-schema-yaml-extension.json",
                "https://example.com/schemas/schema-yaml-extension",
                "http://localhost:8000/example/schema-yaml-extension",
@@ -936,7 +955,7 @@ TEST(example_2020_12_schema_yaml_extension) {
 }
 
 TEST(example_2020_12_schema_yml_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-schema-yml-extension.json",
                "https://example.com/schemas/schema-yml-extension",
                "http://localhost:8000/example/schema-yml-extension",
@@ -947,7 +966,7 @@ TEST(example_2020_12_schema_yml_extension) {
 }
 
 TEST(example_2020_12_yaml_json_mix_extension) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-yaml-json-mix-extension.json",
                "https://example.com/schemas/yaml-json-mix-extension",
                "http://localhost:8000/example/yaml-json-mix-extension",
@@ -958,7 +977,7 @@ TEST(example_2020_12_yaml_json_mix_extension) {
 }
 
 TEST(example_2020_12_semver) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-semver.json",
                "https://example.com/schemas/semver/v1.2.3",
                "http://localhost:8000/example/semver/v1.2.3",
@@ -969,7 +988,7 @@ TEST(example_2020_12_semver) {
 }
 
 TEST(example_2020_12_pointer_ref_casing_relative) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(
       resolver, "example", "2020-12-pointer-ref-casing-relative.json",
       "https://example.com/schemas/2020-12-pointer-ref-casing-relative",
@@ -988,7 +1007,7 @@ TEST(example_2020_12_pointer_ref_casing_relative) {
 }
 
 TEST(example_only_id) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "only-id.json",
                "https://example.com/schemas/only-id",
                "http://localhost:8000/example/only-id",
@@ -999,7 +1018,7 @@ TEST(example_only_id) {
 }
 
 TEST(example_2020_12_anonymous) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-anonymous.json",
                "https://example.com/schemas/2020-12-anonymous",
                "http://localhost:8000/example/2020-12-anonymous",
@@ -1010,7 +1029,7 @@ TEST(example_2020_12_anonymous) {
 }
 
 TEST(example_2020_12_embedded_resource) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-embedded-resource.json",
                "https://example.com/schemas/2020-12-embedded-resource",
                "http://localhost:8000/example/2020-12-embedded-resource",
@@ -1032,7 +1051,7 @@ TEST(example_2020_12_embedded_resource) {
 }
 
 TEST(example_2020_12_absolute_ref) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   // We expect absolute references to be made relative
   RESOLVER_ADD(resolver, "example", "2020-12-absolute-ref.json",
@@ -1046,7 +1065,7 @@ TEST(example_2020_12_absolute_ref) {
 }
 
 TEST(example_2020_12_relative_id) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD(resolver, "example", "2020-12-relative-id.json",
                "https://example.com/schemas/2020-12-relative-id",
@@ -1058,7 +1077,7 @@ TEST(example_2020_12_relative_id) {
 }
 
 TEST(example_2020_12_ref_with_casing) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
 
   RESOLVER_ADD(resolver, "example", "2020-12-ref-with-casing.json",
                "https://example.com/schemas/2020-12-ref-with-casing",
@@ -1071,7 +1090,7 @@ TEST(example_2020_12_ref_with_casing) {
 }
 
 TEST(example_2020_12_id_with_casing) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-id-with-casing.json",
                "https://example.com/schemas/2020-12-id-with-casing",
                "http://localhost:8000/example/2020-12-id-with-casing",
@@ -1096,7 +1115,7 @@ TEST(example_2020_12_id_with_casing) {
 }
 
 TEST(example_2020_12_ref_needs_rebase) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-ref-needs-rebase.json",
                "https://example.com/schemas/2020-12-ref-needs-rebase",
                "http://localhost:8000/example/2020-12-ref-needs-rebase",
@@ -1108,7 +1127,7 @@ TEST(example_2020_12_ref_needs_rebase) {
 }
 
 TEST(example_2020_12_ref_noncanonical_key) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-ref-noncanonical-key.json",
                "https://example.com/schemas/2020-12-ref-noncanonical-key",
                "http://localhost:8000/example/2020-12-ref-noncanonical-key",
@@ -1120,7 +1139,7 @@ TEST(example_2020_12_ref_noncanonical_key) {
 }
 
 TEST(example_2020_12_ref_json_alternative) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-ref-json-alternative.json",
                "https://example.com/schemas/2020-12-ref-json-alternative",
                "http://localhost:8000/example/2020-12-ref-json-alternative",
@@ -1132,7 +1151,7 @@ TEST(example_2020_12_ref_json_alternative) {
 }
 
 TEST(example_2020_12_meta) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-meta.json",
                "https://example.com/schemas/2020-12-meta",
                "http://localhost:8000/example/2020-12-meta",
@@ -1146,7 +1165,7 @@ TEST(example_2020_12_meta) {
 }
 
 TEST(example_2020_12_circular) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-circular.json",
                "https://example.com/schemas/2020-12-circular",
                "http://localhost:8000/example/2020-12-circular",
@@ -1158,7 +1177,7 @@ TEST(example_2020_12_circular) {
 }
 
 TEST(example_2020_12_meta_schema) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto schema_result{
       RESOLVER_IMPORT(resolver, "example", "2020-12-meta-schema.json")};
 
@@ -1180,7 +1199,7 @@ TEST(example_2020_12_meta_schema) {
 }
 
 TEST(example_2020_12_meta_schema_repeated_resolution) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_IMPORT(resolver, "example", "2020-12-meta-schema.json");
   RESOLVER_IMPORT(resolver, "example", "2020-12-meta.json");
 
@@ -1213,7 +1232,7 @@ TEST(example_2020_12_meta_schema_repeated_resolution) {
 }
 
 TEST(example_2020_12_base_with_trailing_slash) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2020-12-base-with-trailing-slash.json",
                "https://example.com/schemas/2020-12-base-with-trailing-slash",
                "http://localhost:8000/example/2020-12-base-with-trailing-slash",
@@ -1224,7 +1243,7 @@ TEST(example_2020_12_base_with_trailing_slash) {
 }
 
 TEST(base_slash_2020_12_equal_to_base) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "base-slash", "2020-12-equal-to-base.json",
                "https://example.com/slash/2020-12-equal-to-base",
                "http://localhost:8000/base-slash/2020-12-equal-to-base",
@@ -1235,7 +1254,7 @@ TEST(base_slash_2020_12_equal_to_base) {
 }
 
 TEST(example_2019_09_recursive_ref) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "2019-09-recursive-ref.json",
                "https://example.com/schemas/2019-09-recursive-ref",
                "http://localhost:8000/example/2019-09-recursive-ref",
@@ -1250,7 +1269,7 @@ TEST(example_2019_09_recursive_ref) {
 }
 
 TEST(example_draft4_internal_ref) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "draft4-internal-ref.json",
                "https://example.com/schemas/draft4-internal-ref",
                "http://localhost:8000/example/draft4-internal-ref",
@@ -1267,7 +1286,7 @@ TEST(example_draft4_internal_ref) {
 }
 
 TEST(example_draft4_trailing_hash_with_ref) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "example", "draft4-trailing-hash-with-ref.json",
                "https://example.com/schemas/draft4-trailing-hash-with-ref",
                "http://localhost:8000/example/draft4-trailing-hash-with-ref",
@@ -1282,7 +1301,7 @@ TEST(example_draft4_trailing_hash_with_ref) {
 }
 
 TEST(meta_draft4_override) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "meta-draft4", "draft4-override.json",
                "http://json-schema.org/draft-04/schema",
                "http://localhost:8000/meta-draft4/schema",
@@ -1293,7 +1312,7 @@ TEST(meta_draft4_override) {
 }
 
 TEST(entry_lookup) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_IMPORT(resolver, "example", "2020-12-with-id.json");
 
   const auto &entry{
@@ -1305,7 +1324,7 @@ TEST(entry_lookup) {
 }
 
 TEST(non_schema_file) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   try {
     RESOLVER_IMPORT(resolver, "example", "non-schema-array.json");
     FAIL();
@@ -1315,7 +1334,7 @@ TEST(non_schema_file) {
 }
 
 TEST(no_dialect) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   try {
     RESOLVER_IMPORT(resolver, "no-base", "no-dialect.json");
     FAIL();
@@ -1326,7 +1345,7 @@ TEST(no_dialect) {
 }
 
 TEST(non_string_ref_no_crash) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "non-string-ref.json")};
   try {
@@ -1338,7 +1357,7 @@ TEST(non_string_ref_no_crash) {
 }
 
 TEST(no_base_anonymous) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   RESOLVER_ADD(resolver, "no-base", "anonymous.json",
                "http://localhost:8000/anonymous",
                "http://localhost:8000/no-base/anonymous",
@@ -1349,7 +1368,9 @@ TEST(no_base_anonymous) {
 }
 
 TEST(path_url_with_id) {
-  sourcemeta::one::Resolver resolver{"http://localhost:8000/v1/catalog"};
+  sourcemeta::one::Configuration configuration;
+  configuration.url = "http://localhost:8000/v1/catalog";
+  sourcemeta::one::Resolver resolver{configuration};
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "2020-12-with-id.json")};
   EXPECT_EQ(result.second.get().original_identifier,
@@ -1365,7 +1386,9 @@ TEST(path_url_with_id) {
 }
 
 TEST(path_url_anonymous) {
-  sourcemeta::one::Resolver resolver{"http://localhost:8000/v1/catalog"};
+  sourcemeta::one::Configuration configuration;
+  configuration.url = "http://localhost:8000/v1/catalog";
+  sourcemeta::one::Resolver resolver{configuration};
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "2020-12-anonymous.json")};
   EXPECT_EQ(result.second.get().original_identifier,
@@ -1381,7 +1404,9 @@ TEST(path_url_anonymous) {
 }
 
 TEST(path_url_absolute_ref) {
-  sourcemeta::one::Resolver resolver{"http://localhost:8000/v1/catalog"};
+  sourcemeta::one::Configuration configuration;
+  configuration.url = "http://localhost:8000/v1/catalog";
+  sourcemeta::one::Resolver resolver{configuration};
   const auto result{
       RESOLVER_IMPORT(resolver, "example", "2020-12-absolute-ref.json")};
   EXPECT_EQ(result.second.get().original_identifier,
@@ -1398,7 +1423,7 @@ TEST(path_url_absolute_ref) {
 }
 
 TEST(emplace_accepts_a_cache_hit_whose_artifact_is_present) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto source_path{std::filesystem::path{SCHEMAS_PATH} / "example" /
                          "2020-12-with-id.json"};
   resolver.emplace(
@@ -1418,7 +1443,7 @@ TEST(emplace_accepts_a_cache_hit_whose_artifact_is_present) {
 }
 
 TEST(emplace_refuses_a_cache_hit_whose_artifact_cannot_be_examined) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto source_path{std::filesystem::path{SCHEMAS_PATH} / "example" /
                          "2020-12-with-id.json"};
   // A component longer than any filesystem accepts makes examining the path
@@ -1448,7 +1473,7 @@ TEST(emplace_refuses_a_cache_hit_whose_artifact_cannot_be_examined) {
 }
 
 TEST(emplace_refuses_a_cache_hit_whose_artifact_is_gone) {
-  sourcemeta::one::Resolver resolver{shared_configuration().url};
+  sourcemeta::one::Resolver resolver{shared_configuration()};
   const auto source_path{std::filesystem::path{SCHEMAS_PATH} / "example" /
                          "2020-12-with-id.json"};
   const std::filesystem::path missing_path{"/no/such/cache/schema.metapack"};
