@@ -99,10 +99,18 @@ static auto rebase(const sourcemeta::one::Configuration::Collection &collection,
   std::optional<std::string> suffix;
   if (current.is_relative()) {
     suffix = current.path().value_or("");
-  } else if (current.scheme() == collection.base_uri.scheme() &&
-             current.has_same_authority(collection.base_uri)) {
-    suffix = sourcemeta::core::URI::strip_path_prefix(
-        current.path().value_or(""), collection.base_uri.path().value_or(""));
+  } else {
+    // The scheme and the host are case-insensitive, per RFC 3986 Sections 3.1
+    // and 3.2.2, so containment is measured against a folded copy. Only the
+    // answer is taken from it, never the bytes, as one that turns out to name
+    // somewhere else is served exactly as it was written
+    sourcemeta::core::URI folded{current};
+    folded.canonicalize();
+    if (folded.scheme() == collection.base_uri.scheme() &&
+        folded.has_same_authority(collection.base_uri)) {
+      suffix = sourcemeta::core::URI::strip_path_prefix(
+          folded.path().value_or(""), collection.base_uri.path().value_or(""));
+    }
   }
 
   if (!suffix.has_value()) {
@@ -247,6 +255,15 @@ rebase_reference(const sourcemeta::one::Configuration::Collection &collection,
   }
 
   if (value.is_absolute()) {
+    // A reference reaches the base however it spelled the scheme and the host,
+    // both being case-insensitive. The folded copy is adopted only once it has
+    // answered that it does reach it, so one naming a foreign authority is
+    // served exactly as it was written
+    sourcemeta::core::URI folded{value};
+    folded.canonicalize();
+    if (folded.scheme() == base.scheme() && folded.has_same_authority(base)) {
+      value = std::move(folded);
+    }
     // Turn the reference into a relative one if possible. That way, everything
     // is good even if we change the identifiers
     value.relative_to(base);
@@ -279,9 +296,12 @@ static auto mapping_by_uri(const sourcemeta::core::JSON::String &reference)
 
 // Whether a URI names what this instance serves, as opposed to what a
 // collection's own base names. Scheme and authority settle it together, as a
-// host that reads the same under another scheme names somewhere else
-static auto is_served_form(const sourcemeta::core::URI &uri,
+// host that reads the same under another scheme names somewhere else. Both are
+// case-insensitive, per RFC 3986 Sections 3.1 and 3.2.2, so what the document
+// wrote is folded before the question is asked
+static auto is_served_form(sourcemeta::core::URI uri,
                            const sourcemeta::core::URI &server) -> bool {
+  uri.canonicalize();
   return uri.scheme() == server.scheme() && uri.has_same_authority(server);
 }
 
