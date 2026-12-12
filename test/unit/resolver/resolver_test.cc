@@ -802,6 +802,44 @@ TEST(no_base_openapi_served_dialect) {
   })JSON");
 }
 
+// And a dialect naming what this instance serves reaches it the same way,
+// however it spells the scheme or the host
+TEST(no_base_openapi_served_dialect_uppercase_scheme) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD_OPENAPI(
+      resolver, "no-base", "openapi-served-dialect-uppercase-scheme.json",
+      "http://localhost:8000/openapi-served-dialect-uppercase-scheme",
+      "http://localhost:8000/no-base/openapi-served-dialect-uppercase-scheme",
+      R"JSON({
+    "openapi": "3.1.1",
+    "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
+    "info": {
+      "title": "Served dialect spelled with an uppercase scheme",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  })JSON");
+}
+
+TEST(no_base_openapi_served_dialect_uppercase_host) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD_OPENAPI(
+      resolver, "no-base", "openapi-served-dialect-uppercase-host.json",
+      "http://localhost:8000/openapi-served-dialect-uppercase-host",
+      "http://localhost:8000/no-base/openapi-served-dialect-uppercase-host",
+      R"JSON({
+    "openapi": "3.1.1",
+    "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
+    "info": {
+      "title": "Served dialect spelled with an uppercase host",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  })JSON");
+}
+
 TEST(no_base_openapi_mapped_dialect) {
   sourcemeta::one::Resolver resolver{shared_configuration()};
 
@@ -1060,6 +1098,37 @@ TEST(example_2020_12_absolute_ref) {
                R"JSON({
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "http://localhost:8000/example/2020-12-absolute-ref",
+    "$ref": "2020-12-id"
+  })JSON");
+}
+
+// The scheme and the host of a URI are case-insensitive, per RFC 3986 Sections
+// 3.1 and 3.2.2, so a reference reaches the collection's base however it
+// happens to spell either of them
+TEST(example_2020_12_absolute_ref_uppercase_scheme) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD(
+      resolver, "example", "2020-12-absolute-ref-uppercase-scheme.json",
+      "https://example.com/schemas/2020-12-absolute-ref-uppercase-scheme",
+      "http://localhost:8000/example/2020-12-absolute-ref-uppercase-scheme",
+      R"JSON({
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "http://localhost:8000/example/2020-12-absolute-ref-uppercase-scheme",
+    "$ref": "2020-12-id"
+  })JSON");
+}
+
+TEST(example_2020_12_absolute_ref_uppercase_host) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD(
+      resolver, "example", "2020-12-absolute-ref-uppercase-host.json",
+      "https://example.com/schemas/2020-12-absolute-ref-uppercase-host",
+      "http://localhost:8000/example/2020-12-absolute-ref-uppercase-host",
+      R"JSON({
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "http://localhost:8000/example/2020-12-absolute-ref-uppercase-host",
     "$ref": "2020-12-id"
   })JSON");
 }

@@ -1,0 +1,9 @@
+{
+  "openapi": "3.1.1",
+  "jsonSchemaDialect": "HTTP://localhost:8000/no-base/dialect",
+  "info": {
+    "title": "Served dialect spelled with an uppercase scheme",
+    "version": "1.0.0"
+  },
+  "paths": {}
+}

@@ -1,0 +1,134 @@
+// The scheme and the host of a URI are case-insensitive, so a dialect naming
+// what this instance serves names it whichever way it spells those two. RFC
+// 3986 settles the scheme in Section 3.1 and the host in Section 3.2.2.
+
+MAKE DIRECTORY api
+MAKE DIRECTORY dialects
+
+WRITE dialects/custom.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Custom dialect"
+}
+EOF
+
+WRITE api/upper-scheme.json UNTIL EOF
+{
+  "$schema": "HTTP://localhost:8000/dialects/custom",
+  "type": "string"
+}
+EOF
+
+WRITE api/upper-host.json UNTIL EOF
+{
+  "$schema": "http://LOCALHOST:8000/dialects/custom",
+  "type": "integer"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api"
+    },
+    "dialects": {
+      "path": "./dialects"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/upper-host
+./explorer/public/api/upper-host/%
+./explorer/public/api/upper-host/%/dependents.metapack
+./explorer/public/api/upper-host/%/metadata.metapack
+./explorer/public/api/upper-scheme
+./explorer/public/api/upper-scheme/%
+./explorer/public/api/upper-scheme/%/dependents.metapack
+./explorer/public/api/upper-scheme/%/metadata.metapack
+./explorer/public/dialects
+./explorer/public/dialects/%
+./explorer/public/dialects/%/directory.metapack
+./explorer/public/dialects/custom
+./explorer/public/dialects/custom/%
+./explorer/public/dialects/custom/%/dependents.metapack
+./explorer/public/dialects/custom/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/upper-host
+./schemas/api/upper-host/%
+./schemas/api/upper-host/%/blaze-exhaustive.metapack
+./schemas/api/upper-host/%/blaze-fast.metapack
+./schemas/api/upper-host/%/bundle.metapack
+./schemas/api/upper-host/%/data.metapack
+./schemas/api/upper-host/%/dependencies.metapack
+./schemas/api/upper-host/%/editor.metapack
+./schemas/api/upper-host/%/health.metapack
+./schemas/api/upper-host/%/locations.metapack
+./schemas/api/upper-host/%/positions.metapack
+./schemas/api/upper-host/%/stats.metapack
+./schemas/api/upper-scheme
+./schemas/api/upper-scheme/%
+./schemas/api/upper-scheme/%/blaze-exhaustive.metapack
+./schemas/api/upper-scheme/%/blaze-fast.metapack
+./schemas/api/upper-scheme/%/bundle.metapack
+./schemas/api/upper-scheme/%/data.metapack
+./schemas/api/upper-scheme/%/dependencies.metapack
+./schemas/api/upper-scheme/%/editor.metapack
+./schemas/api/upper-scheme/%/health.metapack
+./schemas/api/upper-scheme/%/locations.metapack
+./schemas/api/upper-scheme/%/positions.metapack
+./schemas/api/upper-scheme/%/stats.metapack
+./schemas/dialects
+./schemas/dialects/custom
+./schemas/dialects/custom/%
+./schemas/dialects/custom/%/blaze-exhaustive.metapack
+./schemas/dialects/custom/%/blaze-fast.metapack
+./schemas/dialects/custom/%/bundle.metapack
+./schemas/dialects/custom/%/data.metapack
+./schemas/dialects/custom/%/dependencies.metapack
+./schemas/dialects/custom/%/editor.metapack
+./schemas/dialects/custom/%/health.metapack
+./schemas/dialects/custom/%/locations.metapack
+./schemas/dialects/custom/%/positions.metapack
+./schemas/dialects/custom/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt
