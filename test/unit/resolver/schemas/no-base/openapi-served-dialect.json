@@ -1,9 +1,0 @@
-{
-  "openapi": "3.1.1",
-  "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
-  "info": {
-    "title": "Served dialect",
-    "version": "1.0.0"
-  },
-  "paths": {}
-}

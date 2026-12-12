@@ -1,7 +1,9 @@
 // The dialect a description names is one of the things it reaches for, so it
 // is held to the same rule as every other. Analysing a Schema Object of the
 // public description means reading the private dialect, which a caller the
-// dialect is kept from would then be answered from.
+// dialect is kept from would then be answered from. The name is carried by a
+// mapping, which is how a description names what another collection holds, so
+// what the rule refuses here is the reach rather than the spelling.
 
 WRITE one.json UNTIL EOF
 {
@@ -17,7 +19,12 @@ WRITE one.json UNTIL EOF
     }
   ],
   "contents": {
-    "public": { "path": "./public" },
+    "public": {
+      "path": "./public",
+      "resolve": {
+        "urn:example:secret-dialect": "http://localhost:8000/private/dialect"
+      }
+    },
     "private": { "path": "./private" }
   }
 }
@@ -41,7 +48,7 @@ EOF
 WRITE public/leak.json UNTIL EOF
 {
   "openapi": "3.1.1",
-  "jsonSchemaDialect": "http://localhost:8000/private/dialect",
+  "jsonSchemaDialect": "urn:example:secret-dialect",
   "info": {
     "title": "Leak",
     "version": "1.0.0"

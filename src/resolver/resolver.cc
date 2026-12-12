@@ -277,14 +277,6 @@ static auto mapping_by_uri(const sourcemeta::core::JSON::String &reference)
   return "./" + reference;
 }
 
-// Whether a URI already names what this instance serves, rather than what a
-// collection's own base names. Scheme and authority settle it together, as a
-// host that reads the same under another scheme names somewhere else
-static auto is_served_form(const sourcemeta::core::URI &uri,
-                           const sourcemeta::core::URI &server) -> bool {
-  return uri.scheme() == server.scheme() && uri.has_same_authority(server);
-}
-
 // What this instance serves a declared dialect as, which is what a document is
 // analysed against rather than whatever it happened to name. Both kinds of leaf
 // settle it this way, as a document that names a dialect this catalog holds
@@ -297,15 +289,18 @@ served_dialect(const sourcemeta::one::Configuration::Collection &collection,
                const sourcemeta::core::URI &server) -> std::string {
   std::string raw{declared};
   auto rewritten{pre_resolve(collection, raw, server)};
+  bool resolved_to_instance{false};
   if (rewritten.has_value()) {
     raw = std::move(*rewritten);
+    // A mapping that names what this instance serves says so on purpose, which
+    // is what tells this apart from a collection's own base naming the same
+    // shape. The rebase machinery carries a base into served form and would
+    // only move a URI a mapping already put there
+    resolved_to_instance =
+        sourcemeta::core::URI{raw}.has_same_authority(server);
   }
 
-  // A dialect naming what this instance serves is already in the canonical
-  // form, whether it was written that way or a configured mapping made it so.
-  // The rebase machinery exists to carry a collection's own base into that
-  // form, and would only mangle a URI that is already there
-  if (is_served_form(sourcemeta::core::URI{raw}, server)) {
+  if (resolved_to_instance) {
     return normalise_identifier(raw);
   }
 

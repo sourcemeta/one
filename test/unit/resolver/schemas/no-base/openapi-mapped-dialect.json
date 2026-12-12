@@ -1,0 +1,9 @@
+{
+  "openapi": "3.1.1",
+  "jsonSchemaDialect": "urn:example:catalog-dialect",
+  "info": {
+    "title": "Mapped dialect",
+    "version": "1.0.0"
+  },
+  "paths": {}
+}

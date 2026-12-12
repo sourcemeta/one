@@ -758,21 +758,42 @@ TEST(no_base_openapi) {
   })JSON");
 }
 
-// A dialect already named the way this instance serves it is carried over as
-// it stands. A collection that declares no base takes the instance URL as one,
-// so the two namespaces share an authority, and measuring the dialect against
-// the collection would prepend the collection's own prefix a second time
-TEST(no_base_openapi_served_dialect) {
+// An absolute dialect is measured against the collection that declares it, the
+// way an absolute identifier is. A collection declaring no base takes the
+// instance URL as one, so a dialect naming that base is carried into the
+// collection's own served prefix rather than left where it was written
+TEST(no_base_openapi_collection_base_dialect) {
   sourcemeta::one::Resolver resolver{shared_configuration().url};
 
-  RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-served-dialect.json",
-                       "http://localhost:8000/openapi-served-dialect",
-                       "http://localhost:8000/no-base/openapi-served-dialect",
+  RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-base-dialect.json",
+                       "http://localhost:8000/openapi-base-dialect",
+                       "http://localhost:8000/no-base/openapi-base-dialect",
                        R"JSON({
     "openapi": "3.1.1",
     "jsonSchemaDialect": "http://localhost:8000/no-base/dialect",
     "info": {
-      "title": "Served dialect",
+      "title": "Base dialect",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  })JSON");
+}
+
+// A mapping naming what this instance serves says so deliberately, which is
+// what tells it apart from a collection's base happening to read the same way.
+// So the mapped dialect stands as it is, and keeps naming the collection it
+// points into rather than gaining the prefix of the one that pointed
+TEST(no_base_openapi_mapped_dialect) {
+  sourcemeta::one::Resolver resolver{shared_configuration().url};
+
+  RESOLVER_ADD_OPENAPI(resolver, "no-base", "openapi-mapped-dialect.json",
+                       "http://localhost:8000/openapi-mapped-dialect",
+                       "http://localhost:8000/no-base/openapi-mapped-dialect",
+                       R"JSON({
+    "openapi": "3.1.1",
+    "jsonSchemaDialect": "http://localhost:8000/elsewhere/dialect",
+    "info": {
+      "title": "Mapped dialect",
       "version": "1.0.0"
     },
     "paths": {}
