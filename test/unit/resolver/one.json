@@ -20,7 +20,10 @@
       "path": "./schemas/meta-draft4"
     },
     "no-base": {
-      "path": "./schemas/no-base"
+      "path": "./schemas/no-base",
+      "resolve": {
+        "urn:example:catalog-dialect": "http://localhost:8000/elsewhere/dialect"
+      }
     }
   }
 }

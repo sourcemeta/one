@@ -49,7 +49,7 @@ enum class UnresolvedDialect : std::uint8_t { Withhold, Fallback };
 
 class Resolver {
 public:
-  explicit Resolver(std::string_view server_url);
+  explicit Resolver(const Configuration &configuration);
   ~Resolver() = default;
 
   // Just to prevent mistakes
@@ -175,6 +175,10 @@ private:
   mutable std::shared_mutex mutex_;
   std::string_view server_url_;
   sourcemeta::core::URI server_uri_;
+  // The path prefixes this instance serves a collection at. A name landing
+  // under one of them already says where this instance serves it, which is
+  // what tells it apart from one measured against a collection's own base
+  std::vector<std::string> served_entries_;
 
   // Schemas that act as meta-schemas of other schemas get resolved over
   // and over again during indexing (i.e. for every schema that uses them),

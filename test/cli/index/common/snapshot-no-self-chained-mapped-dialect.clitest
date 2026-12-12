@@ -1,0 +1,138 @@
+// A dialect may itself name a dialect, and the name the second one arrives
+// under is the one this instance already serves the first as, because reading
+// the first is what produced it. Measuring such a name against the collection
+// again would move it, and the schema at the end of the chain would then lose
+// the identifier it declares and fall back on its filename.
+
+MAKE DIRECTORY api
+
+WRITE api/a.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Dialect A"
+}
+EOF
+
+WRITE api/b.json UNTIL EOF
+{
+  "$schema": "urn:example:a",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Dialect B"
+}
+EOF
+
+WRITE api/thing.json UNTIL EOF
+{
+  "$schema": "urn:example:b",
+  "$id": "http://localhost:8000/declared-thing",
+  "type": "string"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api",
+      "resolve": {
+        "urn:example:a": "http://localhost:8000/api/a",
+        "urn:example:b": "http://localhost:8000/api/b"
+      }
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/a
+./explorer/public/api/a/%
+./explorer/public/api/a/%/dependents.metapack
+./explorer/public/api/a/%/metadata.metapack
+./explorer/public/api/b
+./explorer/public/api/b/%
+./explorer/public/api/b/%/dependents.metapack
+./explorer/public/api/b/%/metadata.metapack
+./explorer/public/api/declared-thing
+./explorer/public/api/declared-thing/%
+./explorer/public/api/declared-thing/%/dependents.metapack
+./explorer/public/api/declared-thing/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/a
+./schemas/api/a/%
+./schemas/api/a/%/blaze-exhaustive.metapack
+./schemas/api/a/%/blaze-fast.metapack
+./schemas/api/a/%/bundle.metapack
+./schemas/api/a/%/data.metapack
+./schemas/api/a/%/dependencies.metapack
+./schemas/api/a/%/editor.metapack
+./schemas/api/a/%/health.metapack
+./schemas/api/a/%/locations.metapack
+./schemas/api/a/%/positions.metapack
+./schemas/api/a/%/stats.metapack
+./schemas/api/b
+./schemas/api/b/%
+./schemas/api/b/%/blaze-exhaustive.metapack
+./schemas/api/b/%/blaze-fast.metapack
+./schemas/api/b/%/bundle.metapack
+./schemas/api/b/%/data.metapack
+./schemas/api/b/%/dependencies.metapack
+./schemas/api/b/%/editor.metapack
+./schemas/api/b/%/health.metapack
+./schemas/api/b/%/locations.metapack
+./schemas/api/b/%/positions.metapack
+./schemas/api/b/%/stats.metapack
+./schemas/api/declared-thing
+./schemas/api/declared-thing/%
+./schemas/api/declared-thing/%/blaze-exhaustive.metapack
+./schemas/api/declared-thing/%/blaze-fast.metapack
+./schemas/api/declared-thing/%/bundle.metapack
+./schemas/api/declared-thing/%/data.metapack
+./schemas/api/declared-thing/%/dependencies.metapack
+./schemas/api/declared-thing/%/editor.metapack
+./schemas/api/declared-thing/%/health.metapack
+./schemas/api/declared-thing/%/locations.metapack
+./schemas/api/declared-thing/%/positions.metapack
+./schemas/api/declared-thing/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt

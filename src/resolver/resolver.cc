@@ -8,7 +8,7 @@
 #include <sourcemeta/one/resolver.h>
 #include <sourcemeta/one/shared.h>
 
-#include <algorithm>     // std::ranges::find_if
+#include <algorithm>     // std::ranges::any_of, std::ranges::find_if
 #include <cassert>       // assert
 #include <mutex>         // std::mutex, std::lock_guard
 #include <optional>      // std::optional, std::nullopt
@@ -277,12 +277,33 @@ static auto mapping_by_uri(const sourcemeta::core::JSON::String &reference)
   return "./" + reference;
 }
 
-// Whether a URI already names what this instance serves, rather than what a
+// Whether a URI names what this instance serves, as opposed to what a
 // collection's own base names. Scheme and authority settle it together, as a
 // host that reads the same under another scheme names somewhere else
 static auto is_served_form(const sourcemeta::core::URI &uri,
                            const sourcemeta::core::URI &server) -> bool {
   return uri.scheme() == server.scheme() && uri.has_same_authority(server);
+}
+
+// Whether a URI lands under a prefix this instance serves a collection at. The
+// served namespace is divided up by those prefixes, so a path lying under one
+// of them is already the form this instance answers, while one landing
+// elsewhere in the same authority is a name a base still has to carry
+static auto names_served_entry(const sourcemeta::core::URI &uri,
+                               const std::vector<std::string> &served_entries)
+    -> bool {
+  const auto path{uri.path()};
+  if (!path.has_value() || !path.value().starts_with('/')) {
+    return false;
+  }
+
+  const auto remainder{path.value().substr(1)};
+  return std::ranges::any_of(
+      served_entries, [remainder](const auto &prefix) -> bool {
+        return !prefix.empty() && remainder.starts_with(prefix) &&
+               (remainder.size() == prefix.size() ||
+                remainder[prefix.size()] == '/');
+      });
 }
 
 // What this instance serves a declared dialect as, which is what a document is
@@ -294,23 +315,35 @@ served_dialect(const sourcemeta::one::Configuration::Collection &collection,
                const std::filesystem::path &location,
                const sourcemeta::core::JSON::String &identity,
                const std::string_view declared,
-               const sourcemeta::core::URI &server) -> std::string {
+               const sourcemeta::core::URI &server,
+               const std::vector<std::string> &served_entries) -> std::string {
   std::string raw{declared};
   auto rewritten{pre_resolve(collection, raw, server)};
+  bool resolved_to_instance{false};
   if (rewritten.has_value()) {
     raw = std::move(*rewritten);
+    // A mapping naming what this instance serves says so on purpose, so it is
+    // taken at its word wherever it points, and a base is never carried into
+    // a name a mapping already put in that form
+    resolved_to_instance = is_served_form(sourcemeta::core::URI{raw}, server);
   }
 
-  // A dialect naming what this instance serves is already in the canonical
-  // form, whether it was written that way or a configured mapping made it so.
-  // The rebase machinery exists to carry a collection's own base into that
-  // form, and would only mangle a URI that is already there
-  if (is_served_form(sourcemeta::core::URI{raw}, server)) {
+  if (resolved_to_instance) {
     return normalise_identifier(raw);
   }
 
   if (sourcemeta::core::schema_is_known(raw)) {
     return raw;
+  }
+
+  // A name landing where this instance serves an entry is already the form
+  // this instance answers for, which is how a dialect reached through another
+  // dialect arrives, since reading the first is what produced the second.
+  // Carrying a base into such a name a second time would move it
+  const sourcemeta::core::URI declared_uri{raw};
+  if (is_served_form(declared_uri, server) &&
+      names_served_entry(declared_uri, served_entries)) {
+    return normalise_identifier(raw);
   }
 
   // A dialect named relative to the document that names it resolves against
@@ -599,8 +632,17 @@ auto settle_resolve_targets(Configuration &configuration,
   return changed;
 }
 
-Resolver::Resolver(const std::string_view url)
-    : server_url_{url}, server_uri_{std::string{url}} {
+Resolver::Resolver(const Configuration &configuration)
+    : server_url_{configuration.url}, server_uri_{configuration.url} {
+  this->served_entries_.reserve(configuration.entries.size());
+  for (const auto &entry : configuration.entries) {
+    // Only a collection serves anything a dialect can name, so a page's
+    // prefix must not keep a base from being carried into a name landing
+    // under it, which would leave that name pointing at nothing
+    if (configuration.is_collection_base(entry.first)) {
+      this->served_entries_.push_back(entry.first.string());
+    }
+  }
 }
 
 auto Resolver::operator()(const Configuration::Collection &collection,
@@ -1415,7 +1457,7 @@ auto Resolver::add(const std::filesystem::path &collection_relative_path,
           return this->operator()(
               served_dialect(collection, collection_relative_path,
                              sourcemeta::core::JSON::String{}, subidentifier,
-                             this->server_uri_));
+                             this->server_uri_, this->served_entries_));
         },
         this->server_uri_, unresolved_dialect)};
     const auto &identifier{identity.current};
@@ -1440,7 +1482,7 @@ auto Resolver::add(const std::filesystem::path &collection_relative_path,
     auto current_dialect{served_dialect(
         collection, collection_relative_path,
         declares_dialect ? identifier : sourcemeta::core::JSON::String{},
-        raw_dialect, this->server_uri_)};
+        raw_dialect, this->server_uri_, this->served_entries_)};
     // Otherwise we messed things up
     assert(!current_dialect.ends_with("#.json"));
 
@@ -1521,9 +1563,10 @@ auto Resolver::add_openapi(
   // override. A revision that reserves no such field declares nothing
   const auto *declared_dialect{document.try_at("jsonSchemaDialect")};
   auto dialect{declared_dialect != nullptr && declared_dialect->is_string()
-                   ? served_dialect(
-                         collection, collection_relative_path, identity.current,
-                         declared_dialect->to_string(), this->server_uri_)
+                   ? served_dialect(collection, collection_relative_path,
+                                    identity.current,
+                                    declared_dialect->to_string(),
+                                    this->server_uri_, this->served_entries_)
                    : std::string{}};
 
   std::unique_lock lock{this->mutex_};
