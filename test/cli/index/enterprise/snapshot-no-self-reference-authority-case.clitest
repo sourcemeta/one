@@ -1,0 +1,134 @@
+// A reference measured against the collection's base reaches it whichever way
+// it spells the scheme and the host, both of which are case-insensitive. RFC
+// 3986 settles the scheme in Section 3.1 and the host in Section 3.2.2.
+
+MAKE DIRECTORY api
+
+WRITE api/target.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/target",
+  "type": "string"
+}
+EOF
+
+WRITE api/upper-scheme.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/upper-scheme",
+  "$ref": "HTTPS://example.com/schemas/target"
+}
+EOF
+
+WRITE api/upper-host.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/upper-host",
+  "$ref": "https://EXAMPLE.COM/schemas/target"
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api",
+      "baseUri": "https://example.com/schemas"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/target
+./explorer/public/api/target/%
+./explorer/public/api/target/%/dependents.metapack
+./explorer/public/api/target/%/metadata.metapack
+./explorer/public/api/upper-host
+./explorer/public/api/upper-host/%
+./explorer/public/api/upper-host/%/dependents.metapack
+./explorer/public/api/upper-host/%/metadata.metapack
+./explorer/public/api/upper-scheme
+./explorer/public/api/upper-scheme/%
+./explorer/public/api/upper-scheme/%/dependents.metapack
+./explorer/public/api/upper-scheme/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/target
+./schemas/api/target/%
+./schemas/api/target/%/blaze-exhaustive.metapack
+./schemas/api/target/%/blaze-fast.metapack
+./schemas/api/target/%/bundle-2020-12.metapack
+./schemas/api/target/%/bundle-openapi3.1.metapack
+./schemas/api/target/%/bundle-openapi3.2.metapack
+./schemas/api/target/%/bundle.metapack
+./schemas/api/target/%/data.metapack
+./schemas/api/target/%/dependencies.metapack
+./schemas/api/target/%/editor.metapack
+./schemas/api/target/%/health.metapack
+./schemas/api/target/%/locations.metapack
+./schemas/api/target/%/positions.metapack
+./schemas/api/target/%/stats.metapack
+./schemas/api/upper-host
+./schemas/api/upper-host/%
+./schemas/api/upper-host/%/blaze-exhaustive.metapack
+./schemas/api/upper-host/%/blaze-fast.metapack
+./schemas/api/upper-host/%/bundle-2020-12.metapack
+./schemas/api/upper-host/%/bundle-openapi3.1.metapack
+./schemas/api/upper-host/%/bundle-openapi3.2.metapack
+./schemas/api/upper-host/%/bundle.metapack
+./schemas/api/upper-host/%/data.metapack
+./schemas/api/upper-host/%/dependencies.metapack
+./schemas/api/upper-host/%/editor.metapack
+./schemas/api/upper-host/%/health.metapack
+./schemas/api/upper-host/%/locations.metapack
+./schemas/api/upper-host/%/positions.metapack
+./schemas/api/upper-host/%/stats.metapack
+./schemas/api/upper-scheme
+./schemas/api/upper-scheme/%
+./schemas/api/upper-scheme/%/blaze-exhaustive.metapack
+./schemas/api/upper-scheme/%/blaze-fast.metapack
+./schemas/api/upper-scheme/%/bundle-2020-12.metapack
+./schemas/api/upper-scheme/%/bundle-openapi3.1.metapack
+./schemas/api/upper-scheme/%/bundle-openapi3.2.metapack
+./schemas/api/upper-scheme/%/bundle.metapack
+./schemas/api/upper-scheme/%/data.metapack
+./schemas/api/upper-scheme/%/dependencies.metapack
+./schemas/api/upper-scheme/%/editor.metapack
+./schemas/api/upper-scheme/%/health.metapack
+./schemas/api/upper-scheme/%/locations.metapack
+./schemas/api/upper-scheme/%/positions.metapack
+./schemas/api/upper-scheme/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt
