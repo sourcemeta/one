@@ -377,6 +377,23 @@ served_dialect(const sourcemeta::one::Configuration::Collection &collection,
   return rebase(collection, normalise_identifier(raw), server, location);
 }
 
+// The same for a dialect a schema names below its root. Such a value has to
+// come out absolute, as the specifications do not admit a relative one however
+// it would resolve, so it is carried into served form rather than measured
+// against the document the way a reference is
+static auto
+normalise_dialect(const sourcemeta::one::Configuration::Collection &collection,
+                  const std::filesystem::path &location,
+                  const sourcemeta::core::JSON::String &identity,
+                  sourcemeta::core::JSON &schema,
+                  const sourcemeta::core::JSON::String &declared,
+                  const sourcemeta::core::URI &server,
+                  const std::vector<std::string> &served_entries) -> void {
+  schema.assign("$schema", sourcemeta::core::JSON{served_dialect(
+                               collection, location, identity, declared, server,
+                               served_entries)});
+}
+
 static auto
 normalise_ref(const sourcemeta::one::Configuration::Collection &collection,
               const sourcemeta::core::URI &base, sourcemeta::core::JSON &schema,
@@ -815,9 +832,23 @@ auto Resolver::operator()(
   /////////////////////////////////////////////////////////////////////////////
 
   const sourcemeta::core::SchemaResolver subresolver{
-      [this](
+      [this, &view](
           const auto subidentifier) -> std::optional<sourcemeta::core::JSON> {
-        return this->operator()(subidentifier);
+        auto held{this->operator()(subidentifier)};
+        if (held.has_value()) {
+          return held;
+        }
+
+        // A dialect a schema names below its root reaches here as the document
+        // wrote it, nothing having carried it into served form the way the
+        // root's own was carried at registration, so it is measured against
+        // the collection's base the way an identifier is. Asked second, so
+        // that whatever this catalog already answers for is answered as it
+        // was, and measured rather than routed, as routing a name this far
+        // along would follow a chain of it that registration stops at
+        return this->operator()(
+            rebase(*view->collection, normalise_identifier(subidentifier),
+                   this->server_uri_, view->collection_location.string()));
       }};
 
   const sourcemeta::core::SchemaFrame frame{
@@ -831,11 +862,24 @@ auto Resolver::operator()(
 
   const auto ref_hash{schema.as_object().hash("$ref")};
   const auto dynamic_ref_hash{schema.as_object().hash("$dynamicRef")};
-  frame.for_each_subschema([this, &schema, &view, ref_hash,
-                            dynamic_ref_hash](const auto &location) -> void {
+  const auto dialect_hash{schema.as_object().hash("$schema")};
+  frame.for_each_subschema([this, &schema, &view, ref_hash, dynamic_ref_hash,
+                            dialect_hash](const auto &location) -> void {
     auto &subschema{sourcemeta::core::get(schema, location.pointer)};
     if (!subschema.is_object()) {
       return;
+    }
+
+    // What the root names is written from what resolution already settled, so
+    // only a dialect named below it is still as the document wrote it
+    if (!location.pointer.empty()) {
+      const auto maybe_dialect{subschema.try_at("$schema", dialect_hash)};
+      if (maybe_dialect != nullptr && maybe_dialect->is_string()) {
+        normalise_dialect(*view->collection, view->collection_location,
+                          std::string{location.base}, subschema,
+                          maybe_dialect->to_string(), this->server_uri_,
+                          this->served_entries_);
+      }
     }
 
     const auto maybe_ref{subschema.try_at("$ref", ref_hash)};
@@ -1204,9 +1248,19 @@ auto Resolver::openapi(const std::string_view raw_identifier,
   }
 
   const sourcemeta::core::SchemaResolver subresolver{
-      [this, &callback](
+      [this, &view, &callback](
           const auto subidentifier) -> std::optional<sourcemeta::core::JSON> {
-        return this->operator()(subidentifier, callback);
+        auto held{this->operator()(subidentifier, callback)};
+        if (held.has_value()) {
+          return held;
+        }
+
+        // The same for a Schema Object of a description, every one of which
+        // names whatever dialect it names the way the document wrote it
+        return this->operator()(
+            rebase(*view->collection, normalise_identifier(subidentifier),
+                   this->server_uri_, view->collection_location.string()),
+            callback);
       }};
 
   /////////////////////////////////////////////////////////////////////////////
@@ -1305,12 +1359,23 @@ auto Resolver::openapi(const std::string_view raw_identifier,
 
   const auto ref_hash{document.as_object().hash("$ref")};
   const auto dynamic_ref_hash{document.as_object().hash("$dynamicRef")};
+  const auto dialect_hash{document.as_object().hash("$schema")};
   frame.schemas().for_each_subschema(
-      [this, &collection, &document, ref_hash,
-       dynamic_ref_hash](const auto &location) -> void {
+      [this, &collection, &view, &document, ref_hash, dynamic_ref_hash,
+       dialect_hash](const auto &location) -> void {
         auto &subschema{sourcemeta::core::get(document, location.pointer)};
         if (!subschema.is_object()) {
           return;
+        }
+
+        // No Schema Object of a description is the document's own root, so
+        // every dialect one names is still as the document wrote it
+        const auto maybe_dialect{subschema.try_at("$schema", dialect_hash)};
+        if (maybe_dialect != nullptr && maybe_dialect->is_string()) {
+          normalise_dialect(collection, view->collection_location,
+                            std::string{location.base}, subschema,
+                            maybe_dialect->to_string(), this->server_uri_,
+                            this->served_entries_);
         }
 
         const auto maybe_ref{subschema.try_at("$ref", ref_hash)};
@@ -1531,6 +1596,7 @@ auto Resolver::add(const std::filesystem::path &collection_relative_path,
               .vocabularies = declares_vocabularies,
               .original_identifier = identifier,
               .collection = &collection,
+              .collection_location = collection_relative_path,
               .kind = LeafKind::Schema})};
     lock.unlock();
     if (!result.second && result.first->second.path != path) {
@@ -1603,6 +1669,7 @@ auto Resolver::add_openapi(
             .vocabularies = false,
             .original_identifier = identity.current,
             .collection = &collection,
+            .collection_location = collection_relative_path,
             .kind = LeafKind::OpenAPI})};
   lock.unlock();
   if (!result.second && result.first->second.path != path) {

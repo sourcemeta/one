@@ -94,6 +94,9 @@ public:
     bool vocabularies{false};
     sourcemeta::core::JSON::String original_identifier{};
     const Configuration::Collection *collection{nullptr};
+    // The path prefix this instance serves the collection at, which is what a
+    // dialect named below the root of this leaf has to be carried into
+    std::filesystem::path collection_location{};
     // What this entry holds, which decides what the build writes for it
     LeafKind kind{LeafKind::Schema};
   };
