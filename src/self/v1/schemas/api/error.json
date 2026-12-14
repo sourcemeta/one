@@ -226,7 +226,7 @@
           "const": "A reference in the supplied schema could not be resolved"
         },
         "reference": {
-          "description": "The reference that could not be resolved, after resolution against whatever base it sits under and with the scheme and the host folded to lower case, so it need not read as the caller spelled it. Absent where this could not place it in what they sent, which is the case for one that resolves against the dynamic scope rather than the document. Nothing in it is taken from what this instance holds",
+          "description": "The reference that could not be resolved. One written to reach another schema is named as resolving it left it, against whatever base it sits under and with the scheme and the host folded to lower case, so it need not read as the caller spelled it. One that names a dialect is given exactly as written, since placing that one is a matter of reading the document rather than framing it. Absent where neither reading finds it in what they sent. Nothing in it is taken from what this instance holds",
           "type": "string"
         },
         "schemaLocation": {

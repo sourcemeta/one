@@ -560,9 +560,11 @@ public:
             send_response(error.status(), callback_request, callback_response,
                           problem.str(), Encoding::Identity);
           } catch (const sourcemeta::blaze::EvaluationError &exception) {
-            // Evaluation runs out of a resource only on what the request
-            // brought to it, so nothing here is this instance failing at its
-            // own job, and nothing about it answers differently on a retry
+            // Evaluation runs out of a resource on how the schema and the
+            // instance meet, which an instance nested deeply enough reaches
+            // against a schema that terminates. That is not this instance
+            // failing at its own job, and nothing about it answers
+            // differently on a retry
             json_error(callback_request, callback_response,
                        sourcemeta::core::HTTP_STATUS_UNPROCESSABLE_CONTENT,
                        "urn:sourcemeta:one:schema-evaluation-exhausted",
