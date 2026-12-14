@@ -69,6 +69,8 @@ jsonpath "$.result.content" count == 1
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.structuredContent.valid" == true
 variable "text" jsonpath "$.valid" == true
+jsonpath "$.result.structuredContent.annotations" not exists
+variable "text" jsonpath "$.annotations" not exists
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -213,6 +215,34 @@ jsonpath "$.id" == 902
 jsonpath "$.result.isError" == false
 jsonpath "$.result.structuredContent.valid" == true
 variable "text" jsonpath "$.valid" == true
+jsonpath "$.result.structuredContent.annotations" count == 3
+variable "text" jsonpath "$.annotations" count == 3
+jsonpath "$.result.structuredContent.annotations[0].keywordLocation" == "/description"
+variable "text" jsonpath "$.annotations[0].keywordLocation" == "/description"
+jsonpath "$.result.structuredContent.annotations[0].absoluteKeywordLocation" == "{{base}}/test/object#/description"
+variable "text" jsonpath "$.annotations[0].absoluteKeywordLocation" == "{{base}}/test/object#/description"
+jsonpath "$.result.structuredContent.annotations[0].instanceLocation" == ""
+variable "text" jsonpath "$.annotations[0].instanceLocation" == ""
+jsonpath "$.result.structuredContent.annotations[0].annotation" == "An Object Example"
+variable "text" jsonpath "$.annotations[0].annotation" == "An Object Example"
+jsonpath "$.result.structuredContent.annotations[1].keywordLocation" == "/examples"
+variable "text" jsonpath "$.annotations[1].keywordLocation" == "/examples"
+jsonpath "$.result.structuredContent.annotations[1].absoluteKeywordLocation" == "{{base}}/test/object#/examples"
+variable "text" jsonpath "$.annotations[1].absoluteKeywordLocation" == "{{base}}/test/object#/examples"
+jsonpath "$.result.structuredContent.annotations[1].instanceLocation" == ""
+variable "text" jsonpath "$.annotations[1].instanceLocation" == ""
+jsonpath "$.result.structuredContent.annotations[1].annotation" count == 1
+variable "text" jsonpath "$.annotations[1].annotation" count == 1
+jsonpath "$.result.structuredContent.annotations[1].annotation[0]" isEmpty
+variable "text" jsonpath "$.annotations[1].annotation[0]" isEmpty
+jsonpath "$.result.structuredContent.annotations[2].keywordLocation" == "/title"
+variable "text" jsonpath "$.annotations[2].keywordLocation" == "/title"
+jsonpath "$.result.structuredContent.annotations[2].absoluteKeywordLocation" == "{{base}}/test/object#/title"
+variable "text" jsonpath "$.annotations[2].absoluteKeywordLocation" == "{{base}}/test/object#/title"
+jsonpath "$.result.structuredContent.annotations[2].instanceLocation" == ""
+variable "text" jsonpath "$.annotations[2].instanceLocation" == ""
+jsonpath "$.result.structuredContent.annotations[2].annotation" == "My Object"
+variable "text" jsonpath "$.annotations[2].annotation" == "My Object"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

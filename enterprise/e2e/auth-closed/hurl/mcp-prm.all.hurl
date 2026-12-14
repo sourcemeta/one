@@ -2,7 +2,10 @@
 # without also being told where one comes from. RFC 9728 publishes that at a
 # well-known location derived from the resource identifier, and this instance
 # declares a `jwt` policy over the MCP endpoint whose audience is that
-# identifier, so there is an authorization server it can honestly name.
+# identifier, so there is an authorization server it can honestly name. One of
+# those policies admits only a caller whose credential carries a scope, and
+# that value is published here too, so a client learns what to ask its provider
+# for rather than finding out by being refused.
 # https://datatracker.ietf.org/doc/html/rfc9728
 
 # The document is readable with no credential, on an instance where everything
@@ -21,6 +24,7 @@ document_schema: header "Link" regex "<([^>]+)>"
 {
   "resource": "{{base}}/self/v1/mcp",
   "authorization_servers": [ "https://keycloak:8443/realms/main" ],
+  "scopes_supported": [ "registry:read" ],
   "bearer_methods_supported": [ "header" ]
 }
 
@@ -71,6 +75,7 @@ credentialed_body: body
 {
   "resource": "{{base}}/self/v1/mcp",
   "authorization_servers": [ "https://keycloak:8443/realms/main" ],
+  "scopes_supported": [ "registry:read" ],
   "bearer_methods_supported": [ "header" ]
 }
 
@@ -94,6 +99,7 @@ stranger_body: body
 {
   "resource": "{{base}}/self/v1/mcp",
   "authorization_servers": [ "https://keycloak:8443/realms/main" ],
+  "scopes_supported": [ "registry:read" ],
   "bearer_methods_supported": [ "header" ]
 }
 
@@ -228,6 +234,7 @@ slash_body: body
 {
   "resource": "{{base}}/self/v1/mcp",
   "authorization_servers": [ "https://keycloak:8443/realms/main" ],
+  "scopes_supported": [ "registry:read" ],
   "bearer_methods_supported": [ "header" ]
 }
 

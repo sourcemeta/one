@@ -29,6 +29,17 @@
     },
     {
       "type": "jwt",
+      "name": "mcp-claims",
+      "paths": [ "/self/v1/mcp" ],
+      "issuer": "https://keycloak:8443/realms/main",
+      "audience": "https://registry:8000/self/v1/mcp",
+      "algorithms": [ "RS256" ],
+      "claims": {
+        "scope": [ "registry:read" ]
+      }
+    },
+    {
+      "type": "jwt",
       "name": "machine",
       "paths": [ "/" ],
       "issuer": "https://keycloak:8443/realms/main",
