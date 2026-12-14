@@ -61,7 +61,28 @@ header "X-Frame-Options" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 header "ETag" exists
 header "Last-Modified" exists
-jsonpath "$.entries" count >= 1
+jsonpath "$.title" == "Self"
+jsonpath "$.description" == "The schemas that define the current version of this instance"
+jsonpath "$.email" == "hello@sourcemeta.com"
+jsonpath "$.github" == "sourcemeta/one"
+jsonpath "$.website" == "https://www.sourcemeta.com"
+jsonpath "$.health" == 100
+jsonpath "$.resources.schema" == 73
+jsonpath "$.resources.openapi" == 0
+jsonpath "$.private" == false
+jsonpath "$.path" == "/self"
+jsonpath "$.url" == "http://localhost:8000/self"
+jsonpath "$.breadcrumb" count == 1
+jsonpath "$.breadcrumb[0].name" == "self"
+jsonpath "$.breadcrumb[0].path" == "/self/"
+jsonpath "$.entries" count == 1
+jsonpath "$.entries[0].name" == "v1"
+jsonpath "$.entries[0].type" == "directory"
+jsonpath "$.entries[0].health" == 100
+jsonpath "$.entries[0].resources.schema" == 73
+jsonpath "$.entries[0].resources.openapi" == 0
+jsonpath "$.entries[0].private" == false
+jsonpath "$.entries[0].path" == "/self/v1/"
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

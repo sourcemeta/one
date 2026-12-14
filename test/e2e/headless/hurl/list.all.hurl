@@ -28,6 +28,9 @@ jsonpath "$.entries[0].name" == "self"
 jsonpath "$.entries[0].private" == false
 jsonpath "$.entries[0].title" == "Self"
 jsonpath "$.entries[0].description" == "The schemas that define the current version of this instance"
+jsonpath "$.entries[0].email" == "hello@sourcemeta.com"
+jsonpath "$.entries[0].github" == "sourcemeta/one"
+jsonpath "$.entries[0].website" == "https://www.sourcemeta.com"
 jsonpath "$.entries[0].type" == "directory"
 jsonpath "$.entries[0].health" == 100
 jsonpath "$.entries[0].resources.schema" == 73
@@ -173,6 +176,9 @@ jsonpath "$.entries[0].name" == "self"
 jsonpath "$.entries[0].private" == false
 jsonpath "$.entries[0].title" == "Self"
 jsonpath "$.entries[0].description" == "The schemas that define the current version of this instance"
+jsonpath "$.entries[0].email" == "hello@sourcemeta.com"
+jsonpath "$.entries[0].github" == "sourcemeta/one"
+jsonpath "$.entries[0].website" == "https://www.sourcemeta.com"
 jsonpath "$.entries[0].type" == "directory"
 jsonpath "$.entries[0].health" == 100
 jsonpath "$.entries[0].resources.schema" == 73

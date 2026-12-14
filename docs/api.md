@@ -270,7 +270,7 @@ GET /self/v1/api/metadata/{path}
     | `/dependencies` | Integer | Yes | The number of references the resource makes to other resources, directly and indirectly |
     | `/bytes` | Integer | Yes | The bytes that the resource occupies |
     | `/bytesBundled` | Integer | Yes | The bytes that the resource occupies when bundled |
-    | `/alert` | String / Null | No | The human readable alert message for the collection, if any. The web explorer renders this as Markdown |
+    | `/alert` | String / Null | Yes | The human readable alert message for the collection, or `null` where the collection declares none. The web explorer renders this as Markdown |
     | `/title` | String | No | The title of the resource, if any |
     | `/description` | String | No | The description of the resource, if any. The web explorer renders this as Markdown |
     | `/examples` | Array | Yes | Up to 10 of the schema examples, if any. Always empty for an OpenAPI description |
