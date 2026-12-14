@@ -1436,6 +1436,37 @@ TEST(no_base_anonymous) {
   })JSON");
 }
 
+// A document that carries the dialect it names keeps the name it wrote, which
+// is the only name the resource it names answers to wherever it is served
+TEST(no_base_embedded_dialect) {
+  sourcemeta::one::Resolver resolver{shared_configuration()};
+
+  RESOLVER_ADD(resolver, "no-base", "embedded-dialect.json",
+               "http://localhost:8000/embedded-dialect",
+               "http://localhost:8000/no-base/embedded-dialect",
+               R"JSON({
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "http://localhost:8000/no-base/embedded-dialect",
+    "$defs": {
+      "dialect": {
+        "$id": "http://localhost:8000/carried-dialect",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$vocabulary": {
+          "https://json-schema.org/draft/2020-12/vocab/core": true,
+          "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+          "https://json-schema.org/draft/2020-12/vocab/validation": true
+        },
+        "$dynamicAnchor": "meta"
+      },
+      "subject": {
+        "$id": "http://localhost:8000/subject",
+        "$schema": "http://localhost:8000/carried-dialect",
+        "type": "string"
+      }
+    }
+  })JSON");
+}
+
 TEST(path_url_with_id) {
   sourcemeta::one::Configuration configuration;
   configuration.url = "http://localhost:8000/v1/catalog";

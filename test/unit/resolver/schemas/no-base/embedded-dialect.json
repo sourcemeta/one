@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "http://localhost:8000/embedded-dialect",
+  "$defs": {
+    "dialect": {
+      "$id": "http://localhost:8000/carried-dialect",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$vocabulary": {
+        "https://json-schema.org/draft/2020-12/vocab/core": true,
+        "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+        "https://json-schema.org/draft/2020-12/vocab/validation": true
+      },
+      "$dynamicAnchor": "meta"
+    },
+    "subject": {
+      "$id": "http://localhost:8000/subject",
+      "$schema": "http://localhost:8000/carried-dialect",
+      "type": "string"
+    }
+  }
+}
