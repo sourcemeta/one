@@ -898,7 +898,7 @@ jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/cal
 jsonpath "$.result.resources[41].name" == "Sourcemeta One Metadata RPC Output"
 jsonpath "$.result.resources[41].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[41].size" == 997
+jsonpath "$.result.resources[41].size" == 1043
 jsonpath "$.result.resources[41].annotations.priority" == 0.0
 jsonpath "$.result.resources[42].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
 jsonpath "$.result.resources[42].name" == "Sourcemeta One Positions RPC Input"
@@ -1399,7 +1399,7 @@ jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/cal
 jsonpath "$.result.resources[41].name" == "Sourcemeta One Metadata RPC Output"
 jsonpath "$.result.resources[41].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[41].size" == 997
+jsonpath "$.result.resources[41].size" == 1043
 jsonpath "$.result.resources[41].annotations.priority" == 0.0
 jsonpath "$.result.resources[42].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
 jsonpath "$.result.resources[42].name" == "Sourcemeta One Positions RPC Input"

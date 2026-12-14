@@ -13,6 +13,8 @@
       "conformsTo": "https://json-schema.org/draft/2020-12/schema",
       "dialect": "https://json-schema.org/draft/2020-12/schema",
       "health": 100,
+      "dependencies": 0,
+      "alert": null,
       "priority": 100,
       "private": false,
       "metaschema": false,

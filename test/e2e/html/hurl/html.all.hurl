@@ -133,6 +133,8 @@ xpath "count(//link[@rel='stylesheet' and not(contains(@href, '?v='))])" == 0
 xpath "boolean(//h6[contains(text(), 'Special directories')])" == true
 xpath "boolean(//h6[contains(text(), 'Special directories')]/following-sibling::table[1]//a[@href='/self/'])" == true
 xpath "count(//h6[contains(text(), 'Special directories')]/preceding-sibling::table//a[@href='/self/'])" == 0
+xpath "boolean(//tr[.//a[@href='/test/']]//img[@src='https://github.com/sourcemeta.png?size=80'])" == true
+xpath "boolean(//tr[.//a[@href='/self/']]//i[contains(@class, 'bi-folder-fill')])" == true
 header "Access-Control-Allow-Origin" not exists
 
 # This is a Safari Accept header
@@ -336,6 +338,7 @@ header "Vary" == "Accept, Accept-Encoding"
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 xpath "count(//script[not(contains(@src, '?v='))])" == 0
 xpath "count(//link[@rel='stylesheet' and not(contains(@href, '?v='))])" == 0
+xpath "boolean(//img[@src='https://github.com/sourcemeta.png?size=200'][contains(@class, 'img-thumbnail')])" == true
 header "Access-Control-Allow-Origin" not exists
 
 GET {{base}}/test/foobar/sourcemeta:one/not-found

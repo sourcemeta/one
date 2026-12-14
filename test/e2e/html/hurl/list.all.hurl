@@ -28,6 +28,9 @@ jsonpath "$.entries[0].name" == "self"
 jsonpath "$.entries[0].private" == false
 jsonpath "$.entries[0].title" == "Self"
 jsonpath "$.entries[0].description" == "The schemas that define the current version of this instance"
+jsonpath "$.entries[0].email" == "hello@sourcemeta.com"
+jsonpath "$.entries[0].github" == "sourcemeta/one"
+jsonpath "$.entries[0].website" == "https://www.sourcemeta.com"
 jsonpath "$.entries[0].type" == "directory"
 jsonpath "$.entries[0].health" == 100
 jsonpath "$.entries[0].resources.schema" == 73
@@ -37,6 +40,7 @@ jsonpath "$.entries[1].name" == "test"
 jsonpath "$.entries[1].private" == false
 jsonpath "$.entries[1].title" == "Test"
 jsonpath "$.entries[1].description" == "A directory full of testing schemas"
+jsonpath "$.entries[1].github" == "sourcemeta"
 jsonpath "$.entries[1].type" == "directory"
 jsonpath "$.entries[1].health" == 25
 jsonpath "$.entries[1].resources.schema" == 57
@@ -83,6 +87,7 @@ jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.breadcrumb[0].path" == "/test/"
 jsonpath "$.description" == "A directory full of testing schemas"
 jsonpath "$.title" == "Test"
+jsonpath "$.github" == "sourcemeta"
 jsonpath "$.resources.schema" == 57
 jsonpath "$.resources.openapi" == 2
 jsonpath "$.health" == 25

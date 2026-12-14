@@ -615,7 +615,7 @@ jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/api/catalog-e
 jsonpath "$.result.resources[39].name" == "Sourcemeta One Catalog Entry"
 jsonpath "$.result.resources[39].description" == "The metadata that every entry of the catalog carries, whatever kind of entry it is"
 jsonpath "$.result.resources[39].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[39].size" == 2996
+jsonpath "$.result.resources[39].size" == 3075
 jsonpath "$.result.resources[39].annotations.priority" == 0.0
 jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/api/dependencies/response"
 jsonpath "$.result.resources[40].name" == "Sourcemeta One Dependencies API Response"
@@ -663,7 +663,7 @@ jsonpath "$.result.resources[47].uri" == "{{base}}/self/v1/schemas/api/metadata/
 jsonpath "$.result.resources[47].name" == "Sourcemeta One Metadata API Response"
 jsonpath "$.result.resources[47].description" == "The response format for the resource metadata API endpoint"
 jsonpath "$.result.resources[47].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[47].size" == 2484
+jsonpath "$.result.resources[47].size" == 2551
 jsonpath "$.result.resources[47].annotations.priority" == 0.0
 jsonpath "$.result.resources[48].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
 jsonpath "$.result.resources[48].name" == "Sourcemeta One Playground Schema Trace API Request"
@@ -976,7 +976,7 @@ jsonpath "$.result.resources[41].uri" == "{{base}}/self/v1/schemas/mcp/tools/cal
 jsonpath "$.result.resources[41].name" == "Sourcemeta One Metadata RPC Output"
 jsonpath "$.result.resources[41].description" == "Get metadata information about a resource in the catalog, whether it is a JSON Schema or an OpenAPI description"
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[41].size" == 997
+jsonpath "$.result.resources[41].size" == 1043
 jsonpath "$.result.resources[41].annotations.priority" == 0.0
 jsonpath "$.result.resources[42].uri" == "{{base}}/self/v1/schemas/mcp/tools/call/get-positions/request"
 jsonpath "$.result.resources[42].name" == "Sourcemeta One Positions RPC Input"
@@ -1578,7 +1578,7 @@ jsonpath "$.result.resources[39].uri" == "{{base}}/self/v1/schemas/api/catalog-e
 jsonpath "$.result.resources[39].name" == "Sourcemeta One Catalog Entry"
 jsonpath "$.result.resources[39].description" == "The metadata that every entry of the catalog carries, whatever kind of entry it is"
 jsonpath "$.result.resources[39].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[39].size" == 2996
+jsonpath "$.result.resources[39].size" == 3075
 jsonpath "$.result.resources[39].annotations.priority" == 0.0
 jsonpath "$.result.resources[40].uri" == "{{base}}/self/v1/schemas/api/dependencies/response"
 jsonpath "$.result.resources[40].name" == "Sourcemeta One Dependencies API Response"
@@ -1626,7 +1626,7 @@ jsonpath "$.result.resources[47].uri" == "{{base}}/self/v1/schemas/api/metadata/
 jsonpath "$.result.resources[47].name" == "Sourcemeta One Metadata API Response"
 jsonpath "$.result.resources[47].description" == "The response format for the resource metadata API endpoint"
 jsonpath "$.result.resources[47].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[47].size" == 2484
+jsonpath "$.result.resources[47].size" == 2551
 jsonpath "$.result.resources[47].annotations.priority" == 0.0
 jsonpath "$.result.resources[48].uri" == "{{base}}/self/v1/schemas/api/playground/schemas/trace/request"
 jsonpath "$.result.resources[48].name" == "Sourcemeta One Playground Schema Trace API Request"

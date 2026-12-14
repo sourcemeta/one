@@ -12,6 +12,7 @@
     "test": {
       "title": "Test",
       "description": "A directory full of testing schemas",
+      "github": "sourcemeta",
       "contents": {
         "extension": {
           "baseUri": "https://example.com/extension",
