@@ -1,7 +1,7 @@
-// A document can carry the very dialect it names, holding it as a schema
-// resource of its own. What such a name reaches travels with it wherever it
-// is served, so carrying the name into served form would part it from the
-// resource it names and leave it reaching nothing.
+// A document can hold the very dialect it names, as a schema resource of its
+// own. Such a resource keeps the name it was given wherever the document is
+// served, so carrying the name into served form would part the two and leave
+// the dialect reaching nothing.
 
 MAKE DIRECTORY api
 
