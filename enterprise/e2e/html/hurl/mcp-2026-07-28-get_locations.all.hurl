@@ -1813,26 +1813,48 @@ jsonpath "$.result.structuredContent.dynamic" exists
 variable "text" jsonpath "$.dynamic" exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].type" == "schema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].type" == "schema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].type" == "subschema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/0'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].type" == "subschema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Any/oneOf/1'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].type" == "schema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].type" == "schema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].type" == "subschema"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].type" == "subschema"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components/schemas/Dog/properties/name/allOf/0'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry'].type" == "openapi"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry'].defaultDialect" == "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components'].type" == "components"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components'].type" == "components"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/components'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/components'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/info'].type" == "info"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/info'].type" == "info"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/info'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/info'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths'].type" == "paths"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths'].type" == "paths"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].type" == "path-item"
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].type" == "path-item"
+jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].defaultDialect" not exists
+variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/paths/~1pets'].defaultDialect" not exists
 jsonpath "$.result.structuredContent.static['{{base}}/test/openapi-split-entry#/openapi']" not exists
 variable "text" jsonpath "$.static['{{base}}/test/openapi-split-entry#/openapi']" not exists
 jsonpath "$.result.resultType" == "complete"
