@@ -559,6 +559,14 @@ public:
             sourcemeta::core::prettify(payload, problem);
             send_response(error.status(), callback_request, callback_response,
                           problem.str(), Encoding::Identity);
+          } catch (const sourcemeta::blaze::EvaluationError &exception) {
+            // Evaluation runs out of a resource only on what the request
+            // brought to it, so nothing here is this instance failing at its
+            // own job, and nothing about it answers differently on a retry
+            json_error(callback_request, callback_response,
+                       sourcemeta::core::HTTP_STATUS_UNPROCESSABLE_CONTENT,
+                       "urn:sourcemeta:one:schema-evaluation-exhausted",
+                       exception.what(), error_schema, "*");
           } catch (const std::exception &exception) {
             json_error(callback_request, callback_response,
                        sourcemeta::core::HTTP_STATUS_INTERNAL_SERVER_ERROR,

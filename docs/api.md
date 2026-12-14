@@ -781,6 +781,10 @@ Format](https://json-schema.org/draft/2020-12/json-schema-core#name-output-struc
 
     The `Expect` header carries an expectation other than `100-continue`. See [RFC 9110 §10.1.1](https://datatracker.ietf.org/doc/html/rfc9110#section-10.1.1).
 
+=== "422"
+
+    Evaluating the instance against the schema ran out of a resource before reaching a verdict, which happens where the schema recurses without end or carries a [`pattern`](https://www.learnjsonschema.com/2020-12/validation/pattern/) that cannot be matched in reasonable time.
+
 ### Trace
 
 *This endpoint takes a JSON instance as a request body and evaluates it against
@@ -842,6 +846,10 @@ insight into the validation engine's behavior and logic flow.
 === "417"
 
     The `Expect` header carries an expectation other than `100-continue`. See [RFC 9110 §10.1.1](https://datatracker.ietf.org/doc/html/rfc9110#section-10.1.1).
+
+=== "422"
+
+    Evaluating the instance against the schema ran out of a resource before reaching a verdict, which happens where the schema recurses without end or carries a [`pattern`](https://www.learnjsonschema.com/2020-12/validation/pattern/) that cannot be matched in reasonable time.
 
 ### RDF
 
@@ -1117,7 +1125,7 @@ ingested into the catalog the normal way.
 
 === "422"
 
-    The schema is too complex to compile.
+    The schema is too complex to compile, or evaluating the instance against it ran out of a resource before reaching a verdict, which happens where the schema recurses without end or carries a [`pattern`](https://www.learnjsonschema.com/2020-12/validation/pattern/) that cannot be matched in reasonable time.
 
 ## Model Context Protocol
 

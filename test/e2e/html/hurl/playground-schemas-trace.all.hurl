@@ -3712,3 +3712,266 @@ Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
 header "Vary" not exists
 header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
 jsonpath "$.valid" == true
+
+# A reference that resolves against the dynamic scope is not placed by reading
+# the document, so a refusal over one names the fault without naming where it
+# sits. The pair that locates a reference is absent together or not at all,
+# and this is the shape that reaches the absent half
+POST {{base}}/self/v1/api/playground/schemas/trace
+Content-Type: application/json
+```
+{
+  "instance": {},
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "$recursiveRef": "https://example.com/not-a-schema"
+  }
+}
+```
+HTTP 400
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.type" == "urn:sourcemeta:one:unresolvable-reference"
+jsonpath "$.title" == "Bad Request"
+jsonpath "$.status" == 400
+jsonpath "$.detail" == "A reference in the supplied schema could not be resolved"
+jsonpath "$.reference" not exists
+jsonpath "$.schemaLocation" not exists
+
+# The answer above is described by a schema this instance serves, so it
+# validates against the very schema its Link header names
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+# A reference is named as resolving it left it rather than as it was spelled,
+# so one written against the base it sits under is answered in full
+POST {{base}}/self/v1/api/playground/schemas/trace
+Content-Type: application/json
+```
+{
+  "instance": {},
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.com/subject",
+    "$ref": "sibling"
+  }
+}
+```
+HTTP 400
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.type" == "urn:sourcemeta:one:unresolvable-reference"
+jsonpath "$.title" == "Bad Request"
+jsonpath "$.status" == 400
+jsonpath "$.detail" == "A reference in the supplied schema could not be resolved"
+jsonpath "$.reference" == "https://example.com/sibling"
+jsonpath "$.schemaLocation" == "/$ref"
+
+# The answer above is described by a schema this instance serves, so it
+# validates against the very schema its Link header names
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+# The scheme and the host are case-insensitive and the path is not, so a
+# reference spelled in capitals is answered folded down to where it reaches
+# while the rest of it stands as written
+POST {{base}}/self/v1/api/playground/schemas/trace
+Content-Type: application/json
+```
+{
+  "instance": {},
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$ref": "HTTPS://EXAMPLE.COM/Not-A-Schema"
+  }
+}
+```
+HTTP 400
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.type" == "urn:sourcemeta:one:unresolvable-reference"
+jsonpath "$.title" == "Bad Request"
+jsonpath "$.status" == 400
+jsonpath "$.detail" == "A reference in the supplied schema could not be resolved"
+jsonpath "$.reference" == "https://example.com/Not-A-Schema"
+jsonpath "$.schemaLocation" == "/$ref"
+
+# The answer above is described by a schema this instance serves, so it
+# validates against the very schema its Link header names
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+# A schema that sends evaluation around forever runs the request out of a
+# resource rather than breaking this instance, so it is refused as something
+# that cannot be processed instead of reported as a fault of its own. Nothing
+# about the answer would differ on a retry, which is what rules out a 5xx
+POST {{base}}/self/v1/api/playground/schemas/trace
+Content-Type: application/json
+```
+{
+  "instance": {},
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "$recursiveRef": "#"
+  }
+}
+```
+HTTP 422
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.type" == "urn:sourcemeta:one:schema-evaluation-exhausted"
+jsonpath "$.title" == "Unprocessable Content"
+jsonpath "$.status" == 422
+jsonpath "$.detail" == "The evaluation path depth limit was reached likely due to infinite recursion"
+
+# The answer above is described by a schema this instance serves, so it
+# validates against the very schema its Link header names
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true
+
+# The other way evaluation runs out is a pattern that cannot be matched in
+# reasonable time, which a caller can hand over as readily as the recursion
+# above and which is answered the same way
+POST {{base}}/self/v1/api/playground/schemas/trace
+Content-Type: application/json
+```
+{
+  "instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "pattern": "^(a+)+$"
+  }
+}
+```
+HTTP 422
+Cache-Control: no-store
+Content-Type: application/problem+json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/error>; rel="describedby"
+[Captures]
+last_response: body
+schema_path: header "Link" regex "<([^>]+)>"
+[Asserts]
+header "Vary" not exists
+header "Referrer-Policy" not exists
+header "Content-Security-Policy" not exists
+header "X-Frame-Options" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.type" == "urn:sourcemeta:one:schema-evaluation-exhausted"
+jsonpath "$.title" == "Unprocessable Content"
+jsonpath "$.status" == 422
+jsonpath "$.detail" == "The regular expression exhausted a matching resource without reaching a verdict"
+
+# The answer above is described by a schema this instance serves, so it
+# validates against the very schema its Link header names
+POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
+```
+{{last_response}}
+```
+HTTP 200
+Cache-Control: no-store
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Link, ETag
+Link: </self/v1/schemas/api/schemas/evaluate/response>; rel="describedby"
+[Asserts]
+header "Vary" not exists
+header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9] GMT$/
+jsonpath "$.valid" == true

@@ -87,7 +87,7 @@ jsonpath "$.result.resources[9].uri" == "{{base}}/self/v1/schemas/api/error"
 jsonpath "$.result.resources[9].name" == "Sourcemeta One API Error"
 jsonpath "$.result.resources[9].description" == "The error response format returned by the Sourcemeta One API endpoints"
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[9].size" == 13798
+jsonpath "$.result.resources[9].size" == 14852
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
 jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/api/health/response"
 jsonpath "$.result.resources[10].name" == "Sourcemeta One Health API Response"
@@ -618,7 +618,7 @@ jsonpath "$.result.resources[13].uri" == "{{base}}/self/v1/schemas/api/error"
 jsonpath "$.result.resources[13].name" == "Sourcemeta One API Error"
 jsonpath "$.result.resources[13].description" == "The error response format returned by the Sourcemeta One API endpoints"
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[13].size" == 13798
+jsonpath "$.result.resources[13].size" == 14852
 jsonpath "$.result.resources[13].annotations.priority" == 0.0
 jsonpath "$.result.resources[14].uri" == "{{base}}/self/v1/schemas/api/health/response"
 jsonpath "$.result.resources[14].name" == "Sourcemeta One Health API Response"
@@ -1124,7 +1124,7 @@ jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/api/error"
 jsonpath "$.result.resources[10].name" == "Sourcemeta One API Error"
 jsonpath "$.result.resources[10].description" == "The error response format returned by the Sourcemeta One API endpoints"
 jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[10].size" == 13798
+jsonpath "$.result.resources[10].size" == 14852
 jsonpath "$.result.resources[10].annotations.priority" == 0.0
 jsonpath "$.result.resources[11].uri" == "{{base}}/self/v1/schemas/api/health/response"
 jsonpath "$.result.resources[11].name" == "Sourcemeta One Health API Response"

@@ -226,7 +226,7 @@
           "const": "A reference in the supplied schema could not be resolved"
         },
         "reference": {
-          "description": "The reference that could not be resolved, as the caller wrote it in the supplied schema. Absent where this could not place it in what they sent, since nothing is named that they did not write",
+          "description": "The reference that could not be resolved, after resolution against whatever base it sits under and with the scheme and the host folded to lower case, so it need not read as the caller spelled it. Absent where this could not place it in what they sent, which is the case for one that resolves against the dynamic scope rather than the document. Nothing in it is taken from what this instance holds",
           "type": "string"
         },
         "schemaLocation": {
@@ -451,6 +451,29 @@
         "detail": {
           "description": "The raw Blaze exception message describing the schema-evaluation failure",
           "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [ "type", "title", "status", "detail" ],
+      "properties": {
+        "type": {
+          "const": "urn:sourcemeta:one:schema-evaluation-exhausted"
+        },
+        "title": {
+          "const": "Unprocessable Content"
+        },
+        "status": {
+          "const": 422
+        },
+        "detail": {
+          "description": "Which resource evaluation ran out of before it could reach a verdict. The set is closed, so a dependency that learns to run out of something else refuses to build until this says so too",
+          "enum": [
+            "The evaluation path depth limit was reached likely due to infinite recursion",
+            "The regular expression exhausted a matching resource without reaching a verdict"
+          ]
         }
       },
       "additionalProperties": false
