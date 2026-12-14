@@ -1,0 +1,111 @@
+// A dialect this catalog holds is named the way the collection writes it from
+// below the root of a schema too. What the root names was carried into served
+// form when the schema was registered, and nothing had carried what a schema
+// resource embedded in it names, so the two disagreed about the same dialect.
+
+MAKE DIRECTORY api
+
+WRITE api/custom.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true
+  },
+  "title": "Custom dialect"
+}
+EOF
+
+WRITE api/outer.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "http://localhost:8000/outer",
+  "$defs": {
+    "inner": {
+      "$id": "http://localhost:8000/inner",
+      "$schema": "http://localhost:8000/custom",
+      "type": "string"
+    }
+  }
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/custom
+./explorer/public/api/custom/%
+./explorer/public/api/custom/%/dependents.metapack
+./explorer/public/api/custom/%/metadata.metapack
+./explorer/public/api/outer
+./explorer/public/api/outer/%
+./explorer/public/api/outer/%/dependents.metapack
+./explorer/public/api/outer/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/custom
+./schemas/api/custom/%
+./schemas/api/custom/%/blaze-exhaustive.metapack
+./schemas/api/custom/%/blaze-fast.metapack
+./schemas/api/custom/%/bundle.metapack
+./schemas/api/custom/%/data.metapack
+./schemas/api/custom/%/dependencies.metapack
+./schemas/api/custom/%/editor.metapack
+./schemas/api/custom/%/health.metapack
+./schemas/api/custom/%/locations.metapack
+./schemas/api/custom/%/positions.metapack
+./schemas/api/custom/%/stats.metapack
+./schemas/api/outer
+./schemas/api/outer/%
+./schemas/api/outer/%/blaze-exhaustive.metapack
+./schemas/api/outer/%/blaze-fast.metapack
+./schemas/api/outer/%/bundle.metapack
+./schemas/api/outer/%/data.metapack
+./schemas/api/outer/%/dependencies.metapack
+./schemas/api/outer/%/editor.metapack
+./schemas/api/outer/%/health.metapack
+./schemas/api/outer/%/locations.metapack
+./schemas/api/outer/%/positions.metapack
+./schemas/api/outer/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt

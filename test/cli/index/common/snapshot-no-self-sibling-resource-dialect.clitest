@@ -1,0 +1,93 @@
+// A document can hold the very dialect it names, as a schema resource of its
+// own. Such a resource keeps the name it was given wherever the document is
+// served, so carrying the name into served form would part the two and leave
+// the dialect reaching nothing.
+
+MAKE DIRECTORY api
+
+WRITE api/outer.json UNTIL EOF
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "http://localhost:8000/outer",
+  "$defs": {
+    "custom": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$vocabulary": {
+        "https://json-schema.org/draft/2020-12/vocab/core": true,
+        "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+        "https://json-schema.org/draft/2020-12/vocab/validation": true
+      },
+      "$dynamicAnchor": "meta",
+      "$id": "http://localhost:8000/custom"
+    },
+    "inner": {
+      "$id": "http://localhost:8000/inner",
+      "$schema": "http://localhost:8000/custom",
+      "type": "string"
+    }
+  }
+}
+EOF
+
+WRITE one.json UNTIL EOF
+{
+  "url": "http://localhost:8000",
+  "html": false,
+  "contents": {
+    "api": {
+      "path": "./api"
+    }
+  }
+}
+EOF
+
+RUN --skip-banner one.json output STDIN /dev/null IN . INTO output.txt EXPECTING 0
+DROP LINES MATCHING '^2> (Writing output to:|Using configuration:|Detecting:|\([ 0-9]+%\) )' IN output.txt
+
+WRITE expected_output.txt UNTIL EOF
+EOF
+
+REPLACE $CWD WITH '[CWD]' IN output.txt
+COMPARE output.txt AGAINST expected_output.txt
+
+TREE output INTO manifest.txt
+DROP LINES MATCHING '^\./schemas/self(/.*)?$' IN manifest.txt
+DROP LINES MATCHING '^\./explorer/public/self(/.*)?$' IN manifest.txt
+
+WRITE expected.txt UNTIL EOF
+./authentication.bin
+./configuration.json
+./explorer
+./explorer/public
+./explorer/public/%
+./explorer/public/%/directory.metapack
+./explorer/public/%/login.metapack
+./explorer/public/%/mcp.metapack
+./explorer/public/%/search.metapack
+./explorer/public/api
+./explorer/public/api/%
+./explorer/public/api/%/directory.metapack
+./explorer/public/api/outer
+./explorer/public/api/outer/%
+./explorer/public/api/outer/%/dependents.metapack
+./explorer/public/api/outer/%/metadata.metapack
+./routes.bin
+./schemas
+./schemas/api
+./schemas/api/outer
+./schemas/api/outer/%
+./schemas/api/outer/%/blaze-exhaustive.metapack
+./schemas/api/outer/%/blaze-fast.metapack
+./schemas/api/outer/%/bundle.metapack
+./schemas/api/outer/%/data.metapack
+./schemas/api/outer/%/dependencies.metapack
+./schemas/api/outer/%/editor.metapack
+./schemas/api/outer/%/health.metapack
+./schemas/api/outer/%/locations.metapack
+./schemas/api/outer/%/positions.metapack
+./schemas/api/outer/%/stats.metapack
+./state.bin
+./version.json
+EOF
+
+COMPARE manifest.txt AGAINST expected.txt
