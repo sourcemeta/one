@@ -258,6 +258,10 @@ jsonpath "$.entries[1].name" == "secret"
 jsonpath "$.entries[1].type" == "schema"
 jsonpath "$.entries[1].path" == "/private/secret"
 jsonpath "$.entries[1].private" == true
+jsonpath "$.entries[2].name" == "vault-api"
+jsonpath "$.entries[2].type" == "openapi"
+jsonpath "$.entries[2].path" == "/private/vault-api"
+jsonpath "$.entries[2].private" == true
 
 POST {{base}}/self/v1/api/schemas/evaluate{{private_listing_schema}}
 ```
