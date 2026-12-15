@@ -649,6 +649,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -844,7 +849,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -2359,6 +2384,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -2446,7 +2476,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -2811,6 +2861,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3006,7 +3061,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3094,6 +3169,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3289,7 +3369,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3377,6 +3477,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3572,7 +3677,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -4515,6 +4640,11 @@ jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
 jsonpath "$.result.content[4].name" == "Split"
 jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -4710,7 +4840,27 @@ variable "text" jsonpath "$.entries[10].title" == "Split"
 jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
 variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

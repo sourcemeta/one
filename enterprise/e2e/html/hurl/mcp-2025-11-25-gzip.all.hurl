@@ -1156,6 +1156,12 @@ jsonpath "$.result.resources[9].description" == "Request from a client to list M
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[9].size" == 853
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
+jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/list/response"
+jsonpath "$.result.resources[10].name" == "Sourcemeta One MCP Tools List Response"
+jsonpath "$.result.resources[10].description" == "Sourcemeta One's list of MCP tools"
+jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[10].size" == 4809
+jsonpath "$.result.resources[10].annotations.priority" == 0.0
 jsonpath "$.result.nextCursor" not exists
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
@@ -1614,6 +1620,12 @@ jsonpath "$.result.resources[9].description" == "Request from a client to list M
 jsonpath "$.result.resources[9].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[9].size" == 853
 jsonpath "$.result.resources[9].annotations.priority" == 0.0
+jsonpath "$.result.resources[10].uri" == "{{base}}/self/v1/schemas/mcp/tools/list/response"
+jsonpath "$.result.resources[10].name" == "Sourcemeta One MCP Tools List Response"
+jsonpath "$.result.resources[10].description" == "Sourcemeta One's list of MCP tools"
+jsonpath "$.result.resources[10].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[10].size" == 4809
+jsonpath "$.result.resources[10].annotations.priority" == 0.0
 jsonpath "$.result.nextCursor" not exists
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
