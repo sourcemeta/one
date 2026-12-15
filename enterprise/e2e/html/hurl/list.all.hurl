@@ -19,7 +19,7 @@ header "Last-Modified" exists
 jsonpath "$.path" == "/"
 jsonpath "$.url" == "{{base}}"
 jsonpath "$.breadcrumb" count == 0
-jsonpath "$.resources.schema" == 157
+jsonpath "$.resources.schema" == 158
 jsonpath "$.resources.openapi" == 3
 jsonpath "$.health" == 63
 jsonpath "$.entries" count == 5
@@ -52,8 +52,8 @@ jsonpath "$.entries[2].path" == "/self/"
 jsonpath "$.entries[3].name" == "test"
 jsonpath "$.entries[3].private" == false
 jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.entries[3].health" == 48
-jsonpath "$.entries[3].resources.schema" == 77
+jsonpath "$.entries[3].health" == 49
+jsonpath "$.entries[3].resources.schema" == 78
 jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.entries[3].path" == "/test/"
 jsonpath "$.entries[4].name" == "twins"
