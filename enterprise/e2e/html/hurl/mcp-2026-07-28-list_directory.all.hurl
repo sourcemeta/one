@@ -166,10 +166,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -238,11 +238,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -360,10 +360,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -432,11 +432,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -556,10 +556,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -628,11 +628,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -744,7 +744,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 103
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -752,20 +752,25 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -776,15 +781,15 @@ jsonpath "$.result.structuredContent.breadcrumb[0].name" == "test"
 variable "text" jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.result.structuredContent.breadcrumb[0].path" == "/test/"
 variable "text" jsonpath "$.breadcrumb[0].path" == "/test/"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[0].name" == "bare"
 jsonpath "$.result.structuredContent.entries[0].private" == false
@@ -906,66 +911,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -2500,7 +2525,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 106
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -2508,33 +2533,38 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
 variable "text" jsonpath "$.url" == "{{base}}/test"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[7].name" == "object"
 jsonpath "$.result.structuredContent.entries[7].private" == false
@@ -2554,66 +2584,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3065,7 +3115,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 112
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -3073,20 +3123,25 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3097,15 +3152,15 @@ jsonpath "$.result.structuredContent.breadcrumb[0].name" == "test"
 variable "text" jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.result.structuredContent.breadcrumb[0].path" == "/test/"
 variable "text" jsonpath "$.breadcrumb[0].path" == "/test/"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[0].name" == "bare"
 jsonpath "$.result.structuredContent.entries[0].private" == false
@@ -3227,66 +3282,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3373,7 +3448,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 1121
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -3381,20 +3456,25 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3405,15 +3485,15 @@ jsonpath "$.result.structuredContent.breadcrumb[0].name" == "test"
 variable "text" jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.result.structuredContent.breadcrumb[0].path" == "/test/"
 variable "text" jsonpath "$.breadcrumb[0].path" == "/test/"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[0].name" == "bare"
 jsonpath "$.result.structuredContent.entries[0].private" == false
@@ -3535,66 +3615,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3681,7 +3781,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 1122
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -3689,20 +3789,25 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -3713,15 +3818,15 @@ jsonpath "$.result.structuredContent.breadcrumb[0].name" == "test"
 variable "text" jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.result.structuredContent.breadcrumb[0].path" == "/test/"
 variable "text" jsonpath "$.breadcrumb[0].path" == "/test/"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[0].name" == "bare"
 jsonpath "$.result.structuredContent.entries[0].private" == false
@@ -3843,66 +3948,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```
@@ -3997,10 +4122,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -4069,11 +4194,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -4193,10 +4318,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -4265,11 +4390,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -4389,10 +4514,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -4461,11 +4586,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -4585,10 +4710,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -4657,11 +4782,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -4781,10 +4906,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -4853,11 +4978,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"
@@ -4969,7 +5094,7 @@ header "Date" matches /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[12][0-9]|3[01]) 
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 116
 jsonpath "$.result.isError" == false
-jsonpath "$.result.content" count == 5
+jsonpath "$.result.content" count == 6
 jsonpath "$.result.content[0].type" == "text"
 jsonpath "$.result.content[1].type" == "resource_link"
 jsonpath "$.result.content[1].uri" == "{{base}}/test/object"
@@ -4977,20 +5102,25 @@ jsonpath "$.result.content[1].name" == "My Object"
 jsonpath "$.result.content[1].description" == "An Object Example"
 jsonpath "$.result.content[1].mimeType" == "application/schema+json"
 jsonpath "$.result.content[2].type" == "resource_link"
-jsonpath "$.result.content[2].uri" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.content[2].name" == "Petstore"
-jsonpath "$.result.content[2].description" == "Everything about the pets this shop keeps"
-jsonpath "$.result.content[2].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[2].uri" == "{{base}}/test/recursive"
+jsonpath "$.result.content[2].name" == "Recursive Node"
+jsonpath "$.result.content[2].description" == "A terminating schema that descends with the instance"
+jsonpath "$.result.content[2].mimeType" == "application/schema+json"
 jsonpath "$.result.content[3].type" == "resource_link"
-jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.content[3].name" == "Split"
-jsonpath "$.result.content[3].description" == "What a listing says of this API"
+jsonpath "$.result.content[3].uri" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.content[3].name" == "Petstore"
+jsonpath "$.result.content[3].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.content[3].mimeType" == "application/openapi+json"
 jsonpath "$.result.content[4].type" == "resource_link"
-jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.content[4].name" == "Shared"
-jsonpath "$.result.content[4].description" not exists
+jsonpath "$.result.content[4].uri" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.content[4].name" == "Split"
+jsonpath "$.result.content[4].description" == "What a listing says of this API"
 jsonpath "$.result.content[4].mimeType" == "application/openapi+json"
+jsonpath "$.result.content[5].type" == "resource_link"
+jsonpath "$.result.content[5].uri" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.content[5].name" == "Shared"
+jsonpath "$.result.content[5].description" not exists
+jsonpath "$.result.content[5].mimeType" == "application/openapi+json"
 jsonpath "$.result.structuredContent.path" == "/test"
 variable "text" jsonpath "$.path" == "/test"
 jsonpath "$.result.structuredContent.url" == "{{base}}/test"
@@ -5001,15 +5131,15 @@ jsonpath "$.result.structuredContent.breadcrumb[0].name" == "test"
 variable "text" jsonpath "$.breadcrumb[0].name" == "test"
 jsonpath "$.result.structuredContent.breadcrumb[0].path" == "/test/"
 variable "text" jsonpath "$.breadcrumb[0].path" == "/test/"
-jsonpath "$.result.structuredContent.resources.schema" == 77
+jsonpath "$.result.structuredContent.resources.schema" == 78
 jsonpath "$.result.structuredContent.resources.openapi" == 3
-variable "text" jsonpath "$.resources.schema" == 77
+variable "text" jsonpath "$.resources.schema" == 78
 variable "text" jsonpath "$.resources.openapi" == 3
-jsonpath "$.result.structuredContent.health" == 48
-variable "text" jsonpath "$.health" == 48
-jsonpath "$.result.structuredContent.entries" count == 11
+jsonpath "$.result.structuredContent.health" == 49
+variable "text" jsonpath "$.health" == 49
+jsonpath "$.result.structuredContent.entries" count == 12
 jsonpath "$.result.structuredContent.private" == false
-variable "text" jsonpath "$.entries" count == 11
+variable "text" jsonpath "$.entries" count == 12
 variable "text" jsonpath "$.private" == false
 jsonpath "$.result.structuredContent.entries[0].name" == "bare"
 jsonpath "$.result.structuredContent.entries[0].private" == false
@@ -5131,66 +5261,86 @@ jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].title" == "Source
 jsonpath "$.result._meta['io.modelcontextprotocol/serverInfo'].version" matches "^.+$"
 variable "text" jsonpath "$.entries[7].priority" == 50
 variable "text" jsonpath "$.entries[7].description" == "An Object Example"
-jsonpath "$.result.structuredContent.entries[8].name" == "openapi-petstore"
-variable "text" jsonpath "$.entries[8].name" == "openapi-petstore"
+jsonpath "$.result.structuredContent.entries[8].name" == "recursive"
+variable "text" jsonpath "$.entries[8].name" == "recursive"
 jsonpath "$.result.structuredContent.entries[8].private" == false
 variable "text" jsonpath "$.entries[8].private" == false
-jsonpath "$.result.structuredContent.entries[8].type" == "openapi"
-variable "text" jsonpath "$.entries[8].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[8].health" == 100
-variable "text" jsonpath "$.entries[8].health" == 100
-jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-variable "text" jsonpath "$.entries[8].conformsTo" == "https://spec.openapis.org/oas/v3.0"
-jsonpath "$.result.structuredContent.entries[8].path" == "/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].path" == "/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/openapi-petstore"
-jsonpath "$.result.structuredContent.entries[8].title" == "Petstore"
-variable "text" jsonpath "$.entries[8].title" == "Petstore"
-jsonpath "$.result.structuredContent.entries[8].description" == "Everything about the pets this shop keeps"
-variable "text" jsonpath "$.entries[8].description" == "Everything about the pets this shop keeps"
+jsonpath "$.result.structuredContent.entries[8].type" == "schema"
+variable "text" jsonpath "$.entries[8].type" == "schema"
+jsonpath "$.result.structuredContent.entries[8].health" == 50
+variable "text" jsonpath "$.entries[8].health" == 50
+jsonpath "$.result.structuredContent.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+variable "text" jsonpath "$.entries[8].conformsTo" == "https://json-schema.org/draft/2019-09/schema"
+jsonpath "$.result.structuredContent.entries[8].path" == "/test/recursive"
+variable "text" jsonpath "$.entries[8].path" == "/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].identifier" == "{{base}}/test/recursive"
+variable "text" jsonpath "$.entries[8].identifier" == "{{base}}/test/recursive"
+jsonpath "$.result.structuredContent.entries[8].title" == "Recursive Node"
+variable "text" jsonpath "$.entries[8].title" == "Recursive Node"
+jsonpath "$.result.structuredContent.entries[8].description" == "A terminating schema that descends with the instance"
+variable "text" jsonpath "$.entries[8].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.structuredContent.entries[8].priority" == 50
 variable "text" jsonpath "$.entries[8].priority" == 50
-jsonpath "$.result.structuredContent.entries[9].name" == "openapi-split-entry"
-variable "text" jsonpath "$.entries[9].name" == "openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[9].name" == "openapi-petstore"
+variable "text" jsonpath "$.entries[9].name" == "openapi-petstore"
 jsonpath "$.result.structuredContent.entries[9].private" == false
 variable "text" jsonpath "$.entries[9].private" == false
 jsonpath "$.result.structuredContent.entries[9].type" == "openapi"
 variable "text" jsonpath "$.entries[9].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[9].health" == 84
-variable "text" jsonpath "$.entries[9].health" == 84
-jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].path" == "/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-split-entry"
-jsonpath "$.result.structuredContent.entries[9].title" == "Split"
-variable "text" jsonpath "$.entries[9].title" == "Split"
-jsonpath "$.result.structuredContent.entries[9].description" == "What a listing says of this API"
-variable "text" jsonpath "$.entries[9].description" == "What a listing says of this API"
+jsonpath "$.result.structuredContent.entries[9].health" == 100
+variable "text" jsonpath "$.entries[9].health" == 100
+jsonpath "$.result.structuredContent.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+variable "text" jsonpath "$.entries[9].conformsTo" == "https://spec.openapis.org/oas/v3.0"
+jsonpath "$.result.structuredContent.entries[9].path" == "/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].path" == "/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+variable "text" jsonpath "$.entries[9].identifier" == "{{base}}/test/openapi-petstore"
+jsonpath "$.result.structuredContent.entries[9].title" == "Petstore"
+variable "text" jsonpath "$.entries[9].title" == "Petstore"
+jsonpath "$.result.structuredContent.entries[9].description" == "Everything about the pets this shop keeps"
+variable "text" jsonpath "$.entries[9].description" == "Everything about the pets this shop keeps"
 jsonpath "$.result.structuredContent.entries[9].priority" == 50
 variable "text" jsonpath "$.entries[9].priority" == 50
-jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-shared"
-variable "text" jsonpath "$.entries[10].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[10].name" == "openapi-split-entry"
+variable "text" jsonpath "$.entries[10].name" == "openapi-split-entry"
 jsonpath "$.result.structuredContent.entries[10].private" == false
 variable "text" jsonpath "$.entries[10].private" == false
 jsonpath "$.result.structuredContent.entries[10].type" == "openapi"
 variable "text" jsonpath "$.entries[10].type" == "openapi"
-jsonpath "$.result.structuredContent.entries[10].health" == 100
-variable "text" jsonpath "$.entries[10].health" == 100
+jsonpath "$.result.structuredContent.entries[10].health" == 84
+variable "text" jsonpath "$.entries[10].health" == 84
 jsonpath "$.result.structuredContent.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
 variable "text" jsonpath "$.entries[10].conformsTo" == "https://spec.openapis.org/oas/v3.2"
-jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-shared"
-jsonpath "$.result.structuredContent.entries[10].title" == "Shared"
-variable "text" jsonpath "$.entries[10].title" == "Shared"
-jsonpath "$.result.structuredContent.entries[10].description" not exists
-variable "text" jsonpath "$.entries[10].description" not exists
+jsonpath "$.result.structuredContent.entries[10].path" == "/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].path" == "/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+variable "text" jsonpath "$.entries[10].identifier" == "{{base}}/test/openapi-split-entry"
+jsonpath "$.result.structuredContent.entries[10].title" == "Split"
+variable "text" jsonpath "$.entries[10].title" == "Split"
+jsonpath "$.result.structuredContent.entries[10].description" == "What a listing says of this API"
+variable "text" jsonpath "$.entries[10].description" == "What a listing says of this API"
 jsonpath "$.result.structuredContent.entries[10].priority" == 50
+jsonpath "$.result.structuredContent.entries[11].name" == "openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].private" == false
+jsonpath "$.result.structuredContent.entries[11].type" == "openapi"
+jsonpath "$.result.structuredContent.entries[11].health" == 100
+jsonpath "$.result.structuredContent.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+jsonpath "$.result.structuredContent.entries[11].path" == "/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+jsonpath "$.result.structuredContent.entries[11].title" == "Shared"
+jsonpath "$.result.structuredContent.entries[11].description" not exists
+jsonpath "$.result.structuredContent.entries[11].priority" == 50
 variable "text" jsonpath "$.entries[10].priority" == 50
+variable "text" jsonpath "$.entries[11].name" == "openapi-split-shared"
+variable "text" jsonpath "$.entries[11].private" == false
+variable "text" jsonpath "$.entries[11].type" == "openapi"
+variable "text" jsonpath "$.entries[11].health" == 100
+variable "text" jsonpath "$.entries[11].conformsTo" == "https://spec.openapis.org/oas/v3.2"
+variable "text" jsonpath "$.entries[11].path" == "/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].identifier" == "{{base}}/test/openapi-split-shared"
+variable "text" jsonpath "$.entries[11].title" == "Shared"
+variable "text" jsonpath "$.entries[11].description" not exists
+variable "text" jsonpath "$.entries[11].priority" == 50
 
 POST {{base}}/self/v1/api/schemas/evaluate{{schema_path}}
 ```

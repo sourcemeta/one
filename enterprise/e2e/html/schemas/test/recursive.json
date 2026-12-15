@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "title": "Recursive Node",
+  "description": "A terminating schema that descends with the instance",
+  "$recursiveAnchor": true,
+  "type": "object",
+  "properties": {
+    "child": {
+      "$recursiveRef": "#"
+    }
+  }
+}

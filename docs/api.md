@@ -937,7 +937,11 @@ contexts are not fetched.
     errors](https://json-schema.org/draft/2020-12/json-schema-core#name-output-structure)),
     or the schema's JSON-LD annotations cannot be resolved for this instance
     (the problem details carry the offending annotation facet and instance
-    location).
+    location). Evaluating the instance against the schema may also run out of
+    a resource before reaching a verdict, which happens where the schema and
+    the instance together drive evaluation deeper than it will go, or where a
+    [`pattern`](https://www.learnjsonschema.com/2020-12/validation/pattern/)
+    cannot be matched in reasonable time.
 
 ### Search
 

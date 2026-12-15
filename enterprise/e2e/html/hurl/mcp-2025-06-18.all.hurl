@@ -222,218 +222,218 @@ jsonpath "$.result.resources[13].description" == "A schema on a dialect without 
 jsonpath "$.result.resources[13].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[13].size" == 343
 jsonpath "$.result.resources[13].annotations.priority" == 0.5
-jsonpath "$.result.resources[14].uri" == "http://localhost:8000/openapi3.0/identifier"
-jsonpath "$.result.resources[14].name" == "Identifier"
-jsonpath "$.result.resources[14].description" == "A product identifier, which cannot declare a dialect of its own"
+jsonpath "$.result.resources[14].uri" == "http://localhost:8000/test/recursive"
+jsonpath "$.result.resources[14].name" == "Recursive Node"
+jsonpath "$.result.resources[14].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.resources[14].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[14].size" == 204
+jsonpath "$.result.resources[14].size" == 333
 jsonpath "$.result.resources[14].annotations.priority" == 0.5
-jsonpath "$.result.resources[15].uri" == "http://localhost:8000/test/full/01"
-jsonpath "$.result.resources[15].name" == "Full 01"
-jsonpath "$.result.resources[15].description" == "A schema with both a title and a description (01)"
+jsonpath "$.result.resources[15].uri" == "http://localhost:8000/openapi3.0/identifier"
+jsonpath "$.result.resources[15].name" == "Identifier"
+jsonpath "$.result.resources[15].description" == "A product identifier, which cannot declare a dialect of its own"
 jsonpath "$.result.resources[15].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[15].size" == 222
+jsonpath "$.result.resources[15].size" == 204
 jsonpath "$.result.resources[15].annotations.priority" == 0.5
-jsonpath "$.result.resources[16].uri" == "http://localhost:8000/test/full/02"
-jsonpath "$.result.resources[16].name" == "Full 02"
-jsonpath "$.result.resources[16].description" == "A schema with both a title and a description (02)"
+jsonpath "$.result.resources[16].uri" == "http://localhost:8000/test/full/01"
+jsonpath "$.result.resources[16].name" == "Full 01"
+jsonpath "$.result.resources[16].description" == "A schema with both a title and a description (01)"
 jsonpath "$.result.resources[16].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[16].size" == 222
 jsonpath "$.result.resources[16].annotations.priority" == 0.5
-jsonpath "$.result.resources[17].uri" == "http://localhost:8000/test/full/03"
-jsonpath "$.result.resources[17].name" == "Full 03"
-jsonpath "$.result.resources[17].description" == "A schema with both a title and a description (03)"
+jsonpath "$.result.resources[17].uri" == "http://localhost:8000/test/full/02"
+jsonpath "$.result.resources[17].name" == "Full 02"
+jsonpath "$.result.resources[17].description" == "A schema with both a title and a description (02)"
 jsonpath "$.result.resources[17].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[17].size" == 222
 jsonpath "$.result.resources[17].annotations.priority" == 0.5
-jsonpath "$.result.resources[18].uri" == "http://localhost:8000/test/full/04"
-jsonpath "$.result.resources[18].name" == "Full 04"
-jsonpath "$.result.resources[18].description" == "A schema with both a title and a description (04)"
+jsonpath "$.result.resources[18].uri" == "http://localhost:8000/test/full/03"
+jsonpath "$.result.resources[18].name" == "Full 03"
+jsonpath "$.result.resources[18].description" == "A schema with both a title and a description (03)"
 jsonpath "$.result.resources[18].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[18].size" == 222
 jsonpath "$.result.resources[18].annotations.priority" == 0.5
-jsonpath "$.result.resources[19].uri" == "http://localhost:8000/test/full/05"
-jsonpath "$.result.resources[19].name" == "Full 05"
-jsonpath "$.result.resources[19].description" == "A schema with both a title and a description (05)"
+jsonpath "$.result.resources[19].uri" == "http://localhost:8000/test/full/04"
+jsonpath "$.result.resources[19].name" == "Full 04"
+jsonpath "$.result.resources[19].description" == "A schema with both a title and a description (04)"
 jsonpath "$.result.resources[19].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[19].size" == 222
 jsonpath "$.result.resources[19].annotations.priority" == 0.5
-jsonpath "$.result.resources[20].uri" == "http://localhost:8000/test/jsonld/conflict"
-jsonpath "$.result.resources[20].name" == "Conflicting Mapping"
-jsonpath "$.result.resources[20].description" == "A schema whose JSON-LD annotations cannot resolve"
+jsonpath "$.result.resources[20].uri" == "http://localhost:8000/test/full/05"
+jsonpath "$.result.resources[20].name" == "Full 05"
+jsonpath "$.result.resources[20].description" == "A schema with both a title and a description (05)"
 jsonpath "$.result.resources[20].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[20].size" == 286
+jsonpath "$.result.resources[20].size" == 222
 jsonpath "$.result.resources[20].annotations.priority" == 0.5
-jsonpath "$.result.resources[21].uri" == "http://localhost:8000/test/jsonld/plain"
-jsonpath "$.result.resources[21].name" == "Plain"
-jsonpath "$.result.resources[21].description" == "A schema without JSON-LD annotations"
+jsonpath "$.result.resources[21].uri" == "http://localhost:8000/test/jsonld/conflict"
+jsonpath "$.result.resources[21].name" == "Conflicting Mapping"
+jsonpath "$.result.resources[21].description" == "A schema whose JSON-LD annotations cannot resolve"
 jsonpath "$.result.resources[21].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[21].size" == 212
+jsonpath "$.result.resources[21].size" == 286
 jsonpath "$.result.resources[21].annotations.priority" == 0.5
-jsonpath "$.result.resources[22].uri" == "http://localhost:8000/test/openapi-split-shared"
-jsonpath "$.result.resources[22].name" == "Shared"
-jsonpath "$.result.resources[22].description" not exists
-jsonpath "$.result.resources[22].mimeType" == "application/openapi+json"
-jsonpath "$.result.resources[22].size" == 404
+jsonpath "$.result.resources[22].uri" == "http://localhost:8000/test/jsonld/plain"
+jsonpath "$.result.resources[22].name" == "Plain"
+jsonpath "$.result.resources[22].description" == "A schema without JSON-LD annotations"
+jsonpath "$.result.resources[22].mimeType" == "application/schema+json"
+jsonpath "$.result.resources[22].size" == 212
 jsonpath "$.result.resources[22].annotations.priority" == 0.5
-jsonpath "$.result.resources[23].uri" == "http://localhost:8000/test/description-only/01"
-jsonpath "$.result.resources[23].name" == "/test/description-only/01"
-jsonpath "$.result.resources[23].description" == "A schema with only a description (01)"
-jsonpath "$.result.resources[23].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[23].size" == 200
+jsonpath "$.result.resources[23].uri" == "http://localhost:8000/test/openapi-split-shared"
+jsonpath "$.result.resources[23].name" == "Shared"
+jsonpath "$.result.resources[23].description" not exists
+jsonpath "$.result.resources[23].mimeType" == "application/openapi+json"
+jsonpath "$.result.resources[23].size" == 404
 jsonpath "$.result.resources[23].annotations.priority" == 0.5
-jsonpath "$.result.resources[24].uri" == "http://localhost:8000/test/description-only/02"
-jsonpath "$.result.resources[24].name" == "/test/description-only/02"
-jsonpath "$.result.resources[24].description" == "A schema with only a description (02)"
+jsonpath "$.result.resources[24].uri" == "http://localhost:8000/test/description-only/01"
+jsonpath "$.result.resources[24].name" == "/test/description-only/01"
+jsonpath "$.result.resources[24].description" == "A schema with only a description (01)"
 jsonpath "$.result.resources[24].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[24].size" == 200
 jsonpath "$.result.resources[24].annotations.priority" == 0.5
-jsonpath "$.result.resources[25].uri" == "http://localhost:8000/test/description-only/03"
-jsonpath "$.result.resources[25].name" == "/test/description-only/03"
-jsonpath "$.result.resources[25].description" == "A schema with only a description (03)"
+jsonpath "$.result.resources[25].uri" == "http://localhost:8000/test/description-only/02"
+jsonpath "$.result.resources[25].name" == "/test/description-only/02"
+jsonpath "$.result.resources[25].description" == "A schema with only a description (02)"
 jsonpath "$.result.resources[25].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[25].size" == 200
 jsonpath "$.result.resources[25].annotations.priority" == 0.5
-jsonpath "$.result.resources[26].uri" == "http://localhost:8000/test/description-only/04"
-jsonpath "$.result.resources[26].name" == "/test/description-only/04"
-jsonpath "$.result.resources[26].description" == "A schema with only a description (04)"
+jsonpath "$.result.resources[26].uri" == "http://localhost:8000/test/description-only/03"
+jsonpath "$.result.resources[26].name" == "/test/description-only/03"
+jsonpath "$.result.resources[26].description" == "A schema with only a description (03)"
 jsonpath "$.result.resources[26].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[26].size" == 200
 jsonpath "$.result.resources[26].annotations.priority" == 0.5
-jsonpath "$.result.resources[27].uri" == "http://localhost:8000/test/description-only/05"
-jsonpath "$.result.resources[27].name" == "/test/description-only/05"
-jsonpath "$.result.resources[27].description" == "A schema with only a description (05)"
+jsonpath "$.result.resources[27].uri" == "http://localhost:8000/test/description-only/04"
+jsonpath "$.result.resources[27].name" == "/test/description-only/04"
+jsonpath "$.result.resources[27].description" == "A schema with only a description (04)"
 jsonpath "$.result.resources[27].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[27].size" == 200
 jsonpath "$.result.resources[27].annotations.priority" == 0.5
-jsonpath "$.result.resources[28].uri" == "http://localhost:8000/test/title-only/01"
-jsonpath "$.result.resources[28].name" == "Title Only 01"
-jsonpath "$.result.resources[28].description" not exists
+jsonpath "$.result.resources[28].uri" == "http://localhost:8000/test/description-only/05"
+jsonpath "$.result.resources[28].name" == "/test/description-only/05"
+jsonpath "$.result.resources[28].description" == "A schema with only a description (05)"
 jsonpath "$.result.resources[28].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[28].size" == 164
+jsonpath "$.result.resources[28].size" == 200
 jsonpath "$.result.resources[28].annotations.priority" == 0.5
-jsonpath "$.result.resources[29].uri" == "http://localhost:8000/test/title-only/02"
-jsonpath "$.result.resources[29].name" == "Title Only 02"
+jsonpath "$.result.resources[29].uri" == "http://localhost:8000/test/title-only/01"
+jsonpath "$.result.resources[29].name" == "Title Only 01"
 jsonpath "$.result.resources[29].description" not exists
 jsonpath "$.result.resources[29].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[29].size" == 164
 jsonpath "$.result.resources[29].annotations.priority" == 0.5
-jsonpath "$.result.resources[30].uri" == "http://localhost:8000/test/title-only/03"
-jsonpath "$.result.resources[30].name" == "Title Only 03"
+jsonpath "$.result.resources[30].uri" == "http://localhost:8000/test/title-only/02"
+jsonpath "$.result.resources[30].name" == "Title Only 02"
 jsonpath "$.result.resources[30].description" not exists
 jsonpath "$.result.resources[30].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[30].size" == 164
 jsonpath "$.result.resources[30].annotations.priority" == 0.5
-jsonpath "$.result.resources[31].uri" == "http://localhost:8000/test/title-only/04"
-jsonpath "$.result.resources[31].name" == "Title Only 04"
+jsonpath "$.result.resources[31].uri" == "http://localhost:8000/test/title-only/03"
+jsonpath "$.result.resources[31].name" == "Title Only 03"
 jsonpath "$.result.resources[31].description" not exists
 jsonpath "$.result.resources[31].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[31].size" == 164
 jsonpath "$.result.resources[31].annotations.priority" == 0.5
-jsonpath "$.result.resources[32].uri" == "http://localhost:8000/test/title-only/05"
-jsonpath "$.result.resources[32].name" == "Title Only 05"
+jsonpath "$.result.resources[32].uri" == "http://localhost:8000/test/title-only/04"
+jsonpath "$.result.resources[32].name" == "Title Only 04"
 jsonpath "$.result.resources[32].description" not exists
 jsonpath "$.result.resources[32].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[32].size" == 164
 jsonpath "$.result.resources[32].annotations.priority" == 0.5
-jsonpath "$.result.resources[33].uri" == "http://localhost:8000/test/draft3/with-ref"
-jsonpath "$.result.resources[33].name" == "/test/draft3/with-ref"
+jsonpath "$.result.resources[33].uri" == "http://localhost:8000/test/title-only/05"
+jsonpath "$.result.resources[33].name" == "Title Only 05"
 jsonpath "$.result.resources[33].description" not exists
 jsonpath "$.result.resources[33].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[33].size" == 306
+jsonpath "$.result.resources[33].size" == 164
 jsonpath "$.result.resources[33].annotations.priority" == 0.5
-jsonpath "$.result.resources[34].uri" == "http://localhost:8000/no-blaze/jsonld"
-jsonpath "$.result.resources[34].name" == "/no-blaze/jsonld"
+jsonpath "$.result.resources[34].uri" == "http://localhost:8000/test/draft3/with-ref"
+jsonpath "$.result.resources[34].name" == "/test/draft3/with-ref"
 jsonpath "$.result.resources[34].description" not exists
 jsonpath "$.result.resources[34].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[34].size" == 180
+jsonpath "$.result.resources[34].size" == 306
 jsonpath "$.result.resources[34].annotations.priority" == 0.5
-jsonpath "$.result.resources[35].uri" == "http://localhost:8000/no-blaze/string"
-jsonpath "$.result.resources[35].name" == "/no-blaze/string"
+jsonpath "$.result.resources[35].uri" == "http://localhost:8000/no-blaze/jsonld"
+jsonpath "$.result.resources[35].name" == "/no-blaze/jsonld"
 jsonpath "$.result.resources[35].description" not exists
 jsonpath "$.result.resources[35].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[35].size" == 133
+jsonpath "$.result.resources[35].size" == 180
 jsonpath "$.result.resources[35].annotations.priority" == 0.5
-jsonpath "$.result.resources[36].uri" == "http://localhost:8000/test/bare/01"
-jsonpath "$.result.resources[36].name" == "/test/bare/01"
+jsonpath "$.result.resources[36].uri" == "http://localhost:8000/no-blaze/string"
+jsonpath "$.result.resources[36].name" == "/no-blaze/string"
 jsonpath "$.result.resources[36].description" not exists
 jsonpath "$.result.resources[36].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[36].size" == 130
+jsonpath "$.result.resources[36].size" == 133
 jsonpath "$.result.resources[36].annotations.priority" == 0.5
-jsonpath "$.result.resources[37].uri" == "http://localhost:8000/test/bare/02"
-jsonpath "$.result.resources[37].name" == "/test/bare/02"
+jsonpath "$.result.resources[37].uri" == "http://localhost:8000/test/bare/01"
+jsonpath "$.result.resources[37].name" == "/test/bare/01"
 jsonpath "$.result.resources[37].description" not exists
 jsonpath "$.result.resources[37].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[37].size" == 130
 jsonpath "$.result.resources[37].annotations.priority" == 0.5
-jsonpath "$.result.resources[38].uri" == "http://localhost:8000/test/bare/03"
-jsonpath "$.result.resources[38].name" == "/test/bare/03"
+jsonpath "$.result.resources[38].uri" == "http://localhost:8000/test/bare/02"
+jsonpath "$.result.resources[38].name" == "/test/bare/02"
 jsonpath "$.result.resources[38].description" not exists
 jsonpath "$.result.resources[38].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[38].size" == 130
 jsonpath "$.result.resources[38].annotations.priority" == 0.5
-jsonpath "$.result.resources[39].uri" == "http://localhost:8000/test/bare/04"
-jsonpath "$.result.resources[39].name" == "/test/bare/04"
+jsonpath "$.result.resources[39].uri" == "http://localhost:8000/test/bare/03"
+jsonpath "$.result.resources[39].name" == "/test/bare/03"
 jsonpath "$.result.resources[39].description" not exists
 jsonpath "$.result.resources[39].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[39].size" == 130
 jsonpath "$.result.resources[39].annotations.priority" == 0.5
-jsonpath "$.result.resources[40].uri" == "http://localhost:8000/test/bare/05"
-jsonpath "$.result.resources[40].name" == "/test/bare/05"
+jsonpath "$.result.resources[40].uri" == "http://localhost:8000/test/bare/04"
+jsonpath "$.result.resources[40].name" == "/test/bare/04"
 jsonpath "$.result.resources[40].description" not exists
 jsonpath "$.result.resources[40].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[40].size" == 130
 jsonpath "$.result.resources[40].annotations.priority" == 0.5
-jsonpath "$.result.resources[41].uri" == "http://localhost:8000/test/bare/06"
-jsonpath "$.result.resources[41].name" == "/test/bare/06"
+jsonpath "$.result.resources[41].uri" == "http://localhost:8000/test/bare/05"
+jsonpath "$.result.resources[41].name" == "/test/bare/05"
 jsonpath "$.result.resources[41].description" not exists
 jsonpath "$.result.resources[41].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[41].size" == 130
 jsonpath "$.result.resources[41].annotations.priority" == 0.5
-jsonpath "$.result.resources[42].uri" == "http://localhost:8000/test/bare/07"
-jsonpath "$.result.resources[42].name" == "/test/bare/07"
+jsonpath "$.result.resources[42].uri" == "http://localhost:8000/test/bare/06"
+jsonpath "$.result.resources[42].name" == "/test/bare/06"
 jsonpath "$.result.resources[42].description" not exists
 jsonpath "$.result.resources[42].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[42].size" == 130
 jsonpath "$.result.resources[42].annotations.priority" == 0.5
-jsonpath "$.result.resources[43].uri" == "http://localhost:8000/test/bare/08"
-jsonpath "$.result.resources[43].name" == "/test/bare/08"
+jsonpath "$.result.resources[43].uri" == "http://localhost:8000/test/bare/07"
+jsonpath "$.result.resources[43].name" == "/test/bare/07"
 jsonpath "$.result.resources[43].description" not exists
 jsonpath "$.result.resources[43].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[43].size" == 130
 jsonpath "$.result.resources[43].annotations.priority" == 0.5
-jsonpath "$.result.resources[44].uri" == "http://localhost:8000/test/bare/09"
-jsonpath "$.result.resources[44].name" == "/test/bare/09"
+jsonpath "$.result.resources[44].uri" == "http://localhost:8000/test/bare/08"
+jsonpath "$.result.resources[44].name" == "/test/bare/08"
 jsonpath "$.result.resources[44].description" not exists
 jsonpath "$.result.resources[44].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[44].size" == 130
 jsonpath "$.result.resources[44].annotations.priority" == 0.5
-jsonpath "$.result.resources[45].uri" == "http://localhost:8000/test/bare/10"
-jsonpath "$.result.resources[45].name" == "/test/bare/10"
+jsonpath "$.result.resources[45].uri" == "http://localhost:8000/test/bare/09"
+jsonpath "$.result.resources[45].name" == "/test/bare/09"
 jsonpath "$.result.resources[45].description" not exists
 jsonpath "$.result.resources[45].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[45].size" == 130
 jsonpath "$.result.resources[45].annotations.priority" == 0.5
-jsonpath "$.result.resources[46].uri" == "http://localhost:8000/test/bare/11"
-jsonpath "$.result.resources[46].name" == "/test/bare/11"
+jsonpath "$.result.resources[46].uri" == "http://localhost:8000/test/bare/10"
+jsonpath "$.result.resources[46].name" == "/test/bare/10"
 jsonpath "$.result.resources[46].description" not exists
 jsonpath "$.result.resources[46].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[46].size" == 130
 jsonpath "$.result.resources[46].annotations.priority" == 0.5
-jsonpath "$.result.resources[47].uri" == "http://localhost:8000/test/bare/12"
-jsonpath "$.result.resources[47].name" == "/test/bare/12"
+jsonpath "$.result.resources[47].uri" == "http://localhost:8000/test/bare/11"
+jsonpath "$.result.resources[47].name" == "/test/bare/11"
 jsonpath "$.result.resources[47].description" not exists
 jsonpath "$.result.resources[47].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[47].size" == 130
 jsonpath "$.result.resources[47].annotations.priority" == 0.5
-jsonpath "$.result.resources[48].uri" == "http://localhost:8000/test/bare/13"
-jsonpath "$.result.resources[48].name" == "/test/bare/13"
+jsonpath "$.result.resources[48].uri" == "http://localhost:8000/test/bare/12"
+jsonpath "$.result.resources[48].name" == "/test/bare/12"
 jsonpath "$.result.resources[48].description" not exists
 jsonpath "$.result.resources[48].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[48].size" == 130
 jsonpath "$.result.resources[48].annotations.priority" == 0.5
-jsonpath "$.result.resources[49].uri" == "http://localhost:8000/test/bare/14"
-jsonpath "$.result.resources[49].name" == "/test/bare/14"
+jsonpath "$.result.resources[49].uri" == "http://localhost:8000/test/bare/13"
+jsonpath "$.result.resources[49].name" == "/test/bare/13"
 jsonpath "$.result.resources[49].description" not exists
 jsonpath "$.result.resources[49].mimeType" == "application/schema+json"
 jsonpath "$.result.resources[49].size" == 130
@@ -832,10 +832,10 @@ jsonpath "$.result.structuredContent.url" == "{{base}}"
 variable "text" jsonpath "$.url" == "{{base}}"
 jsonpath "$.result.structuredContent.breadcrumb" count == 0
 variable "text" jsonpath "$.breadcrumb" count == 0
-jsonpath "$.result.structuredContent.resources.schema" == 157
+jsonpath "$.result.structuredContent.resources.schema" == 158
 jsonpath "$.result.structuredContent.resources.openapi" == 3
 jsonpath "$.result.structuredContent.health" == 63
-variable "text" jsonpath "$.resources.schema" == 157
+variable "text" jsonpath "$.resources.schema" == 158
 variable "text" jsonpath "$.resources.openapi" == 3
 variable "text" jsonpath "$.health" == 63
 jsonpath "$.result.structuredContent.entries" count == 5
@@ -898,11 +898,11 @@ jsonpath "$.result.structuredContent.entries[3].private" == false
 variable "text" jsonpath "$.entries[3].private" == false
 jsonpath "$.result.structuredContent.entries[3].type" == "directory"
 variable "text" jsonpath "$.entries[3].type" == "directory"
-jsonpath "$.result.structuredContent.entries[3].health" == 48
-variable "text" jsonpath "$.entries[3].health" == 48
-jsonpath "$.result.structuredContent.entries[3].resources.schema" == 77
+jsonpath "$.result.structuredContent.entries[3].health" == 49
+variable "text" jsonpath "$.entries[3].health" == 49
+jsonpath "$.result.structuredContent.entries[3].resources.schema" == 78
 jsonpath "$.result.structuredContent.entries[3].resources.openapi" == 3
-variable "text" jsonpath "$.entries[3].resources.schema" == 77
+variable "text" jsonpath "$.entries[3].resources.schema" == 78
 variable "text" jsonpath "$.entries[3].resources.openapi" == 3
 jsonpath "$.result.structuredContent.entries[3].path" == "/test/"
 variable "text" jsonpath "$.entries[3].path" == "/test/"

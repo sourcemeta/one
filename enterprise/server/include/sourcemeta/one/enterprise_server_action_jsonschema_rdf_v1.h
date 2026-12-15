@@ -321,6 +321,17 @@ public:
                                            callback_request, callback_response,
                                            payload.str(),
                                            sourcemeta::one::Encoding::Identity);
+          } catch (const sourcemeta::blaze::EvaluationError &exception) {
+            // Evaluation runs out of a resource on how the schema and the
+            // instance meet, which an instance nested deeply enough reaches
+            // against a schema that terminates. That is not this instance
+            // failing at its own job, and nothing about it answers
+            // differently on a retry
+            sourcemeta::one::json_error(
+                callback_request, callback_response,
+                sourcemeta::core::HTTP_STATUS_UNPROCESSABLE_CONTENT,
+                "urn:sourcemeta:one:schema-evaluation-exhausted",
+                exception.what(), this->error_schema_, "*");
           } catch (const std::exception &exception) {
             sourcemeta::one::json_error(
                 callback_request, callback_response,
