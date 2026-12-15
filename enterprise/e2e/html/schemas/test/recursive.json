@@ -3,10 +3,8 @@
   "title": "Recursive Node",
   "description": "A terminating schema that descends with the instance",
   "$recursiveAnchor": true,
-  "type": "object",
-  "properties": {
-    "child": {
-      "$recursiveRef": "#"
-    }
-  }
+  "items": {
+    "$recursiveRef": "#"
+  },
+  "pattern": "^(a+)+$"
 }

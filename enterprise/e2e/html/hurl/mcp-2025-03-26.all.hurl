@@ -232,7 +232,7 @@ jsonpath "$.result.resources[14].uri" == "http://localhost:8000/test/recursive"
 jsonpath "$.result.resources[14].name" == "Recursive Node"
 jsonpath "$.result.resources[14].description" == "A terminating schema that descends with the instance"
 jsonpath "$.result.resources[14].mimeType" == "application/schema+json"
-jsonpath "$.result.resources[14].size" == 333
+jsonpath "$.result.resources[14].size" == 309
 jsonpath "$.result.resources[14].annotations.priority" == 0.5
 jsonpath "$.result.resources[15].uri" == "http://localhost:8000/openapi3.0/identifier"
 jsonpath "$.result.resources[15].name" == "Identifier"
