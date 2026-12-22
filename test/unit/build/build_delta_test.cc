@@ -1,4 +1,3 @@
-#include <sourcemeta/core/json.h>
 #include <sourcemeta/core/test.h>
 #include <sourcemeta/one/build.h>
 
@@ -42,7 +41,8 @@ TEST(full_empty_registry) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
 
@@ -82,7 +82,8 @@ TEST(full_leaf_rule_of_another_kind_is_not_declared) {
       test_rules::KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 7);
 
@@ -133,7 +134,8 @@ TEST(full_single_leaf) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 8);
 
@@ -192,8 +194,8 @@ TEST(a_leaf_no_view_holds_is_written_outside_the_namespaced_tree_alone) {
   // The second view cannot see this leaf, so it holds nothing describing it
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, TWO_VIEWS,
-      [](const std::size_t view, const std::string_view) -> bool {
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      TWO_VIEWS, [](const std::size_t view, const std::string_view) -> bool {
         return view == 0;
       })};
 
@@ -259,8 +261,8 @@ TEST(full_single_leaf_across_two_views) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, TWO_VIEWS,
-      everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      TWO_VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
 
@@ -339,8 +341,8 @@ TEST(full_single_leaf_headless_skips_full_only) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_HEADLESS, entries,
-      output, schemas, "1.0.0", false, "", "Headless", {}, VIEWS,
-      everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Headless"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_HEADLESS, 6,
                          7);
@@ -392,7 +394,8 @@ TEST(full_nested_leaf_path) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 8, 10);
 
@@ -459,7 +462,8 @@ TEST(full_with_comment_emits_comment_global) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "hello world", "Full", {}, VIEWS,
+      output, schemas, false,
+      test_rules::tokens("1.0.0", "hello world", "Full"), {}, VIEWS,
       everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 6);
@@ -498,7 +502,8 @@ TEST(full_without_comment_removes_stale_comment) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 5, 6);
 
@@ -542,7 +547,8 @@ TEST(full_multiple_leaves_emits_per_leaf_actions) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
 
@@ -623,7 +629,8 @@ TEST(incremental_cached_globals_are_omitted) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
 
@@ -671,7 +678,8 @@ TEST(incremental_unchanged_leaf_is_not_dirtied_by_a_rule_of_another_kind) {
       test_rules::KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
 
@@ -701,8 +709,8 @@ TEST(full_shared_artifact_is_written_by_the_rule_of_its_kind) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", false, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 7);
 
@@ -767,8 +775,8 @@ TEST(incremental_unchanged_leaf_sharing_an_artifact_is_not_dirtied) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", true, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, true, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
 
@@ -810,7 +818,8 @@ TEST(incremental_leaves_of_both_kinds_sharing_artifacts_are_not_dirtied) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, leaves, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, leaves, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
 
@@ -850,8 +859,8 @@ TEST(incremental_a_dirty_leaf_keeps_an_artifact_another_kind_also_writes) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", true, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, true, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 4);
 
@@ -908,8 +917,8 @@ TEST(incremental_a_dirty_leaf_disposes_of_what_its_kind_does_not_write) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", true, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, true, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 4);
 
@@ -963,7 +972,8 @@ TEST(full_a_mixed_directory_names_the_leaves_the_listing_can_read) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, leaves, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, leaves, false, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 9);
 
@@ -1031,8 +1041,8 @@ TEST(full_a_directory_the_listing_cannot_read_names_no_leaf) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", false, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 6);
 
@@ -1088,8 +1098,8 @@ TEST(incremental_a_leaf_of_a_new_kind_sheds_what_that_kind_is_without) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, descriptions, "1.0.0", true, "", "Full", {}, VIEWS,
-      everything())};
+      output, descriptions, true, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 2, 4);
 
@@ -1141,7 +1151,8 @@ TEST(incremental_a_leaf_turning_back_gains_what_its_kind_holds) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
 
@@ -1202,7 +1213,8 @@ TEST(incremental_only_the_new_leaf_is_built_beside_an_unchanged_one) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
 
@@ -1263,7 +1275,8 @@ TEST(incremental_missing_version_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1298,7 +1311,8 @@ TEST(incremental_missing_configuration_anchor_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1333,7 +1347,8 @@ TEST(incremental_missing_mode_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1368,7 +1383,8 @@ TEST(incremental_missing_dependent_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1405,7 +1421,8 @@ TEST(incremental_missing_globals_repair_in_dependency_order) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 3);
 
@@ -1453,7 +1470,8 @@ TEST(incremental_unrecorded_missing_global_is_not_demanded) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
 
@@ -1491,14 +1509,16 @@ TEST(incremental_missing_global_repairs_alone_when_nothing_else_changed) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto clean_plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
   EXPECT_EQ(clean_plan.waves.size(), 0);
   EXPECT_EQ(clean_plan.size, 0);
 
   std::filesystem::remove(output / "version.json");
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_VERSION,
@@ -1530,7 +1550,7 @@ TEST(limits_zero_disables_check) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full",
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"),
       {.maximum_direct_directory_entries = 0}, VIEWS, everything())};
   EXPECT_EQ(plan.size, 17u);
 }
@@ -1552,7 +1572,7 @@ TEST(limits_within_threshold_succeeds) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full",
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"),
       {.maximum_direct_directory_entries = 5}, VIEWS, everything())};
   EXPECT_EQ(plan.size, 11u);
 }
@@ -1571,7 +1591,8 @@ TEST(a_named_view_is_a_segment_of_the_namespaced_tree_alone) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, NAMED, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      NAMED, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 8);
 
@@ -1636,7 +1657,8 @@ TEST(combine_leaf_without_previous_references_rebuilds_its_own_reverse) {
       test_rules::COMBINE_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1684,7 +1706,8 @@ TEST(combine_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
 
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1736,7 +1759,8 @@ TEST(combine_unchanged_references_rebuild_nothing) {
 
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
 
@@ -1781,7 +1805,8 @@ TEST(combine_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
 
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1814,7 +1839,8 @@ TEST(combine_destination_follows_the_tree_the_rule_names) {
       INPUTS, test_rules::COMBINE_RULES_SECONDARY.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES_SECONDARY>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1852,7 +1878,8 @@ TEST(combine_a_leaf_of_a_kind_no_rule_derives_edges_for_gets_none) {
       INPUTS, test_rules::COMBINE_RULES_SECONDARY.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES_SECONDARY>(
       sourcemeta::one::BuildPhase::Combine, test_rules::MODE_FULL, entries,
-      output, leaves, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, leaves, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
 
@@ -1887,7 +1914,7 @@ TEST(limits_exceeded_throws) {
   try {
     sourcemeta::one::delta<test_rules::RULES>(
         sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-        output, schemas, "1.0.0", false, "", "Full",
+        output, schemas, false, test_rules::tokens("1.0.0", "", "Full"),
         {.maximum_direct_directory_entries = 2}, VIEWS, everything());
     FAIL();
   } catch (const sourcemeta::one::BuildTooManyDirectoryEntriesError &error) {
@@ -1895,29 +1922,31 @@ TEST(limits_exceeded_throws) {
   }
 }
 
-TEST(full_dialect_dependents_are_read_by_the_leaf_they_name) {
+TEST(full_declaring_leaves_are_read_by_the_leaf_they_name) {
   const std::filesystem::path output{"/output"};
   sourcemeta::one::BuildState entries;
-  // A dialect naming no leaf contributes nothing
+  // A declaration naming no leaf contributes nothing
   const TestLeaves schemas{
       {.identifier = "https://example.com/meta",
        .path = "/src/meta.json",
        .relative_path = "meta",
        .mtime = MTIME(100),
-       .dialect = "https://json-schema.org/draft/2020-12/schema"},
+       .declares = "https://json-schema.org/draft/2020-12/schema"},
       {.identifier = "https://example.com/user",
        .path = "/src/user.json",
        .relative_path = "user",
        .mtime = MTIME(100),
-       .dialect = "https://example.com/meta"}};
+       .declares = "https://example.com/meta"}};
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
 
@@ -1943,7 +1972,7 @@ TEST(full_dialect_dependents_are_read_by_the_leaf_they_name) {
                 std::filesystem::path{"/"} / "src" / "user.json",
                 output / "configuration.json");
 
-  // The leaf another one declares as its dialect waits on that other leaf too
+  // The leaf another one declares waits on that other leaf too
   EXPECT_ACTION(plan, 4, 0, 2, test_rules::ACTION_METADATA,
                 output / "secondary" / "public" / "meta" / "%" / "metadata.bin",
                 "https://example.com/meta",
@@ -1982,7 +2011,7 @@ TEST(full_dialect_dependents_are_read_by_the_leaf_they_name) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(full_dialect_dependents_are_read_in_every_view) {
+TEST(full_declaring_leaves_are_read_in_every_view) {
   const std::filesystem::path output{"/output"};
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/meta",
@@ -1993,17 +2022,19 @@ TEST(full_dialect_dependents_are_read_in_every_view) {
                             .path = "/src/user.json",
                             .relative_path = "user",
                             .mtime = MTIME(100),
-                            .dialect = "https://example.com/meta"}};
+                            .declares = "https://example.com/meta"}};
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  // The first view cannot see the leaf declaring the other as its dialect, yet
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  // The first view cannot see the leaf declaring the other, yet
   // what that declaration says is the same whoever asks
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, TWO_VIEWS,
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      TWO_VIEWS,
       [](const std::size_t view, const std::string_view relative) -> bool {
         return view == 1 || relative != "user";
       })};
@@ -2032,7 +2063,7 @@ TEST(full_dialect_dependents_are_read_in_every_view) {
                 std::filesystem::path{"/"} / "src" / "user.json",
                 output / "configuration.json");
 
-  // Every view reads every leaf declaring the other as its dialect, including
+  // Every view reads every leaf declaring the other, including
   // the view that cannot see it
   EXPECT_ACTION(plan, 4, 0, 3, test_rules::ACTION_METADATA,
                 output / "secondary" / "private" / "meta" / "%" /
@@ -2091,8 +2122,8 @@ TEST(full_dialect_dependents_are_read_in_every_view) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(incremental_new_dialect_dependent_rebuilds_the_leaf_it_names) {
-  const auto output{delta_path("new_dialect_dependent")};
+TEST(incremental_new_declaring_leaf_rebuilds_the_leaf_it_names) {
+  const auto output{delta_path("new_declaring_leaf")};
   WRITE_GLOBAL_OUTPUTS(output);
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/meta",
@@ -2103,19 +2134,21 @@ TEST(incremental_new_dialect_dependent_rebuilds_the_leaf_it_names) {
                             .path = "/src/user.json",
                             .relative_path = "user",
                             .mtime = MTIME(200),
-                            .dialect = "https://example.com/meta"}};
+                            .declares = "https://example.com/meta"}};
   ADD_LEAF_ENTRIES(entries, output, "meta", true, MTIME(150));
   ADD_GLOBAL_ENTRIES(entries, output, MTIME(150));
   entries.emplace(output / "secondary" / "public" / "%" / "listing.bin",
                   {.file_mark = MTIME(150), .dependencies = {}});
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 6);
 
@@ -2125,7 +2158,7 @@ TEST(incremental_new_dialect_dependent_rebuilds_the_leaf_it_names) {
                 std::filesystem::path{"/"} / "src" / "user.json",
                 output / "configuration.json");
 
-  // The unchanged leaf is rebuilt, since it is now declared as a dialect
+  // The unchanged leaf is rebuilt, since it is now declared
   EXPECT_ACTION(plan, 1, 0, 2, test_rules::ACTION_METADATA,
                 output / "secondary" / "public" / "meta" / "%" / "metadata.bin",
                 "https://example.com/meta",
@@ -2165,7 +2198,7 @@ TEST(incremental_new_dialect_dependent_rebuilds_the_leaf_it_names) {
 }
 
 TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
-  const auto output{delta_path("unrelated_dialect_change")};
+  const auto output{delta_path("unrelated_declaration_change")};
   WRITE_GLOBAL_OUTPUTS(output);
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/meta",
@@ -2176,7 +2209,7 @@ TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
                             .path = "/src/user.json",
                             .relative_path = "user",
                             .mtime = MTIME(100),
-                            .dialect = "https://example.com/meta"},
+                            .declares = "https://example.com/meta"},
                            {.identifier = "https://example.com/other",
                             .path = "/src/other.json",
                             .relative_path = "other",
@@ -2194,12 +2227,14 @@ TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
                   {.file_mark = MTIME(150), .dependencies = {}});
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
 
@@ -2242,8 +2277,8 @@ TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(incremental_dialect_dependent_switching_rebuilds_both_leaves) {
-  const auto output{delta_path("switched_dialect_dependent")};
+TEST(incremental_declaration_switching_rebuilds_both_leaves) {
+  const auto output{delta_path("switched_declaration")};
   WRITE_GLOBAL_OUTPUTS(output);
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/meta",
@@ -2258,11 +2293,11 @@ TEST(incremental_dialect_dependent_switching_rebuilds_both_leaves) {
                             .path = "/src/user.json",
                             .relative_path = "user",
                             .mtime = MTIME(200),
-                            .dialect = "https://example.com/alt"}};
+                            .declares = "https://example.com/alt"}};
   ADD_LEAF_ENTRIES(entries, output, "meta", true, MTIME(150));
   ADD_LEAF_ENTRIES(entries, output, "alt", true, MTIME(150));
   ADD_LEAF_ENTRIES(entries, output, "user", true, MTIME(150));
-  // The previous build had the changed leaf declaring the first as its dialect
+  // The previous build had the changed leaf declaring the first
   entries.emplace(
       output / "secondary" / "public" / "meta" / "%" / "metadata.bin",
       {.file_mark = MTIME(150),
@@ -2273,12 +2308,14 @@ TEST(incremental_dialect_dependent_switching_rebuilds_both_leaves) {
                   {.file_mark = MTIME(150), .dependencies = {}});
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 8);
 
@@ -2339,8 +2376,8 @@ TEST(incremental_dialect_dependent_switching_rebuilds_both_leaves) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(incremental_removed_dialect_dependent_rebuilds_the_leaf_it_named) {
-  const auto output{delta_path("removed_dialect_dependent")};
+TEST(incremental_removed_declaring_leaf_rebuilds_the_leaf_it_named) {
+  const auto output{delta_path("removed_declaring_leaf")};
   WRITE_GLOBAL_OUTPUTS(output);
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/meta",
@@ -2349,7 +2386,7 @@ TEST(incremental_removed_dialect_dependent_rebuilds_the_leaf_it_named) {
                             .mtime = MTIME(100)}};
   ADD_LEAF_ENTRIES(entries, output, "meta", true, MTIME(150));
   ADD_LEAF_ENTRIES(entries, output, "user", true, MTIME(150));
-  // The previous build had the removed leaf declaring the other as its dialect
+  // The previous build had the removed leaf declaring the other
   entries.emplace(
       output / "secondary" / "public" / "meta" / "%" / "metadata.bin",
       {.file_mark = MTIME(150),
@@ -2360,12 +2397,14 @@ TEST(incremental_removed_dialect_dependent_rebuilds_the_leaf_it_named) {
                   {.file_mark = MTIME(150), .dependencies = {}});
 
   entries.configure(
-      test_rules::DIALECT_RULES.leaves, test_rules::DIALECT_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::DIALECT_RULES>(), INPUTS,
-      test_rules::DIALECT_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::DIALECT_RULES>(
+      test_rules::DECLARING_RULES.leaves,
+      test_rules::DECLARING_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DECLARING_RULES>(), INPUTS,
+      test_rules::DECLARING_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 5);
 
@@ -2423,7 +2462,8 @@ TEST(full_selected_leaves_are_declared_only_where_selected) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", false, "", "Full", {}, VIEWS, everything())};
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 16);
 
@@ -2535,7 +2575,8 @@ TEST(incremental_deselected_leaf_removes_its_target_once_dirty) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
 
@@ -2591,7 +2632,8 @@ TEST(incremental_unselected_target_is_not_expected_by_the_fast_path) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
 
@@ -2625,7 +2667,8 @@ TEST(incremental_newly_selected_target_is_planned_for_an_unchanged_leaf) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 2);
 
@@ -2697,7 +2740,8 @@ TEST(incremental_targets_beyond_sixteen_bits_are_recorded) {
       test_rules::WIDE_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::WIDE_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   // Every target is recorded, including those past the sixteenth, so there is
   // nothing to do
@@ -2774,7 +2818,8 @@ TEST(incremental_missing_target_beyond_sixteen_bits_is_planned) {
       test_rules::WIDE_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::WIDE_RULES>(
       sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
-      output, schemas, "1.0.0", true, "", "Full", {}, VIEWS, everything())};
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
 
   // Only the one target past the sixteenth that was never recorded is built
   EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 2);

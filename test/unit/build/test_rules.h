@@ -3,8 +3,10 @@
 
 #include <sourcemeta/one/build.h>
 
-#include <array>   // std::array
-#include <cstddef> // std::size_t
+#include <array>       // std::array
+#include <cstddef>     // std::size_t
+#include <cstdint>     // std::uint8_t
+#include <string_view> // std::string_view
 
 namespace test_rules {
 
@@ -26,6 +28,16 @@ enum : sourcemeta::one::BuildPlan::Action::Type {
 
 enum : sourcemeta::one::BuildPlan::Type { MODE_HEADLESS, MODE_FULL };
 
+// What a build hands the globals that write a token
+enum : std::uint8_t { TOKEN_VERSION, TOKEN_COMMENT, TOKEN_MODE, TOKEN_COUNT };
+
+// The tokens a build is handed, in the order the rule table names them
+inline auto tokens(const std::string_view version,
+                   const std::string_view comment, const std::string_view mode)
+    -> std::array<std::string_view, TOKEN_COUNT> {
+  return {{version, comment, mode}};
+}
+
 inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
     .leaves = {{
         {.action = ACTION_PRIMARY,
@@ -41,9 +53,9 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
              {{{.source = sourcemeta::one::DependencySource::ExternalSource,
                 .base = 0,
                 .filename = nullptr},
-               {.source = sourcemeta::one::DependencySource::ExternalConfig,
+               {.source = sourcemeta::one::DependencySource::GlobalOutput,
                 .base = 0,
-                .filename = nullptr}}},
+                .filename = "configuration.json"}}},
          .dependency_count = 2},
 
         {.action = ACTION_METADATA,
@@ -93,39 +105,40 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
     .globals = {{
         {.action = ACTION_VERSION,
          .filename = "version.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithVersion,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
+         .token = TOKEN_VERSION,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_CONFIGURATION,
          .filename = "configuration.json",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = true,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_COMMENT,
          .filename = "comment.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithComment,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::OnTokenPresence,
+         .token = TOKEN_COMMENT,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
          .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
-         .external_config_anchor = false,
-         .dependencies = {},
-         .dependency_count = 0},
+         .token = TOKEN_MODE,
+         .dependencies = {{{.source =
+                                sourcemeta::one::DependencySource::GlobalOutput,
+                            .base = 0,
+                            .filename = "configuration.json"}}},
+         .dependency_count = 1},
         {.action = ACTION_GATE,
          .filename = "gate.bin",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = false,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "routes.bin"}}},
          .dependency_count = 1},
     }},
-    .directories = {{{.name = "primary", .namespaced = false},
+    .directories = {{{.name = "primary", .namespaced = false, .identity = true},
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
@@ -151,9 +164,9 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
              {{{.source = sourcemeta::one::DependencySource::ExternalSource,
                 .base = 0,
                 .filename = nullptr},
-               {.source = sourcemeta::one::DependencySource::ExternalConfig,
+               {.source = sourcemeta::one::DependencySource::GlobalOutput,
                 .base = 0,
-                .filename = nullptr}}},
+                .filename = "configuration.json"}}},
          .dependency_count = 2},
 
         {.action = ACTION_REFERENCES,
@@ -203,39 +216,40 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
     .globals = {{
         {.action = ACTION_VERSION,
          .filename = "version.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithVersion,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
+         .token = TOKEN_VERSION,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_CONFIGURATION,
          .filename = "configuration.json",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = true,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_COMMENT,
          .filename = "comment.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithComment,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::OnTokenPresence,
+         .token = TOKEN_COMMENT,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
          .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
-         .external_config_anchor = false,
-         .dependencies = {},
-         .dependency_count = 0},
+         .token = TOKEN_MODE,
+         .dependencies = {{{.source =
+                                sourcemeta::one::DependencySource::GlobalOutput,
+                            .base = 0,
+                            .filename = "configuration.json"}}},
+         .dependency_count = 1},
         {.action = ACTION_GATE,
          .filename = "gate.bin",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = false,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "routes.bin"}}},
          .dependency_count = 1},
     }},
-    .directories = {{{.name = "primary", .namespaced = false},
+    .directories = {{{.name = "primary", .namespaced = false, .identity = true},
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
@@ -256,19 +270,19 @@ inline constexpr auto COMBINE_RULES_SECONDARY{
     combine_rules_with_reverse_in_secondary()};
 
 // The same set with the metadata leaf also reading every leaf that declares it
-// as its dialect
-[[nodiscard]] consteval auto rules_with_dialect_dependents()
+
+[[nodiscard]] consteval auto rules_with_declaring_leaves()
     -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
   auto result{RULES};
   result.leaves[1].dependencies[1] = {
-      .source = sourcemeta::one::DependencySource::DialectDependents,
+      .source = sourcemeta::one::DependencySource::DeclaringLeaves,
       .base = 0,
       .filename = "primary.bin"};
   result.leaves[1].dependency_count = 2;
   return result;
 }
 
-inline constexpr auto DIALECT_RULES{rules_with_dialect_dependents()};
+inline constexpr auto DECLARING_RULES{rules_with_declaring_leaves()};
 
 // The same set with two leaves outside the view tree that only the leaves
 // selecting them get, each reading the primary leaf
@@ -367,7 +381,7 @@ inline constexpr auto WIDE_RULES{rules_with_eighteen_leaves()};
 // every value of it is a value of the enumeration whether or not it is named,
 // and this one is deliberately past the last that is, so that a rule set built
 // here never aliases one the catalog really holds
-inline constexpr auto FOREIGN_KIND{static_cast<sourcemeta::one::LeafKind>(2)};
+inline constexpr sourcemeta::one::LeafClass FOREIGN_KIND{2};
 
 // The same set with the web leaf applying to another kind of leaf. That leaf
 // is gated on the full mode already, so this also says that a kind and a gate

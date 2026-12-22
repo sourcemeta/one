@@ -7,6 +7,7 @@
 #include <cstdint> // std::int64_t, std::uint16_t, std::uint32_t, std::uint64_t
 #include <cstring> // std::memcpy, std::memcmp
 #include <ostream> // std::ostream
+#include <span>    // std::span
 #include <string>  // std::string
 #include <string_view> // std::string_view
 #include <utility>     // std::pair
@@ -38,10 +39,10 @@ static_assert(sizeof(LeafIndexRecord) == 20);
 //   8:  key_offset   u32  (into string pool)
 //   12: key_length   u32
 //   16: timestamp    i64  (nanoseconds)
-//   24: data_offset  u32  (into string pool for deps or resolver strings)
-//   28: data_count   u16  (dep count for output, string count for resolver)
+//   24: data_offset  u32  (into string pool for deps or sidecar fields)
+//   28: data_count   u16  (dep count for output, field count for sidecar)
 //   30: occupied     u8
-//   31: kind         u8   (0=output, 1=resolver_cache)
+//   31: kind         u8   (0=output, 1=sidecar)
 constexpr std::size_t SLOT_SIZE{32};
 constexpr std::size_t SLOT_HASH{0};
 constexpr std::size_t SLOT_KEY_OFFSET{8};
@@ -53,7 +54,7 @@ constexpr std::size_t SLOT_OCCUPIED{30};
 constexpr std::size_t SLOT_KIND{31};
 
 constexpr std::uint8_t KIND_OUTPUT{0};
-constexpr std::uint8_t KIND_RESOLVER{1};
+constexpr std::uint8_t KIND_SIDECAR{1};
 
 template <typename T>
 auto read_field(const std::uint8_t *base, std::size_t offset) -> T {
@@ -99,42 +100,43 @@ auto is_key_or_descendant(std::string_view candidate, std::string_view key,
   return candidate == key || candidate.starts_with(child_prefix);
 }
 
-auto split_leaf_base(std::string_view key, std::string_view primary_prefix,
-                     std::string_view secondary_prefix,
-                     const bool secondary_namespaced,
+// Which tree a recorded key belongs to, the leaf it describes, and which
+// artifact of that leaf it is. The trees are tried in turn, since a key says
+// which one wrote it only by the prefix it carries
+auto split_leaf_base(std::string_view key,
+                     std::span<const sourcemeta::one::TreePrefix> trees,
                      std::string_view sentinel_separator)
-    -> std::pair<std::string_view, std::string_view> {
-  std::string_view prefix;
-  bool namespaced{false};
-  if (key.starts_with(primary_prefix)) {
-    prefix = primary_prefix;
-  } else if (key.starts_with(secondary_prefix)) {
-    prefix = secondary_prefix;
-    namespaced = secondary_namespaced;
-  } else {
-    return {{}, {}};
-  }
-
-  auto after_prefix{key.substr(prefix.size())};
-  // A leaf is the same leaf whichever tree describes it, so the segment naming
-  // the view has to come off before the rest is read as a path. Which segment
-  // it is never has to be known, only that a namespaced tree has one
-  if (namespaced) {
-    const auto view_end{after_prefix.find('/')};
-    if (view_end == std::string_view::npos) {
-      return {{}, {}};
+    -> sourcemeta::one::LeafBase {
+  for (std::size_t tree{0}; tree < trees.size(); tree++) {
+    if (!key.starts_with(trees[tree].prefix)) {
+      continue;
     }
 
-    after_prefix = after_prefix.substr(view_end + 1);
+    auto after_prefix{key.substr(trees[tree].prefix.size())};
+    // A leaf is the same leaf whichever tree describes it, so the segment
+    // naming the view has to come off before the rest is read as a path. Which
+    // segment it is never has to be known, only that a namespaced tree has one
+    if (trees[tree].namespaced) {
+      const auto view_end{after_prefix.find('/')};
+      if (view_end == std::string_view::npos) {
+        return {};
+      }
+
+      after_prefix = after_prefix.substr(view_end + 1);
+    }
+
+    const auto sentinel_position{after_prefix.find(sentinel_separator)};
+    if (sentinel_position == std::string_view::npos) {
+      return {};
+    }
+
+    return {.tree = tree,
+            .relative_path = after_prefix.substr(0, sentinel_position),
+            .filename = after_prefix.substr(sentinel_position +
+                                            sentinel_separator.size())};
   }
 
-  const auto sentinel_position{after_prefix.find(sentinel_separator)};
-  if (sentinel_position == std::string_view::npos) {
-    return {{}, {}};
-  }
-
-  return {after_prefix.substr(0, sentinel_position),
-          after_prefix.substr(sentinel_position + sentinel_separator.size())};
+  return {};
 }
 
 } // anonymous namespace
@@ -157,7 +159,7 @@ auto BuildState::configure(
     std::span<const DirectoryRule> directories, std::uint32_t rules_fingerprint,
     const BuildState::InputsFingerprint &inputs_fingerprint,
     std::string_view sentinel) -> void {
-  assert(directories.size() >= 2);
+  assert(!directories.empty());
   assert(leaf_rules.size() <= MAX_LEAF_RULES);
   this->leaf_rules_ = leaf_rules;
   this->leaf_artifacts_ = leaf_artifacts(leaf_rules);
@@ -176,7 +178,7 @@ auto BuildState::reset_loaded_state() -> void {
   this->view_.reset();
   this->view_data_ = nullptr;
   this->entry_count_ = 0;
-  this->resolver_entry_count_ = 0;
+  this->sidecar_entry_count_ = 0;
 }
 
 auto BuildState::load(const std::filesystem::path &path,
@@ -229,7 +231,7 @@ auto BuildState::load(const std::filesystem::path &path,
     const auto capacity{header_reader.get_dword()};
     const auto entries{header_reader.get_dword()};
     const auto pool_size_value{header_reader.get_dword()};
-    const auto resolver_entries{header_reader.get_dword()};
+    const auto sidecar_entries{header_reader.get_dword()};
 
     // A truncated or corrupted body can leave the header intact while its
     // sizes point past the end of the file or break the power-of-two probe
@@ -237,7 +239,7 @@ auto BuildState::load(const std::filesystem::path &path,
     // offset, otherwise treat the whole file as a cache miss
     const auto slots_bytes{static_cast<std::size_t>(capacity) * SLOT_SIZE};
     if (!std::has_single_bit(capacity) ||
-        static_cast<std::size_t>(entries) + resolver_entries > capacity ||
+        static_cast<std::size_t>(entries) + sidecar_entries > capacity ||
         HEADER_SIZE + slots_bytes + pool_size_value > file_size) {
       this->reset_loaded_state();
       return;
@@ -245,7 +247,7 @@ auto BuildState::load(const std::filesystem::path &path,
 
     this->table_capacity_ = capacity;
     this->entry_count_ = entries;
-    this->resolver_entry_count_ = resolver_entries;
+    this->sidecar_entry_count_ = sidecar_entries;
     this->table_slots_ = this->view_data_ + HEADER_SIZE;
     this->string_pool_ = this->table_slots_ + slots_bytes;
 
@@ -325,16 +327,16 @@ auto BuildState::parse_slot_entry(const std::uint8_t *slot) const
   return cached;
 }
 
-auto BuildState::parse_slot_resolver_entry(const std::uint8_t *slot) const
-    -> const ResolverEntry & {
+auto BuildState::parse_slot_sidecar_entry(const std::uint8_t *slot) const
+    -> const SidecarEntry & {
   const auto key{slot_key(slot, this->string_pool_)};
 
-  const auto cache_match{this->resolver_lazy_cache_.find(key)};
-  if (cache_match != this->resolver_lazy_cache_.end()) {
+  const auto cache_match{this->sidecar_lazy_cache_.find(key)};
+  if (cache_match != this->sidecar_lazy_cache_.end()) {
     return cache_match->second;
   }
 
-  auto &cached{this->resolver_lazy_cache_[std::string{key}]};
+  auto &cached{this->sidecar_lazy_cache_[std::string{key}]};
 
   const auto nanoseconds{read_field<std::int64_t>(slot, SLOT_TIMESTAMP)};
   cached.file_mark = mark_type{std::chrono::duration_cast<mark_type::duration>(
@@ -342,13 +344,9 @@ auto BuildState::parse_slot_resolver_entry(const std::uint8_t *slot) const
 
   auto offset{static_cast<std::size_t>(
       read_field<std::uint32_t>(slot, SLOT_DATA_OFFSET))};
-  cached.new_identifier = read_pool_string(this->string_pool_, offset);
-  cached.original_identifier = read_pool_string(this->string_pool_, offset);
-  cached.dialect = read_pool_string(this->string_pool_, offset);
-  cached.relative_path = read_pool_string(this->string_pool_, offset);
-  cached.vocabularies = !read_pool_string(this->string_pool_, offset).empty();
-  cached.kind = static_cast<LeafKind>(
-      read_pool_string(this->string_pool_, offset).front() - '0');
+  for (auto &field : cached.fields) {
+    field = read_pool_string(this->string_pool_, offset);
+  }
 
   return cached;
 }
@@ -516,11 +514,11 @@ auto BuildState::keys() const -> const std::vector<std::string_view> & {
   return this->cached_keys_;
 }
 
-auto BuildState::resolve(const std::string &source_path,
+auto BuildState::sidecar(const std::string &source_path,
                          const std::filesystem::file_time_type mtime) const
-    -> const ResolverEntry * {
-  const auto overlay_match{this->resolver_overlay_.find(source_path)};
-  if (overlay_match != this->resolver_overlay_.end()) {
+    -> const SidecarEntry * {
+  const auto overlay_match{this->sidecar_overlay_.find(source_path)};
+  if (overlay_match != this->sidecar_overlay_.end()) {
     if (mtime <= overlay_match->second.file_mark) {
       return &overlay_match->second;
     }
@@ -528,7 +526,7 @@ auto BuildState::resolve(const std::string &source_path,
     return nullptr;
   }
 
-  const auto *slot{this->probe_slot(source_path, KIND_RESOLVER)};
+  const auto *slot{this->probe_slot(source_path, KIND_SIDECAR)};
   if (slot == nullptr) {
     return nullptr;
   }
@@ -541,18 +539,18 @@ auto BuildState::resolve(const std::string &source_path,
     return nullptr;
   }
 
-  return &this->parse_slot_resolver_entry(slot);
+  return &this->parse_slot_sidecar_entry(slot);
 }
 
-auto BuildState::commit(const std::string &source_path, ResolverEntry entry)
+auto BuildState::commit(const std::string &source_path, SidecarEntry entry)
     -> void {
-  const auto was_live{this->resolver_overlay_.contains(source_path) ||
-                      this->probe_slot(source_path, KIND_RESOLVER) != nullptr};
+  const auto was_live{this->sidecar_overlay_.contains(source_path) ||
+                      this->probe_slot(source_path, KIND_SIDECAR) != nullptr};
 
-  this->resolver_overlay_[source_path] = std::move(entry);
+  this->sidecar_overlay_[source_path] = std::move(entry);
 
   if (!was_live) {
-    this->resolver_entry_count_++;
+    this->sidecar_entry_count_++;
   }
 
   this->dirty_ = true;
@@ -589,8 +587,21 @@ auto BuildState::deleted_keys() const -> const
   return this->deleted_;
 }
 
+auto BuildState::tree_prefixes(const std::string &output) const
+    -> std::vector<TreePrefix> {
+  std::vector<TreePrefix> result;
+  result.reserve(this->directories_.size());
+  for (const auto &directory : this->directories_) {
+    result.push_back(
+        {.prefix = output + "/" + std::string{directory.name} + "/",
+         .namespaced = directory.namespaced});
+  }
+
+  return result;
+}
+
 auto BuildState::index_leaf_target(std::filesystem::file_time_type mtime,
-                                   bool is_explorer,
+                                   std::size_t tree,
                                    std::string_view relative_path,
                                    std::string_view filename) const -> void {
   auto &leaf_entry{this->leaf_index_cache_[std::string{relative_path}]};
@@ -598,7 +609,7 @@ auto BuildState::index_leaf_target(std::filesystem::file_time_type mtime,
   for (std::size_t rule_index{0}; rule_index < this->leaf_rules_.size();
        rule_index++) {
     const auto &rule{this->leaf_rules_[rule_index]};
-    if (filename == rule.filename && ((rule.base == 1) == is_explorer)) {
+    if (filename == rule.filename && rule.base == tree) {
       leaf_entry.target_bitmap |= this->leaf_artifacts_.mask(rule_index);
       if (rule.is_root) {
         leaf_entry.root_mtime = mtime;
@@ -611,12 +622,10 @@ auto BuildState::index_leaf_target(std::filesystem::file_time_type mtime,
 auto BuildState::flag_cross_leaf_dependencies(
     std::string_view owner_relative,
     const std::vector<std::filesystem::path> &dependencies,
-    std::string_view primary_prefix, std::string_view secondary_prefix,
-    const bool secondary_namespaced) const -> void {
+    std::span<const TreePrefix> trees) const -> void {
   for (const auto &dependency : dependencies) {
-    const auto [dep_relative, dep_filename] =
-        split_leaf_base(dependency.native(), primary_prefix, secondary_prefix,
-                        secondary_namespaced, this->sentinel_separator_);
+    [[maybe_unused]] const auto [dep_tree, dep_relative, dep_filename] =
+        split_leaf_base(dependency.native(), trees, this->sentinel_separator_);
     if (!dep_relative.empty() && dep_relative != owner_relative) {
       this->leaf_index_cache_[std::string{owner_relative}].has_cross_leaf_deps =
           true;
@@ -653,11 +662,7 @@ auto BuildState::build_leaf_index(const std::string &output) const -> void {
     return;
   }
 
-  const auto primary_prefix{output + "/" +
-                            std::string{this->directories_[0].name} + "/"};
-  const auto secondary_prefix{output + "/" +
-                              std::string{this->directories_[1].name} + "/"};
-  const auto secondary_namespaced{this->directories_[1].namespaced};
+  const auto trees{this->tree_prefixes(output)};
 
   for (std::uint32_t slot_index = 0; slot_index < this->table_capacity_;
        ++slot_index) {
@@ -671,20 +676,18 @@ auto BuildState::build_leaf_index(const std::string &output) const -> void {
       continue;
     }
 
-    const auto [relative_path, filename] =
-        split_leaf_base(key, primary_prefix, secondary_prefix,
-                        secondary_namespaced, this->sentinel_separator_);
+    const auto [owner_tree, relative_path, filename] =
+        split_leaf_base(key, trees, this->sentinel_separator_);
     if (relative_path.empty()) {
       continue;
     }
 
-    const bool is_explorer{key.starts_with(secondary_prefix)};
     const auto nanoseconds{read_field<std::int64_t>(slot, SLOT_TIMESTAMP)};
     using file_time = std::filesystem::file_time_type;
     const auto mtime{file_time{std::chrono::duration_cast<file_time::duration>(
         std::chrono::nanoseconds{nanoseconds})}};
 
-    this->index_leaf_target(mtime, is_explorer, relative_path, filename);
+    this->index_leaf_target(mtime, owner_tree, relative_path, filename);
 
     const auto data_count{read_field<std::uint16_t>(slot, SLOT_DATA_COUNT)};
     if (data_count > 0) {
@@ -694,9 +697,8 @@ auto BuildState::build_leaf_index(const std::string &output) const -> void {
            ++dependency_index) {
         const auto dependency_path{
             read_pool_string(this->string_pool_, offset)};
-        const auto [dep_relative, dep_filename] =
-            split_leaf_base(dependency_path, primary_prefix, secondary_prefix,
-                            secondary_namespaced, this->sentinel_separator_);
+        [[maybe_unused]] const auto [dep_tree, dep_relative, dep_filename] =
+            split_leaf_base(dependency_path, trees, this->sentinel_separator_);
         if (!dep_relative.empty() && dep_relative != relative_path) {
           this->leaf_index_cache_[std::string{relative_path}]
               .has_cross_leaf_deps = true;
@@ -707,20 +709,16 @@ auto BuildState::build_leaf_index(const std::string &output) const -> void {
   }
 
   for (const auto &[entry_path, entry_value] : this->overlay_) {
-    const auto [relative_path, filename] =
-        split_leaf_base(entry_path, primary_prefix, secondary_prefix,
-                        secondary_namespaced, this->sentinel_separator_);
+    const auto [owner_tree, relative_path, filename] =
+        split_leaf_base(entry_path, trees, this->sentinel_separator_);
     if (relative_path.empty()) {
       continue;
     }
 
-    const bool is_explorer{
-        std::string_view{entry_path}.starts_with(secondary_prefix)};
-    this->index_leaf_target(entry_value.file_mark, is_explorer, relative_path,
+    this->index_leaf_target(entry_value.file_mark, owner_tree, relative_path,
                             filename);
     this->flag_cross_leaf_dependencies(relative_path, entry_value.dependencies,
-                                       primary_prefix, secondary_prefix,
-                                       secondary_namespaced);
+                                       trees);
   }
 
   this->leaf_index_stale_ = false;
@@ -762,7 +760,7 @@ auto BuildState::patch_table(
     std::unordered_set<std::string, TransparentHash, TransparentEqual>
         &overlay_updates,
     std::unordered_set<std::string, TransparentHash, TransparentEqual>
-        &resolver_updates) const -> void {
+        &sidecar_updates) const -> void {
   capacity = this->table_capacity_;
   const auto old_slots_size{static_cast<std::size_t>(capacity) * SLOT_SIZE};
   slots.resize(old_slots_size);
@@ -770,7 +768,7 @@ auto BuildState::patch_table(
 
   sourcemeta::core::BinaryReader pool_size_reader{*this->view_};
   // Layout: [magic, version, fingerprint, inputs, capacity, entry_count,
-  // pool_size, resolver_entry_count], so the pool size is the second dword
+  // pool_size, sidecar_entry_count], so the pool size is the second dword
   // from the end. Counted back from the header size rather than written out,
   // so that adding a field cannot leave this reading the wrong one
   pool_size_reader.seek(HEADER_SIZE - (2 * sizeof(std::uint32_t)));
@@ -825,9 +823,9 @@ auto BuildState::patch_table(
     }
   }
 
-  for (const auto &[overlay_key, overlay_entry] : this->resolver_overlay_) {
+  for (const auto &[overlay_key, overlay_entry] : this->sidecar_overlay_) {
     if (find_slot(overlay_key) < capacity) {
-      resolver_updates.insert(overlay_key);
+      sidecar_updates.insert(overlay_key);
     }
   }
 }
@@ -858,8 +856,8 @@ auto BuildState::rebuild_table(std::string &pool,
       if (this->deleted_.contains(key) || this->overlay_.contains(key)) {
         continue;
       }
-    } else if (old_kind == KIND_RESOLVER &&
-               this->resolver_overlay_.contains(key)) {
+    } else if (old_kind == KIND_SIDECAR &&
+               this->sidecar_overlay_.contains(key)) {
       continue;
     }
 
@@ -940,8 +938,7 @@ auto BuildState::patched_pool_string(std::size_t &offset,
 auto BuildState::collect_leaf_index(
     const std::string &pool, const std::uint32_t old_pool_size,
     const bool can_patch, const std::vector<std::uint8_t> &slots,
-    const std::uint32_t capacity, const std::string &primary_prefix,
-    const std::string &secondary_prefix, const bool secondary_namespaced,
+    const std::uint32_t capacity, std::span<const TreePrefix> trees,
     std::unordered_map<std::string, LeafStateEntry, TransparentHash,
                        TransparentEqual> &save_leaf_index) const -> void {
   const PoolView view{
@@ -965,9 +962,8 @@ auto BuildState::collect_leaf_index(
     }
 
     for (const auto &deleted_key : this->deleted_) {
-      const auto [relative_path, filename] =
-          split_leaf_base(deleted_key, primary_prefix, secondary_prefix,
-                          secondary_namespaced, this->sentinel_separator_);
+      const auto [owner_tree, relative_path, filename] =
+          split_leaf_base(deleted_key, trees, this->sentinel_separator_);
       if (relative_path.empty()) {
         continue;
       }
@@ -978,9 +974,8 @@ auto BuildState::collect_leaf_index(
     std::unordered_set<std::string, TransparentHash, TransparentEqual>
         affected_leaves;
     for (const auto &[overlay_key, overlay_entry] : this->overlay_) {
-      const auto [relative_path, filename] =
-          split_leaf_base(overlay_key, primary_prefix, secondary_prefix,
-                          secondary_namespaced, this->sentinel_separator_);
+      const auto [owner_tree, relative_path, filename] =
+          split_leaf_base(overlay_key, trees, this->sentinel_separator_);
       if (relative_path.empty()) {
         continue;
       }
@@ -999,18 +994,16 @@ auto BuildState::collect_leaf_index(
         }
 
         const auto key{this->patched_slot_key(slot, view)};
-        const auto [relative_path, filename] =
-            split_leaf_base(key, primary_prefix, secondary_prefix,
-                            secondary_namespaced, this->sentinel_separator_);
+        const auto [owner_tree, relative_path, filename] =
+            split_leaf_base(key, trees, this->sentinel_separator_);
         if (relative_path.empty() || relative_path != affected_relative) {
           continue;
         }
 
-        const bool is_explorer{key.starts_with(secondary_prefix)};
         for (std::size_t rule_index{0}; rule_index < this->leaf_rules_.size();
              rule_index++) {
           const auto &rule{this->leaf_rules_[rule_index]};
-          if (filename == rule.filename && ((rule.base == 1) == is_explorer)) {
+          if (filename == rule.filename && rule.base == owner_tree) {
             leaf_entry.target_bitmap |= this->leaf_artifacts_.mask(rule_index);
             if (rule.is_root) {
               const auto nanoseconds{
@@ -1031,9 +1024,9 @@ auto BuildState::collect_leaf_index(
           for (std::uint16_t dep_index = 0; dep_index < data_count;
                ++dep_index) {
             const auto dependency_path{this->patched_pool_string(offset, view)};
-            const auto [dep_relative, dep_filename] = split_leaf_base(
-                dependency_path, primary_prefix, secondary_prefix,
-                secondary_namespaced, this->sentinel_separator_);
+            [[maybe_unused]] const auto [dep_tree, dep_relative, dep_filename] =
+                split_leaf_base(dependency_path, trees,
+                                this->sentinel_separator_);
             if (!dep_relative.empty() && dep_relative != affected_relative) {
               leaf_entry.has_cross_leaf_deps = true;
               break;
@@ -1051,20 +1044,18 @@ auto BuildState::collect_leaf_index(
       }
 
       const auto key{this->patched_slot_key(slot, view)};
-      const auto [relative_path, filename] =
-          split_leaf_base(key, primary_prefix, secondary_prefix,
-                          secondary_namespaced, this->sentinel_separator_);
+      const auto [owner_tree, relative_path, filename] =
+          split_leaf_base(key, trees, this->sentinel_separator_);
       if (relative_path.empty()) {
         continue;
       }
 
-      const bool is_explorer{key.starts_with(secondary_prefix)};
       auto &leaf_entry{save_leaf_index[std::string{relative_path}]};
 
       for (std::size_t rule_index{0}; rule_index < this->leaf_rules_.size();
            rule_index++) {
         const auto &rule{this->leaf_rules_[rule_index]};
-        if (filename == rule.filename && ((rule.base == 1) == is_explorer)) {
+        if (filename == rule.filename && rule.base == owner_tree) {
           leaf_entry.target_bitmap |= this->leaf_artifacts_.mask(rule_index);
           if (rule.is_root) {
             const auto nanoseconds{
@@ -1084,9 +1075,9 @@ auto BuildState::collect_leaf_index(
             read_field<std::uint32_t>(slot, SLOT_DATA_OFFSET))};
         for (std::uint16_t dep_index = 0; dep_index < data_count; ++dep_index) {
           const auto dependency_path{this->patched_pool_string(offset, view)};
-          const auto [dep_relative, dep_filename] =
-              split_leaf_base(dependency_path, primary_prefix, secondary_prefix,
-                              secondary_namespaced, this->sentinel_separator_);
+          [[maybe_unused]] const auto [dep_tree, dep_relative, dep_filename] =
+              split_leaf_base(dependency_path, trees,
+                              this->sentinel_separator_);
           if (!dep_relative.empty() && dep_relative != relative_path) {
             leaf_entry.has_cross_leaf_deps = true;
             break;
@@ -1101,23 +1092,18 @@ auto BuildState::write_table(
     const std::filesystem::path &path, const std::string &pool,
     const std::vector<std::uint8_t> &slots, const std::uint32_t capacity,
     const std::uint32_t old_pool_size, const std::uint32_t total_pool_size,
-    const std::uint32_t output_count, const std::uint32_t resolver_count,
+    const std::uint32_t output_count, const std::uint32_t sidecar_count,
     const bool can_patch) const -> void {
 
   const auto output_dir{path.parent_path().string()};
-  const auto primary_prefix{output_dir + "/" +
-                            std::string{this->directories_[0].name} + "/"};
-  const auto secondary_prefix{output_dir + "/" +
-                              std::string{this->directories_[1].name} + "/"};
-  const auto secondary_namespaced{this->directories_[1].namespaced};
+  const auto trees{this->tree_prefixes(output_dir)};
 
   std::unordered_map<std::string, LeafStateEntry, TransparentHash,
                      TransparentEqual>
       save_leaf_index;
 
   this->collect_leaf_index(pool, old_pool_size, can_patch, slots, capacity,
-                           primary_prefix, secondary_prefix,
-                           secondary_namespaced, save_leaf_index);
+                           trees, save_leaf_index);
 
   std::string leaf_index_buffer;
   const auto leaf_count{static_cast<std::uint32_t>(save_leaf_index.size())};
@@ -1153,7 +1139,7 @@ auto BuildState::write_table(
     writer.put_dword(capacity);
     writer.put_dword(output_count);
     writer.put_dword(total_pool_size);
-    writer.put_dword(resolver_count);
+    writer.put_dword(sidecar_count);
 
     writer.put_bytes(reinterpret_cast<const std::byte *>(slots.data()),
                      slots.size());
@@ -1174,9 +1160,9 @@ auto BuildState::save(const std::filesystem::path &path) const -> void {
   }
 
   const auto output_count{static_cast<std::uint32_t>(this->entry_count_)};
-  const auto resolver_count{
-      static_cast<std::uint32_t>(this->resolver_entry_count_)};
-  const auto total_count{output_count + resolver_count};
+  const auto sidecar_count{
+      static_cast<std::uint32_t>(this->sidecar_entry_count_)};
+  const auto total_count{output_count + sidecar_count};
 
   const bool can_patch{this->table_capacity_ > 0 &&
                        this->string_pool_ != nullptr &&
@@ -1190,11 +1176,11 @@ auto BuildState::save(const std::filesystem::path &path) const -> void {
   std::unordered_set<std::string, TransparentHash, TransparentEqual>
       overlay_updates;
   std::unordered_set<std::string, TransparentHash, TransparentEqual>
-      resolver_updates;
+      sidecar_updates;
 
   if (can_patch) {
     this->patch_table(slots, capacity, old_pool_size, overlay_updates,
-                      resolver_updates);
+                      sidecar_updates);
   } else {
     this->rebuild_table(pool, slots, capacity, total_count);
   }
@@ -1275,7 +1261,7 @@ auto BuildState::save(const std::filesystem::path &path) const -> void {
                    overlay_updates.contains(entry_path));
   }
 
-  for (const auto &[source_path, cache_entry] : this->resolver_overlay_) {
+  for (const auto &[source_path, cache_entry] : this->sidecar_overlay_) {
     const auto timestamp{static_cast<std::int64_t>(
         std::chrono::duration_cast<std::chrono::nanoseconds>(
             cache_entry.file_mark.time_since_epoch())
@@ -1283,24 +1269,19 @@ auto BuildState::save(const std::filesystem::path &path) const -> void {
 
     const auto data_offset{
         static_cast<std::uint32_t>(old_pool_size + pool.size())};
-    append_pool_string(pool, cache_entry.new_identifier);
-    append_pool_string(pool, cache_entry.original_identifier);
-    append_pool_string(pool, cache_entry.dialect);
-    append_pool_string(pool, cache_entry.relative_path);
-    append_pool_string(pool, cache_entry.vocabularies ? "1" : "");
-    const std::string kind_text{
-        static_cast<char>('0' + static_cast<std::uint8_t>(cache_entry.kind))};
-    append_pool_string(pool, kind_text);
+    for (const auto &field : cache_entry.fields) {
+      append_pool_string(pool, field);
+    }
 
-    write_new_slot(source_path, timestamp, data_offset, 6, KIND_RESOLVER,
-                   resolver_updates.contains(source_path));
+    write_new_slot(source_path, timestamp, data_offset, SIDECAR_FIELDS,
+                   KIND_SIDECAR, sidecar_updates.contains(source_path));
   }
 
   const auto total_pool_size{
       static_cast<std::uint32_t>(old_pool_size + pool.size())};
 
   this->write_table(path, pool, slots, capacity, old_pool_size, total_pool_size,
-                    output_count, resolver_count, can_patch);
+                    output_count, sidecar_count, can_patch);
 }
 
 } // namespace sourcemeta::one
