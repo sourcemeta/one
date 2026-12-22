@@ -23,6 +23,7 @@ enum : sourcemeta::one::BuildPlan::Action::Type {
   ACTION_REFERENCES,
   ACTION_REVERSE,
   ACTION_VARIANT,
+  ACTION_SEARCH,
   ACTION_REMOVE
 };
 
@@ -452,6 +453,78 @@ inline constexpr auto SHARED_ARTIFACT_RULES{rules_with_a_shared_artifact()};
 
 inline constexpr auto UNLISTED_KIND_RULES{
     rules_with_a_kind_the_listing_cannot_read()};
+
+// The same set with the web leaf writing the filename the primary leaf writes,
+// in the other tree. One name, two artifacts, and only the second of them is
+// written in the full mode alone
+[[nodiscard]] consteval auto rules_with_a_full_only_filename_in_both_trees()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.leaves[2].filename = "primary.bin";
+  return result;
+}
+
+inline constexpr auto SHARED_FILENAME_RULES{
+    rules_with_a_full_only_filename_in_both_trees()};
+
+// The same set with the global reading another global's output also writing
+// a token
+[[nodiscard]] consteval auto rules_with_a_dependent_global_token()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.globals[4].token = TOKEN_VERSION;
+  return result;
+}
+
+inline constexpr auto DEPENDENT_TOKEN_RULES{
+    rules_with_a_dependent_global_token()};
+
+// The same set with a third tree holding one container at its root that reads
+// every listing of the second tree
+[[nodiscard]] consteval auto rules_with_a_container_in_another_tree()
+    -> sourcemeta::one::DeltaRuleSet<3, 2, 5, 3> {
+  sourcemeta::one::DeltaRuleSet<3, 2, 5, 3> result{};
+  result.leaves = RULES.leaves;
+  result.containers[0] = RULES.containers[0];
+  result.containers[1] = {
+      .action = ACTION_SEARCH,
+      .base = 2,
+      .filename = "search.bin",
+      .gate = sourcemeta::one::TargetGate::Always,
+      .scope = sourcemeta::one::ContainerScope::RootOnly,
+      .only_full_rebuild = false,
+      .is_listing = false,
+      .dependencies =
+          {{{.kind =
+                 sourcemeta::one::ContainerDependencyKind::AllContainerListings,
+             .filename = nullptr}}},
+      .dependency_count = 1};
+  result.globals = RULES.globals;
+  result.directories = {{RULES.directories[0],
+                         RULES.directories[1],
+                         {.name = "search", .namespaced = true}}};
+  result.sentinel = RULES.sentinel;
+  result.remove_action = RULES.remove_action;
+  result.full_mode = RULES.full_mode;
+  return result;
+}
+
+inline constexpr auto OTHER_TREE_CONTAINER_RULES{
+    rules_with_a_container_in_another_tree()};
+
+// The same set with the metadata leaf and the listing in the tree holding one
+// answer, which the web leaf in the other tree then reads
+[[nodiscard]] consteval auto rules_with_the_listing_in_the_unnamespaced_tree()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.leaves[1].base = 0;
+  result.leaves[2].dependencies[0].base = 0;
+  result.containers[0].base = 0;
+  return result;
+}
+
+inline constexpr auto UNNAMESPACED_LISTING_RULES{
+    rules_with_the_listing_in_the_unnamespaced_tree()};
 
 } // namespace test_rules
 

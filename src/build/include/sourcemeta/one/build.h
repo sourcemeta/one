@@ -8,7 +8,7 @@
 #include <sourcemeta/one/build_error.h>
 #include <sourcemeta/one/build_state.h>
 
-#include <algorithm>  // std::ranges::all_of
+#include <algorithm>  // std::ranges::all_of, std::ranges::none_of
 #include <array>      // std::array
 #include <cstdint>    // std::uint8_t, std::uint32_t, std::uint64_t, std::size_t
 #include <filesystem> // std::filesystem::path, std::filesystem::file_time_type
@@ -135,6 +135,17 @@ template <const auto &RuleSet>
   return count == 1;
 }
 
+// Whether the tree a leaf is identified by holds one answer. A leaf is the same
+// leaf to every caller, so the tree its identity is read off cannot hold a copy
+// per view
+template <const auto &RuleSet>
+[[nodiscard]] consteval auto identity_directory_unnamespaced() -> bool {
+  return std::ranges::none_of(
+      RuleSet.directories, [](const DirectoryRule &directory) -> bool {
+        return directory.identity && directory.namespaced;
+      });
+}
+
 // Whether every rule depends only on trees its own tree can be composed
 // against. A rule in a tree holding one answer has no view to resolve a
 // dependency on a tree holding one per view, so naming one is not a dependency
@@ -151,6 +162,73 @@ template <const auto &RuleSet>
       if (dependency.source == DependencySource::Base &&
           RuleSet.directories[dependency.base].namespaced) {
         return false;
+      }
+    }
+  }
+
+  for (const auto &rule : RuleSet.containers) {
+    if (RuleSet.directories[rule.base].namespaced) {
+      continue;
+    }
+
+    for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
+      const auto kind{rule.dependencies[index].kind};
+      if (kind == ContainerDependencyKind::LeafMetadata) {
+        for (const auto &leaf : RuleSet.leaves) {
+          if (leaf.container_target &&
+              RuleSet.directories[leaf.base].namespaced) {
+            return false;
+          }
+        }
+      } else if (kind == ContainerDependencyKind::ChildContainers ||
+                 kind == ContainerDependencyKind::AllContainerListings) {
+        for (const auto &listing : RuleSet.containers) {
+          if (listing.is_listing &&
+              RuleSet.directories[listing.base].namespaced) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+// Which wave a global is written in, relative to the others. The globals of a
+// layer are written at once, so a global can read only what an earlier layer
+// writes
+[[nodiscard]] constexpr auto global_layer(const GlobalRule &rule)
+    -> std::uint8_t {
+  switch (rule.trigger) {
+    case GlobalTrigger::FullRebuild:
+      return rule.dependency_count == 0 ? 0 : 2;
+    case GlobalTrigger::OnTokenPresence:
+      return 0;
+    case GlobalTrigger::OnModeChange:
+      return 1;
+  }
+
+  return 0;
+}
+
+// Whether every global reads only globals written in an earlier layer than its
+// own
+template <const auto &RuleSet>
+[[nodiscard]] consteval auto globals_read_earlier_layers() -> bool {
+  for (const auto &rule : RuleSet.globals) {
+    for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
+      const auto &dependency{rule.dependencies[index]};
+      if (dependency.source != DependencySource::GlobalOutput) {
+        continue;
+      }
+
+      for (const auto &other : RuleSet.globals) {
+        if (std::string_view{other.filename} ==
+                std::string_view{dependency.filename} &&
+            global_layer(other) >= global_layer(rule)) {
+          return false;
+        }
       }
     }
   }
@@ -357,9 +435,14 @@ auto delta(const BuildPhase phase, const BuildPlan::Type build_type,
   static_assert(one_identity_directory<RuleSet>(),
                 "Exactly one output tree must be the one leaves are "
                 "identified by");
+  static_assert(identity_directory_unnamespaced<RuleSet>(),
+                "The output tree leaves are identified by must hold one "
+                "answer rather than one per view");
   static_assert(tree_dependencies_resolvable<RuleSet>(),
                 "A rule in a tree holding one answer cannot depend on a tree "
                 "holding one per view");
+  static_assert(globals_read_earlier_layers<RuleSet>(),
+                "A global can only read a global written before it");
   // The roles every build reads, whatever the rule set describes. Without one
   // the lookup would answer with whichever rule comes first, which writes a
   // different artifact and would be served quietly

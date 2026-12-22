@@ -2856,3 +2856,299 @@ TEST(incremental_missing_target_beyond_sixteen_bits_is_planned) {
       output / "primary" / "foo" / "%" / "wide-17.bin",
       output / "secondary" / "public" / "%" / "listing.bin");
 }
+
+TEST(incremental_headless_disposes_of_the_full_only_artifact_alone) {
+  const auto output{delta_path("shared_filename")};
+  WRITE_GLOBAL_OUTPUTS(output);
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas{{.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)}};
+  ADD_LEAF_ENTRIES(entries, output, "foo", false, MTIME(150));
+  entries.emplace(output / "secondary" / "public" / "foo" / "%" / "primary.bin",
+                  {.file_mark = MTIME(150), .dependencies = {}});
+  ADD_GLOBAL_ENTRIES(entries, output, MTIME(150));
+  entries.emplace(output / "secondary" / "public" / "%" / "listing.bin",
+                  {.file_mark = MTIME(150), .dependencies = {}});
+
+  entries.configure(
+      test_rules::SHARED_FILENAME_RULES.leaves,
+      test_rules::SHARED_FILENAME_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::SHARED_FILENAME_RULES>(),
+      INPUTS, test_rules::SHARED_FILENAME_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::SHARED_FILENAME_RULES>(
+      sourcemeta::one::BuildPhase::Produce, test_rules::MODE_HEADLESS, entries,
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Headless"), {},
+      VIEWS, everything())};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_HEADLESS, 5,
+                         5);
+
+  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Headless", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_PRIMARY,
+                output / "primary" / "foo" / "%" / "primary.bin",
+                "https://example.com/foo",
+                std::filesystem::path{"/"} / "src" / "foo.json",
+                output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_METADATA,
+                output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
+                "https://example.com/foo",
+                output / "primary" / "foo" / "%" / "primary.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "",
+                output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
+
+  // What shares a filename with it in the other tree is not the full mode's
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_REMOVE,
+                output / "secondary" / "public" / "foo" / "%" / "primary.bin",
+                "");
+
+  EXPECT_TOTAL_FILES(
+      plan, entries, output / "configuration.json", output / "version.json",
+      output / "routes.bin", output / "gate.bin",
+      output / "primary" / "foo" / "%" / "primary.bin",
+      output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
+      output / "secondary" / "public" / "%" / "listing.bin");
+}
+
+TEST(full_dependent_global_writes_its_token) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas;
+
+  entries.configure(
+      test_rules::DEPENDENT_TOKEN_RULES.leaves,
+      test_rules::DEPENDENT_TOKEN_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENT_TOKEN_RULES>(),
+      INPUTS, test_rules::DEPENDENT_TOKEN_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENT_TOKEN_RULES>(
+      sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
+      output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+      VIEWS, everything())};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Full", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin",
+                "1.0.0", output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "");
+
+  EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
+                     output / "version.json", output / "routes.bin",
+                     output / "gate.bin",
+                     output / "secondary" / "public" / "%" / "listing.bin");
+}
+
+TEST(incremental_missing_dependent_global_is_repaired_with_its_token) {
+  const auto output{delta_path("missing_gate_token")};
+  WRITE_GLOBAL_OUTPUTS(output);
+  std::filesystem::remove(output / "gate.bin");
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas{{.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)}};
+  ADD_LEAF_ENTRIES(entries, output, "foo", true, MTIME(150));
+  ADD_GLOBAL_ENTRIES(entries, output, MTIME(150));
+  entries.emplace(output / "secondary" / "public" / "%" / "listing.bin",
+                  {.file_mark = MTIME(150), .dependencies = {}});
+
+  entries.configure(
+      test_rules::DEPENDENT_TOKEN_RULES.leaves,
+      test_rules::DEPENDENT_TOKEN_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENT_TOKEN_RULES>(),
+      INPUTS, test_rules::DEPENDENT_TOKEN_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENT_TOKEN_RULES>(
+      sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
+      output, schemas, true, test_rules::tokens("1.0.0", "", "Full"), {}, VIEWS,
+      everything())};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+
+  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_GATE, output / "gate.bin",
+                "1.0.0", output / "routes.bin");
+
+  EXPECT_TOTAL_FILES(
+      plan, entries, output / "configuration.json", output / "version.json",
+      output / "routes.bin", output / "gate.bin",
+      output / "primary" / "foo" / "%" / "primary.bin",
+      output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
+      output / "secondary" / "public" / "foo" / "%" / "web.bin",
+      output / "secondary" / "public" / "%" / "listing.bin");
+}
+
+TEST(full_a_container_reads_listings_from_the_tree_they_are_written_into) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas{{.identifier = "https://example.com/example/foo",
+                            .path = "/src/example/foo.json",
+                            .relative_path = "example/foo",
+                            .mtime = MTIME(100)}};
+
+  entries.configure(test_rules::OTHER_TREE_CONTAINER_RULES.leaves,
+                    test_rules::OTHER_TREE_CONTAINER_RULES.directories,
+                    sourcemeta::one::rules_fingerprint<
+                        test_rules::OTHER_TREE_CONTAINER_RULES>(),
+                    INPUTS, test_rules::OTHER_TREE_CONTAINER_RULES.sentinel);
+  const auto plan{
+      sourcemeta::one::delta<test_rules::OTHER_TREE_CONTAINER_RULES>(
+          sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
+          output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+          VIEWS, everything())};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 8, 10);
+
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Full", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_PRIMARY,
+                output / "primary" / "example" / "foo" / "%" / "primary.bin",
+                "https://example.com/example/foo",
+                std::filesystem::path{"/"} / "src" / "example" / "foo.json",
+                output / "configuration.json");
+
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_METADATA,
+                output / "secondary" / "public" / "example" / "foo" / "%" /
+                    "metadata.bin",
+                "https://example.com/example/foo",
+                output / "primary" / "example" / "foo" / "%" / "primary.bin");
+
+  EXPECT_ACTION(
+      plan, 5, 0, 2, test_rules::ACTION_LISTING,
+      output / "secondary" / "public" / "example" / "%" / "listing.bin", "",
+      output / "secondary" / "public" / "example" / "foo" / "%" /
+          "metadata.bin");
+  EXPECT_ACTION(plan, 5, 1, 2, test_rules::ACTION_WEB,
+                output / "secondary" / "public" / "example" / "foo" / "%" /
+                    "web.bin",
+                "https://example.com/example/foo",
+                output / "secondary" / "public" / "example" / "foo" / "%" /
+                    "metadata.bin");
+
+  EXPECT_ACTION(plan, 6, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "",
+                output / "secondary" / "public" / "example" / "%" /
+                    "listing.bin");
+
+  // The listings are read where they are written rather than from the tree
+  // the container reading them is written into
+  EXPECT_ACTION(plan, 7, 0, 1, test_rules::ACTION_SEARCH,
+                output / "search" / "public" / "%" / "search.bin", "",
+                output / "secondary" / "public" / "example" / "%" /
+                    "listing.bin",
+                output / "secondary" / "public" / "%" / "listing.bin");
+
+  EXPECT_TOTAL_FILES(
+      plan, entries, output / "configuration.json", output / "version.json",
+      output / "routes.bin", output / "gate.bin",
+      output / "primary" / "example" / "foo" / "%" / "primary.bin",
+      output / "secondary" / "public" / "example" / "foo" / "%" /
+          "metadata.bin",
+      output / "secondary" / "public" / "example" / "foo" / "%" / "web.bin",
+      output / "secondary" / "public" / "example" / "%" / "listing.bin",
+      output / "secondary" / "public" / "%" / "listing.bin",
+      output / "search" / "public" / "%" / "search.bin");
+}
+
+TEST(full_a_listing_in_a_tree_holding_one_answer_names_every_leaf) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas{{.identifier = "https://example.com/bar",
+                            .path = "/src/bar.json",
+                            .relative_path = "bar",
+                            .mtime = MTIME(100)},
+                           {.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)}};
+
+  entries.configure(test_rules::UNNAMESPACED_LISTING_RULES.leaves,
+                    test_rules::UNNAMESPACED_LISTING_RULES.directories,
+                    sourcemeta::one::rules_fingerprint<
+                        test_rules::UNNAMESPACED_LISTING_RULES>(),
+                    INPUTS, test_rules::UNNAMESPACED_LISTING_RULES.sentinel);
+  // The only view cannot see one of the leaves
+  const auto plan{
+      sourcemeta::one::delta<test_rules::UNNAMESPACED_LISTING_RULES>(
+          sourcemeta::one::BuildPhase::Produce, test_rules::MODE_FULL, entries,
+          output, schemas, false, test_rules::tokens("1.0.0", "", "Full"), {},
+          VIEWS, [](const std::size_t, const std::string_view leaf) -> bool {
+            return leaf != "bar";
+          })};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 10);
+
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Full", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 2, test_rules::ACTION_PRIMARY,
+                output / "primary" / "bar" / "%" / "primary.bin",
+                "https://example.com/bar",
+                std::filesystem::path{"/"} / "src" / "bar.json",
+                output / "configuration.json");
+  EXPECT_ACTION(plan, 3, 1, 2, test_rules::ACTION_PRIMARY,
+                output / "primary" / "foo" / "%" / "primary.bin",
+                "https://example.com/foo",
+                std::filesystem::path{"/"} / "src" / "foo.json",
+                output / "configuration.json");
+
+  EXPECT_ACTION(plan, 4, 0, 2, test_rules::ACTION_METADATA,
+                output / "primary" / "bar" / "%" / "metadata.bin",
+                "https://example.com/bar",
+                output / "primary" / "bar" / "%" / "primary.bin");
+  EXPECT_ACTION(plan, 4, 1, 2, test_rules::ACTION_METADATA,
+                output / "primary" / "foo" / "%" / "metadata.bin",
+                "https://example.com/foo",
+                output / "primary" / "foo" / "%" / "primary.bin");
+
+  // The listing holds one answer for every caller, so it names the leaf the
+  // view cannot see too
+  EXPECT_ACTION(plan, 5, 0, 2, test_rules::ACTION_LISTING,
+                output / "primary" / "%" / "listing.bin", "",
+                output / "primary" / "bar" / "%" / "metadata.bin",
+                output / "primary" / "foo" / "%" / "metadata.bin");
+  EXPECT_ACTION(plan, 5, 1, 2, test_rules::ACTION_WEB,
+                output / "secondary" / "public" / "foo" / "%" / "web.bin",
+                "https://example.com/foo",
+                output / "primary" / "foo" / "%" / "metadata.bin");
+
+  EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
+                     output / "version.json", output / "routes.bin",
+                     output / "gate.bin",
+                     output / "primary" / "bar" / "%" / "primary.bin",
+                     output / "primary" / "foo" / "%" / "primary.bin",
+                     output / "primary" / "bar" / "%" / "metadata.bin",
+                     output / "primary" / "foo" / "%" / "metadata.bin",
+                     output / "primary" / "%" / "listing.bin",
+                     output / "secondary" / "public" / "foo" / "%" / "web.bin");
+}

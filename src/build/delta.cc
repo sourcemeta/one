@@ -1,8 +1,8 @@
 #include <sourcemeta/one/build.h>
 
-#include <algorithm> // std::ranges::sort, std::ranges::all_of, std::ranges::any_of, std::max
-#include <cassert>       // assert
-#include <cstdint>       // std::size_t, std::uint32_t
+#include <algorithm> // std::ranges::sort, std::ranges::all_of, std::ranges::any_of, std::ranges::none_of, std::max
+#include <cassert>   // assert
+#include <cstdint>   // std::size_t, std::uint32_t
 #include <filesystem>    // std::filesystem::path, std::filesystem::exists
 #include <span>          // std::span
 #include <string>        // std::string
@@ -128,7 +128,8 @@ missing_mode_global_wave(const std::vector<bool> &missing_globals,
 static auto
 missing_dependent_global_wave(const std::vector<bool> &missing_globals,
                               std::span<const GlobalRule> global_rules,
-                              const std::filesystem::path &output)
+                              const std::filesystem::path &output,
+                              const std::span<const std::string_view> tokens)
     -> std::vector<BuildPlan::Action> {
   std::vector<BuildPlan::Action> wave;
   for (std::size_t index{0}; index < global_rules.size(); index++) {
@@ -141,7 +142,7 @@ missing_dependent_global_wave(const std::vector<bool> &missing_globals,
     wave.push_back({.type = rule.action,
                     .destination = output / rule.filename,
                     .dependencies = global_rule_dependencies(rule, output),
-                    .data = {}});
+                    .data = global_token(rule, tokens)});
   }
 
   return wave;
@@ -472,6 +473,9 @@ struct DeltaScope {
   // namespaced tree sit underneath it
   std::vector<std::string> tree_prefixes;
   std::size_t owner_start;
+  // What each tree holds only in the full mode, one entry per tree, since a
+  // filename names an artifact only within the tree it is written into
+  std::vector<std::unordered_set<std::string_view>> mode_only_filenames{};
   // Settled once the produce phase is the one being planned, as the combine
   // phase answers before any of it is worth deriving
   bool is_full{false};
@@ -602,14 +606,22 @@ static auto split_path_owner(const DeltaScope &scope,
   return {};
 }
 
-// Whether a recorded key sits inside any output tree, which is what keeps a
-// scan of everything recorded off the globals sitting at the root
-static auto under_any_tree(const DeltaScope &scope, const std::string_view key)
-    -> bool {
-  return std::ranges::any_of(scope.tree_prefixes,
-                             [key](const std::string &prefix) -> bool {
-                               return key.starts_with(prefix);
-                             });
+// Whether a recorded key is an artifact only the full mode writes
+static auto is_mode_only_artifact(const DeltaScope &scope,
+                                  const std::string_view key) -> bool {
+  const auto last_slash{key.rfind('/')};
+  if (last_slash == std::string_view::npos) {
+    return false;
+  }
+
+  const auto filename{key.substr(last_slash + 1)};
+  for (std::size_t tree{0}; tree < scope.tree_prefixes.size(); tree++) {
+    if (key.starts_with(scope.tree_prefixes[tree])) {
+      return scope.mode_only_filenames[tree].contains(filename);
+    }
+  }
+
+  return false;
 }
 
 // The wave that answers for every leaf a changed leaf is reached from,
@@ -861,6 +873,15 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
   return plan;
 }
 
+// The root of the tree the listing is written into, for the view being planned
+static auto listing_path(const DeltaScope &scope, const std::size_t view)
+    -> const std::filesystem::path & {
+  const auto listing_tree{
+      std::size_t{scope.container_rules[scope.indices->container_list].base}};
+  return tree_path(scope, listing_tree,
+                   tree_view_index(scope, listing_tree, view));
+}
+
 // What one view of one directory asks of the plan
 static auto declare_container_view(
     const DeltaScope &scope, const ContainerRule &rule, std::size_t view,
@@ -875,9 +896,13 @@ static auto declare_container_view(
     return;
   }
 
+  // A tree holding one answer holds it for every caller, so what it lists is
+  // never narrowed to what one view can see
+  const auto filtered{scope.directories[rule.base].namespaced};
+
   // The root answers every view, since a caller shown nothing is still
   // shown that, beside whatever refuses them
-  if (!is_root_directory &&
+  if (filtered && !is_root_directory &&
       !holds_visible_leaf(all_relative_paths, relative, view, scope.visible)) {
     return;
   }
@@ -902,7 +927,7 @@ static auto declare_container_view(
           // view is without is not read here either. Naming one anyway
           // would have this wait on something nothing produces, and so
           // would naming a leaf of a kind no rule describes
-          if (!scope.visible(view, leaf_relative.native()) ||
+          if ((filtered && !scope.visible(view, leaf_relative.native())) ||
               !holds_kind(scope.metadata_kinds,
                           all_relative_kinds[leaf_index])) {
             continue;
@@ -927,6 +952,7 @@ static auto declare_container_view(
         }
         break;
       case ContainerDependencyKind::ChildContainers:
+        assert(scope.indices->container_list != MISSING_RULE);
         for (const auto &other_directory : affected_directories) {
           auto other_relative{
               other_directory.lexically_relative(scope.identity_path)};
@@ -940,10 +966,11 @@ static auto declare_container_view(
           }
 
           if (other_parent == relative &&
-              holds_visible_leaf(all_relative_paths, other_relative, view,
-                                 scope.visible)) {
+              (!filtered ||
+               holds_visible_leaf(all_relative_paths, other_relative, view,
+                                  scope.visible))) {
             rule_dependencies.push_back(
-                (container_path / other_relative / scope.sentinel /
+                (listing_path(scope, view) / other_relative / scope.sentinel /
                  scope.container_rules[scope.indices->container_list].filename)
                     .lexically_normal()
                     .string());
@@ -951,10 +978,11 @@ static auto declare_container_view(
         }
         break;
       case ContainerDependencyKind::AllContainerListings:
+        assert(scope.indices->container_list != MISSING_RULE);
         for (const auto &any_directory : all_directories) {
           const auto directory_relative{
               any_directory.lexically_relative(scope.identity_path)};
-          if (directory_relative != "." &&
+          if (filtered && directory_relative != "." &&
               !holds_visible_leaf(all_relative_paths, directory_relative, view,
                                   scope.visible)) {
             continue;
@@ -962,10 +990,11 @@ static auto declare_container_view(
 
           rule_dependencies.push_back(
               (directory_relative == "."
-                   ? container_path / scope.sentinel /
+                   ? listing_path(scope, view) / scope.sentinel /
                          scope.container_rules[scope.indices->container_list]
                              .filename
-                   : container_path / directory_relative / scope.sentinel /
+                   : listing_path(scope, view) / directory_relative /
+                         scope.sentinel /
                          scope.container_rules[scope.indices->container_list]
                              .filename)
                   .lexically_normal()
@@ -1497,7 +1526,8 @@ static auto settle_fast_path(const DeltaScope &scope)
       }
 
       auto dependent_wave{missing_dependent_global_wave(
-          scope.missing_globals, scope.global_rules, scope.output)};
+          scope.missing_globals, scope.global_rules, scope.output,
+          scope.tokens)};
       if (!dependent_wave.empty()) {
         plan.waves.push_back(std::move(dependent_wave));
       }
@@ -1558,40 +1588,11 @@ settle_unchanged_plan(const DeltaScope &scope,
   bool has_stale_mode_outputs{false};
   if (scope.build_type != scope.full_mode && dirty_set.empty() &&
       !scope.is_full) {
-    for (const auto entry_path : scope.entries.keys()) {
-      if (!under_any_tree(scope, entry_path)) {
-        continue;
-      }
-
-      const auto last_slash{entry_path.rfind('/')};
-      if (last_slash == std::string_view::npos) {
-        continue;
-      }
-
-      const std::string_view filename{entry_path.data() + last_slash + 1,
-                                      entry_path.size() - last_slash - 1};
-      for (const auto &rule : scope.leaf_rules) {
-        if (rule.gate == TargetGate::OnlyInFullMode &&
-            filename == rule.filename) {
-          has_stale_mode_outputs = true;
-          break;
-        }
-      }
-
-      if (!has_stale_mode_outputs) {
-        for (const auto &rule : scope.container_rules) {
-          if (rule.gate == TargetGate::OnlyInFullMode &&
-              filename == rule.filename) {
-            has_stale_mode_outputs = true;
-            break;
-          }
-        }
-      }
-
-      if (has_stale_mode_outputs) {
-        break;
-      }
-    }
+    has_stale_mode_outputs = std::ranges::any_of(
+        scope.entries.keys(),
+        [&scope](const std::string_view entry_path) -> bool {
+          return is_mode_only_artifact(scope, entry_path);
+        });
   }
 
   has_potential_stale = !removed_entries.empty();
@@ -1750,33 +1751,10 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
                           scope.remove_action, remove_wave);
   }
 
-  std::unordered_set<std::string_view> mode_only_filenames;
-  for (const auto &rule : scope.leaf_rules) {
-    if (rule.gate == TargetGate::OnlyInFullMode) {
-      mode_only_filenames.insert(rule.filename);
-    }
-  }
-  for (const auto &rule : scope.container_rules) {
-    if (rule.gate == TargetGate::OnlyInFullMode) {
-      mode_only_filenames.insert(rule.filename);
-    }
-  }
-
   bool mode_removed{false};
   if (scope.build_type != scope.full_mode) {
     for (const auto entry_path : scope.entries.keys()) {
-      if (!under_any_tree(scope, entry_path)) {
-        continue;
-      }
-
-      const auto last_slash{entry_path.rfind('/')};
-      if (last_slash == std::string_view::npos) {
-        continue;
-      }
-
-      const std::string_view filename{entry_path.data() + last_slash + 1,
-                                      entry_path.size() - last_slash - 1};
-      if (mode_only_filenames.contains(filename)) {
+      if (is_mode_only_artifact(scope, entry_path)) {
         remove_wave.push_back({.type = scope.remove_action,
                                .destination = std::filesystem::path{entry_path},
                                .dependencies = {},
@@ -1788,23 +1766,11 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
 
   bool mode_added{false};
   if (scope.build_type == scope.full_mode && !scope.is_full) {
-    bool had_mode_entries{false};
-    for (const auto entry_path : scope.entries.keys()) {
-      if (!under_any_tree(scope, entry_path)) {
-        continue;
-      }
-      const auto last_slash{entry_path.rfind('/')};
-      if (last_slash == std::string_view::npos) {
-        continue;
-      }
-      const std::string_view filename{entry_path.data() + last_slash + 1,
-                                      entry_path.size() - last_slash - 1};
-      if (mode_only_filenames.contains(filename)) {
-        had_mode_entries = true;
-        break;
-      }
-    }
-    mode_added = !had_mode_entries;
+    mode_added = std::ranges::none_of(
+        scope.entries.keys(),
+        [&scope](const std::string_view entry_path) -> bool {
+          return is_mode_only_artifact(scope, entry_path);
+        });
   }
 
   BuildPlan plan;
@@ -1892,7 +1858,7 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
           {.type = rule.action,
            .destination = scope.output / rule.filename,
            .dependencies = global_rule_dependencies(rule, scope.output),
-           .data = {}});
+           .data = global_token(rule, scope.tokens)});
     }
 
     if (!dependent_global_wave.empty()) {
@@ -1900,7 +1866,7 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
     }
   } else if (scope.has_missing_globals) {
     auto dependent_global_wave{missing_dependent_global_wave(
-        scope.missing_globals, scope.global_rules, scope.output)};
+        scope.missing_globals, scope.global_rules, scope.output, scope.tokens)};
     if (!dependent_global_wave.empty()) {
       plan.waves.push_back(std::move(dependent_global_wave));
     }
@@ -2195,6 +2161,18 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
   scope.identity_path = output / identity_directory;
   scope.tree_paths = std::move(tree_paths);
   scope.tree_prefixes = std::move(tree_prefixes);
+  scope.mode_only_filenames.resize(directories.size());
+  for (const auto &rule : leaf_rules) {
+    if (rule.gate == TargetGate::OnlyInFullMode) {
+      scope.mode_only_filenames[rule.base].insert(rule.filename);
+    }
+  }
+
+  for (const auto &rule : container_rules) {
+    if (rule.gate == TargetGate::OnlyInFullMode) {
+      scope.mode_only_filenames[rule.base].insert(rule.filename);
+    }
+  }
 
   // The state records that a build produced each of these, not that the file
   // is still on disk, so a recorded global gone since must be produced again
