@@ -2995,6 +2995,75 @@ TEST(incremental_unselected_target_is_not_expected_by_the_fast_path) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
+TEST(incremental_unchanged_leaf_no_longer_selecting_removes_its_target) {
+  const auto output{delta_path("no_longer_selected")};
+  WRITE_GLOBAL_OUTPUTS(output);
+  sourcemeta::one::BuildState entries;
+  // Nothing about the leaf changed, yet it no longer selects what it had
+  const TestLeaves schemas{{.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)}};
+  ADD_LEAF_ENTRIES(entries, output, "foo", true, MTIME(150));
+  entries.emplace(
+      output / "primary" / "foo" / "%" / "variant-a.bin",
+      {.file_mark = MTIME(150),
+       .dependencies = {output / "primary" / "foo" / "%" / "primary.bin"}});
+  ADD_GLOBAL_ENTRIES(entries, output, MTIME(150));
+  entries.emplace(output / "secondary" / "public" / "%" / "listing.bin",
+                  {.file_mark = MTIME(150), .dependencies = {}});
+
+  entries.configure(
+      test_rules::SELECTED_RULES.leaves, test_rules::SELECTED_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::SELECTED_RULES>(), INPUTS,
+      test_rules::SELECTED_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Produce,
+       .build_type = test_rules::MODE_FULL,
+       .entries = entries,
+       .output = output,
+       .leaves = schemas,
+       .incremental = true,
+       .tokens = test_rules::tokens("1.0.0", "", "Full"),
+       .limits = {},
+       .views = VIEWS,
+       .visible = everything()})};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+
+  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
+                output / "primary" / "foo" / "%" / "primary.bin",
+                "https://example.com/foo",
+                std::filesystem::path{"/"} / "src" / "foo.json",
+                output / "configuration.json");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_METADATA,
+                output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
+                "https://example.com/foo",
+                output / "primary" / "foo" / "%" / "primary.bin");
+
+  EXPECT_ACTION_UNORDERED(
+      plan, 2, 0, 2, test_rules::ACTION_LISTING,
+      output / "secondary" / "public" / "%" / "listing.bin", "",
+      output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
+  EXPECT_ACTION(plan, 2, 1, 2, test_rules::ACTION_WEB,
+                output / "secondary" / "public" / "foo" / "%" / "web.bin",
+                "https://example.com/foo",
+                output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
+
+  // What the leaf no longer selects goes away rather than lingering
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_REMOVE,
+                output / "primary" / "foo" / "%" / "variant-a.bin", "");
+
+  EXPECT_TOTAL_FILES(
+      plan, entries, output / "configuration.json", output / "version.json",
+      output / "routes.bin", output / "gate.bin",
+      output / "primary" / "foo" / "%" / "primary.bin",
+      output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
+      output / "secondary" / "public" / "foo" / "%" / "web.bin",
+      output / "secondary" / "public" / "%" / "listing.bin");
+}
+
 TEST(incremental_newly_selected_target_is_planned_for_an_unchanged_leaf) {
   const auto output{delta_path("newly_selected")};
   WRITE_GLOBAL_OUTPUTS(output);

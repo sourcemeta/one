@@ -1505,7 +1505,7 @@ static auto settle_fast_path(const DeltaScope &scope)
         expected_bitmap |= scope.artifacts.mask(rule_index);
       }
 
-      if ((leaf_entry->target_bitmap & expected_bitmap) != expected_bitmap) {
+      if (leaf_entry->target_bitmap != expected_bitmap) {
         fast_path_dirty = true;
         break;
       }
