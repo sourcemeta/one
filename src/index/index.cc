@@ -27,7 +27,7 @@
 #include <atomic>        // std::atomic
 #include <cassert>       // assert
 #include <chrono>        // std::chrono
-#include <cstdint>       // std::uint8_t
+#include <cstdint>       // std::uint8_t, std::uint32_t
 #include <cstdlib>       // EXIT_FAILURE, EXIT_SUCCESS
 #include <exception>     // std::exception
 #include <filesystem>    // std::filesystem
@@ -61,6 +61,19 @@
       (label), std::chrono::duration_cast<std::chrono::milliseconds>(          \
                    std::chrono::steady_clock::now() - (state).second));        \
   (state).second = std::chrono::steady_clock::now()
+
+// Which field of a build state sidecar entry holds what. The state keeps them
+// as opaque strings, so the order written here is the only thing deciding it,
+// and reading one back reads the same positions
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+enum : std::uint8_t {
+  RESOLVED_NEW_IDENTIFIER,
+  RESOLVED_ORIGINAL_IDENTIFIER,
+  RESOLVED_DIALECT,
+  RESOLVED_RELATIVE_PATH,
+  RESOLVED_VOCABULARIES,
+  RESOLVED_KIND
+};
 
 using BuildHandlerFunction = auto (*)(
     const sourcemeta::one::BuildState &,
@@ -164,6 +177,28 @@ static auto parse_numeric_option(const sourcemeta::core::Options &app,
     throw sourcemeta::one::OptionInvalidNumericValueError(std::string{option},
                                                           std::string{raw});
   }
+}
+
+// The selection bits of the rules a leaf gets beyond those every leaf of its
+// class gets
+static auto
+leaf_selection(const sourcemeta::one::Resolver::Entry &entry,
+               [[maybe_unused]] const std::string_view uri,
+               [[maybe_unused]] const sourcemeta::one::Resolver &resolver)
+    -> std::uint32_t {
+  std::uint32_t result{0};
+  if (entry.evaluate) {
+    result |= std::uint32_t{1} << sourcemeta::one::SELECTOR_EVALUATE;
+  }
+
+#if defined(SOURCEMETA_ONE_ENTERPRISE)
+  result |= sourcemeta::one::conversion_selection(
+      entry.dialect,
+      sourcemeta::one::is_metaschema(entry.dialect, entry.vocabularies,
+                                     resolver.is_dialect(uri)));
+#endif
+
+  return result;
 }
 
 static auto print_progress(const std::size_t threads,
@@ -697,12 +732,11 @@ static auto index_main(const std::string_view &program,
                          current_version == this_version};
   // What the cache has to say about each detected schema, before deciding
   // which of those answers still stand
-  std::vector<const sourcemeta::one::BuildState::ResolverEntry *>
-      cached_entries;
+  std::vector<const sourcemeta::one::BuildState::SidecarEntry *> cached_entries;
   cached_entries.reserve(detected_schemas.size());
   for (const auto &detected : detected_schemas) {
     cached_entries.push_back(
-        incremental ? entries.resolve(detected.path.native(), detected.mtime)
+        incremental ? entries.sidecar(detected.path.native(), detected.mtime)
                     : nullptr);
   }
 
@@ -722,10 +756,10 @@ static auto index_main(const std::string_view &program,
       continue;
     }
 
-    providers.emplace(cached->new_identifier, index);
-    if (!cached->dialect.empty() &&
-        !sourcemeta::core::schema_is_known(cached->dialect)) {
-      dependants[cached->dialect].push_back(index);
+    providers.emplace(cached->fields[RESOLVED_NEW_IDENTIFIER], index);
+    const auto &dialect{cached->fields[RESOLVED_DIALECT]};
+    if (!dialect.empty() && !sourcemeta::core::schema_is_known(dialect)) {
+      dependants[dialect].push_back(index);
     }
   }
 
@@ -744,7 +778,8 @@ static auto index_main(const std::string_view &program,
       continue;
     }
 
-    const std::string_view identity{cached_entries[index]->new_identifier};
+    const std::string_view identity{
+        cached_entries[index]->fields[RESOLVED_NEW_IDENTIFIER]};
     cached_entries[index] = nullptr;
     const auto match{dependants.find(identity)};
     if (match != dependants.cend()) {
@@ -759,21 +794,24 @@ static auto index_main(const std::string_view &program,
     const auto *cached{cached_entries[index]};
     if (cached != nullptr) {
       const auto &collection{detected.collection.get()};
+      const auto &relative_path{cached->fields[RESOLVED_RELATIVE_PATH]};
       resolver.emplace(
-          cached->new_identifier,
+          cached->fields[RESOLVED_NEW_IDENTIFIER],
           sourcemeta::one::Resolver::Entry{
               .path = detected.path,
-              .relative_path = cached->relative_path,
+              .relative_path = relative_path,
               .mtime = detected.mtime,
               .evaluate =
                   sourcemeta::one::Configuration::should_evaluate(collection),
-              .cache_path = canonical_output / "schemas" /
-                            cached->relative_path / "%" / "data.metapack",
-              .dialect = cached->dialect,
-              .vocabularies = cached->vocabularies,
-              .original_identifier = cached->original_identifier,
+              .cache_path = canonical_output / "schemas" / relative_path / "%" /
+                            "data.metapack",
+              .dialect = cached->fields[RESOLVED_DIALECT],
+              .vocabularies = !cached->fields[RESOLVED_VOCABULARIES].empty(),
+              .original_identifier =
+                  cached->fields[RESOLVED_ORIGINAL_IDENTIFIER],
               .collection = &collection,
-              .kind = cached->kind});
+              .kind = static_cast<sourcemeta::one::LeafKind>(
+                  cached->fields[RESOLVED_KIND].front() - '0')});
     } else {
       uncached_schemas.emplace_back(detected);
     }
@@ -835,15 +873,16 @@ static auto index_main(const std::string_view &program,
             const std::scoped_lock lock{mutex};
             entries.commit(
                 detected.path.native(),
-                sourcemeta::one::BuildState::ResolverEntry{
+                sourcemeta::one::BuildState::SidecarEntry{
                     .file_mark = detected.mtime,
-                    .new_identifier = std::string{result.value().first.get()},
-                    .original_identifier =
-                        std::string{resolved.original_identifier},
-                    .dialect = std::string{resolved.dialect},
-                    .relative_path = resolved.relative_path.string(),
-                    .vocabularies = resolved.vocabularies,
-                    .kind = resolved.kind});
+                    .fields = {{std::string{result.value().first.get()},
+                                std::string{resolved.original_identifier},
+                                std::string{resolved.dialect},
+                                resolved.relative_path.string(),
+                                resolved.vocabularies ? "1" : "",
+                                std::string{static_cast<char>(
+                                    '0' + static_cast<std::uint8_t>(
+                                              resolved.kind))}}}});
           }
 
           if (app.contains("verbose")) {
@@ -908,15 +947,9 @@ static auto index_main(const std::string_view &program,
             .path = &entry.path,
             .relative_path = &entry.relative_path,
             .mtime = entry.mtime,
-            .evaluate = entry.evaluate,
-            .dialect = entry.dialect,
-#if defined(SOURCEMETA_ONE_ENTERPRISE)
-            .selected = sourcemeta::one::conversion_selection(
-                entry.dialect, sourcemeta::one::is_metaschema(
-                                   entry.dialect, entry.vocabularies,
-                                   resolver.is_dialect(uri))),
-#endif
-            .kind = entry.kind,
+            .declares = entry.dialect,
+            .selected = leaf_selection(entry, uri, resolver),
+            .kind = static_cast<sourcemeta::one::LeafClass>(entry.kind),
         });
   }
   const sourcemeta::one::LeafSet leaves{leaves_storage};
@@ -958,10 +991,22 @@ static auto index_main(const std::string_view &program,
   BuildTimings timings;
   auto *const timings_target{profiling_artifacts ? &timings : nullptr};
 
+  // In the order the rule table names them, since that is how the engine reads
+  // them back
+  const std::array<std::string_view, sourcemeta::one::TOKEN_COUNT> tokens{
+      {this_version, comment, mode_label}};
+
   auto produce_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
-      sourcemeta::one::BuildPhase::Produce, build_type, entries,
-      canonical_output, leaves, this_version, incremental, comment, mode_label,
-      limits, views, visible)};
+      {.phase = sourcemeta::one::BuildPhase::Produce,
+       .build_type = build_type,
+       .entries = entries,
+       .output = canonical_output,
+       .leaves = leaves,
+       .incremental = incremental,
+       .tokens = tokens,
+       .limits = limits,
+       .views = views,
+       .visible = visible})};
   PROFILE_END(profiling, "Producing (Delta)");
   execute_plan(entries, canonical_output, resolver, configuration,
                raw_configuration, concurrency, produce_plan, "Producing",
@@ -969,9 +1014,16 @@ static auto index_main(const std::string_view &program,
   PROFILE_END(profiling, "Producing (Build)");
 
   auto combine_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
-      sourcemeta::one::BuildPhase::Combine, build_type, entries,
-      canonical_output, leaves, this_version, incremental, comment, mode_label,
-      limits, views, visible)};
+      {.phase = sourcemeta::one::BuildPhase::Combine,
+       .build_type = build_type,
+       .entries = entries,
+       .output = canonical_output,
+       .leaves = leaves,
+       .incremental = incremental,
+       .tokens = tokens,
+       .limits = limits,
+       .views = views,
+       .visible = visible})};
   PROFILE_END(profiling, "Combining (Delta)");
   execute_plan(entries, canonical_output, resolver, configuration,
                raw_configuration, concurrency, combine_plan, "Combining",

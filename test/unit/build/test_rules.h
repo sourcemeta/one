@@ -3,8 +3,10 @@
 
 #include <sourcemeta/one/build.h>
 
-#include <array>   // std::array
-#include <cstddef> // std::size_t
+#include <array>       // std::array
+#include <cstddef>     // std::size_t
+#include <cstdint>     // std::uint8_t
+#include <string_view> // std::string_view
 
 namespace test_rules {
 
@@ -21,10 +23,21 @@ enum : sourcemeta::one::BuildPlan::Action::Type {
   ACTION_REFERENCES,
   ACTION_REVERSE,
   ACTION_VARIANT,
+  ACTION_SEARCH,
   ACTION_REMOVE
 };
 
 enum : sourcemeta::one::BuildPlan::Type { MODE_HEADLESS, MODE_FULL };
+
+// What a build hands the globals that write a token
+enum : std::uint8_t { TOKEN_VERSION, TOKEN_COMMENT, TOKEN_MODE, TOKEN_COUNT };
+
+// The tokens a build is handed, in the order the rule table names them
+inline auto tokens(const std::string_view version,
+                   const std::string_view comment, const std::string_view mode)
+    -> std::array<std::string_view, TOKEN_COUNT> {
+  return {{version, comment, mode}};
+}
 
 inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
     .leaves = {{
@@ -41,9 +54,9 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
              {{{.source = sourcemeta::one::DependencySource::ExternalSource,
                 .base = 0,
                 .filename = nullptr},
-               {.source = sourcemeta::one::DependencySource::ExternalConfig,
+               {.source = sourcemeta::one::DependencySource::GlobalOutput,
                 .base = 0,
-                .filename = nullptr}}},
+                .filename = "configuration.json"}}},
          .dependency_count = 2},
 
         {.action = ACTION_METADATA,
@@ -93,39 +106,40 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
     .globals = {{
         {.action = ACTION_VERSION,
          .filename = "version.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithVersion,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
+         .token = TOKEN_VERSION,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_CONFIGURATION,
          .filename = "configuration.json",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = true,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_COMMENT,
          .filename = "comment.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithComment,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::OnTokenPresence,
+         .token = TOKEN_COMMENT,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
          .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
-         .external_config_anchor = false,
-         .dependencies = {},
-         .dependency_count = 0},
+         .token = TOKEN_MODE,
+         .dependencies = {{{.source =
+                                sourcemeta::one::DependencySource::GlobalOutput,
+                            .base = 0,
+                            .filename = "configuration.json"}}},
+         .dependency_count = 1},
         {.action = ACTION_GATE,
          .filename = "gate.bin",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = false,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "routes.bin"}}},
          .dependency_count = 1},
     }},
-    .directories = {{{.name = "primary", .namespaced = false},
+    .directories = {{{.name = "primary", .namespaced = false, .identity = true},
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
@@ -151,9 +165,9 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
              {{{.source = sourcemeta::one::DependencySource::ExternalSource,
                 .base = 0,
                 .filename = nullptr},
-               {.source = sourcemeta::one::DependencySource::ExternalConfig,
+               {.source = sourcemeta::one::DependencySource::GlobalOutput,
                 .base = 0,
-                .filename = nullptr}}},
+                .filename = "configuration.json"}}},
          .dependency_count = 2},
 
         {.action = ACTION_REFERENCES,
@@ -203,39 +217,40 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
     .globals = {{
         {.action = ACTION_VERSION,
          .filename = "version.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithVersion,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
+         .token = TOKEN_VERSION,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_CONFIGURATION,
          .filename = "configuration.json",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = true,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_COMMENT,
          .filename = "comment.json",
-         .trigger = sourcemeta::one::GlobalTrigger::WithComment,
-         .external_config_anchor = false,
+         .trigger = sourcemeta::one::GlobalTrigger::OnTokenPresence,
+         .token = TOKEN_COMMENT,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
          .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
-         .external_config_anchor = false,
-         .dependencies = {},
-         .dependency_count = 0},
+         .token = TOKEN_MODE,
+         .dependencies = {{{.source =
+                                sourcemeta::one::DependencySource::GlobalOutput,
+                            .base = 0,
+                            .filename = "configuration.json"}}},
+         .dependency_count = 1},
         {.action = ACTION_GATE,
          .filename = "gate.bin",
          .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
-         .external_config_anchor = false,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "routes.bin"}}},
          .dependency_count = 1},
     }},
-    .directories = {{{.name = "primary", .namespaced = false},
+    .directories = {{{.name = "primary", .namespaced = false, .identity = true},
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
@@ -256,19 +271,19 @@ inline constexpr auto COMBINE_RULES_SECONDARY{
     combine_rules_with_reverse_in_secondary()};
 
 // The same set with the metadata leaf also reading every leaf that declares it
-// as its dialect
-[[nodiscard]] consteval auto rules_with_dialect_dependents()
+
+[[nodiscard]] consteval auto rules_with_declaring_leaves()
     -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
   auto result{RULES};
   result.leaves[1].dependencies[1] = {
-      .source = sourcemeta::one::DependencySource::DialectDependents,
+      .source = sourcemeta::one::DependencySource::DeclaringLeaves,
       .base = 0,
       .filename = "primary.bin"};
   result.leaves[1].dependency_count = 2;
   return result;
 }
 
-inline constexpr auto DIALECT_RULES{rules_with_dialect_dependents()};
+inline constexpr auto DECLARING_RULES{rules_with_declaring_leaves()};
 
 // The same set with two leaves outside the view tree that only the leaves
 // selecting them get, each reading the primary leaf
@@ -367,7 +382,7 @@ inline constexpr auto WIDE_RULES{rules_with_eighteen_leaves()};
 // every value of it is a value of the enumeration whether or not it is named,
 // and this one is deliberately past the last that is, so that a rule set built
 // here never aliases one the catalog really holds
-inline constexpr auto FOREIGN_KIND{static_cast<sourcemeta::one::LeafKind>(2)};
+inline constexpr sourcemeta::one::LeafClass FOREIGN_KIND{2};
 
 // The same set with the web leaf applying to another kind of leaf. That leaf
 // is gated on the full mode already, so this also says that a kind and a gate
@@ -438,6 +453,90 @@ inline constexpr auto SHARED_ARTIFACT_RULES{rules_with_a_shared_artifact()};
 
 inline constexpr auto UNLISTED_KIND_RULES{
     rules_with_a_kind_the_listing_cannot_read()};
+
+// The same set with the web leaf writing the filename the primary leaf writes,
+// in the other tree. One name, two artifacts, and only the second of them is
+// written in the full mode alone
+[[nodiscard]] consteval auto rules_with_a_full_only_filename_in_both_trees()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.leaves[2].filename = "primary.bin";
+  return result;
+}
+
+inline constexpr auto SHARED_FILENAME_RULES{
+    rules_with_a_full_only_filename_in_both_trees()};
+
+// The same set with the global reading another global's output reading the
+// global that writes a token instead
+[[nodiscard]] consteval auto rules_with_a_global_reading_a_token_global()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.globals[4].dependencies[0].filename = "comment.json";
+  return result;
+}
+
+inline constexpr auto TOKEN_READER_RULES{
+    rules_with_a_global_reading_a_token_global()};
+
+// The same set with the global reading another global's output also writing
+// a token
+[[nodiscard]] consteval auto rules_with_a_dependent_global_token()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.globals[4].token = TOKEN_VERSION;
+  return result;
+}
+
+inline constexpr auto DEPENDENT_TOKEN_RULES{
+    rules_with_a_dependent_global_token()};
+
+// The same set with a third tree holding one container at its root that reads
+// every listing of the second tree
+[[nodiscard]] consteval auto rules_with_a_container_in_another_tree()
+    -> sourcemeta::one::DeltaRuleSet<3, 2, 5, 3> {
+  sourcemeta::one::DeltaRuleSet<3, 2, 5, 3> result{};
+  result.leaves = RULES.leaves;
+  result.containers[0] = RULES.containers[0];
+  result.containers[1] = {
+      .action = ACTION_SEARCH,
+      .base = 2,
+      .filename = "search.bin",
+      .gate = sourcemeta::one::TargetGate::Always,
+      .scope = sourcemeta::one::ContainerScope::RootOnly,
+      .only_full_rebuild = false,
+      .is_listing = false,
+      .dependencies =
+          {{{.kind =
+                 sourcemeta::one::ContainerDependencyKind::AllContainerListings,
+             .filename = nullptr}}},
+      .dependency_count = 1};
+  result.globals = RULES.globals;
+  result.directories = {{RULES.directories[0],
+                         RULES.directories[1],
+                         {.name = "search", .namespaced = true}}};
+  result.sentinel = RULES.sentinel;
+  result.remove_action = RULES.remove_action;
+  result.full_mode = RULES.full_mode;
+  return result;
+}
+
+inline constexpr auto OTHER_TREE_CONTAINER_RULES{
+    rules_with_a_container_in_another_tree()};
+
+// The same set with the metadata leaf and the listing in the tree holding one
+// answer, which the web leaf in the other tree then reads
+[[nodiscard]] consteval auto rules_with_the_listing_in_the_unnamespaced_tree()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.leaves[1].base = 0;
+  result.leaves[2].dependencies[0].base = 0;
+  result.containers[0].base = 0;
+  return result;
+}
+
+inline constexpr auto UNNAMESPACED_LISTING_RULES{
+    rules_with_the_listing_in_the_unnamespaced_tree()};
 
 } // namespace test_rules
 

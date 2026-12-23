@@ -6,7 +6,6 @@
 #endif
 
 #include <sourcemeta/core/io.h>
-#include <sourcemeta/one/shared_leaf.h>
 
 #include <array>       // std::array
 #include <cstddef>     // std::size_t
@@ -23,6 +22,11 @@
 #include <vector>        // std::vector
 
 namespace sourcemeta::one {
+
+// Which class of input a rule writes for. The engine treats this as an opaque
+// index into the bitmap the container rules read, and never reads its meaning,
+// so a caller numbers the classes of its own domain from zero
+using LeafClass = std::uint8_t;
 
 struct BuildPlan {
   using Type = std::uint8_t;
@@ -50,7 +54,6 @@ struct BuildPlan {
 enum class TargetGate : std::uint8_t {
   Always,
   OnlyInFullMode,
-  IfEvaluate,
   // Only for the leaves setting the selection bit the rule reads
   IfSelected
 };
@@ -65,9 +68,8 @@ enum class DependencySource : std::uint8_t {
   Base,
   GlobalOutput,
   ExternalSource,
-  ExternalConfig,
-  // The given file of every leaf declaring this leaf as its dialect
-  DialectDependents
+  // The given file of every leaf declaring this leaf
+  DeclaringLeaves
 };
 
 struct DependencyReference {
@@ -92,13 +94,17 @@ struct LeafRule {
   std::uint8_t dependency_count;
   // Which selection bit a rule gated on selection reads
   std::uint8_t selector{0};
-  // Which kind of leaf this rule writes for, which is a dimension of its own
+  // Which class of leaf this rule writes for, which is a dimension of its own
   // rather than one of the gates above, since a rule may be gated on both
-  LeafKind kind{LeafKind::Schema};
+  LeafClass kind{0};
 };
 
 inline constexpr std::size_t MAX_LEAF_RULES = 64;
 inline constexpr std::size_t MAX_LEAF_ARTIFACTS =
+    std::numeric_limits<std::uint32_t>::digits;
+// A class is a bit of the bitmap the container rules read, so the classes a
+// caller may number are bounded by its width
+inline constexpr std::size_t MAX_LEAF_CLASSES =
     std::numeric_limits<std::uint32_t>::digits;
 
 // Which bit of a leaf's target bitmap every rule answers to. More than one rule
@@ -175,9 +181,10 @@ enum class ContainerScope : std::uint8_t {
   AllContainers,
   NonRoot,
   RootOnly,
-  // The root of the anonymous view alone, for an artifact that is the same
-  // answer whoever asks and so is held once rather than copied per view
-  PrimaryRootOnly
+  // The root, written once rather than once per view, for an artifact that is
+  // the same answer whoever asks. Nothing for a tree holding one answer
+  // already, which has only the one view to write for
+  RootOnlyOnce
 };
 
 enum class ContainerDependencyKind : std::uint8_t {
@@ -185,7 +192,7 @@ enum class ContainerDependencyKind : std::uint8_t {
   ChildContainers,
   AllContainerListings,
   SameContainerTarget,
-  ExternalConfig,
+  // The named file at the output root
   Global
 };
 
@@ -208,18 +215,32 @@ struct ContainerRule {
   std::uint8_t dependency_count;
 };
 
+// What a global answers to, which is what decides when it is written again
 enum class GlobalTrigger : std::uint8_t {
+  // Written whenever the build is not incremental
   FullRebuild,
-  WithVersion,
-  WithComment,
+  // Written while the token it carries is set, and disposed of once it is not,
+  // so what it holds answers to that token rather than to the state. The state
+  // cannot vouch for it either way, so it is left out of the probe for globals
+  // a build must produce again
+  OnTokenPresence,
+  // Written on a full build, and on any build that changes the mode
   OnModeChange
 };
+
+// A global carrying no token is derived from its dependencies alone, so there
+// is nothing a caller has to hand it
+inline constexpr std::uint8_t GLOBAL_NO_TOKEN =
+    std::numeric_limits<std::uint8_t>::max();
 
 struct GlobalRule {
   BuildPlan::Action::Type action;
   const char *filename;
   GlobalTrigger trigger;
-  bool external_config_anchor;
+  // Which of the tokens a build was handed this global writes. What any of them
+  // means is settled where they are collected and nowhere here, so a build
+  // carrying a version, a label or a note describes all three the same way
+  std::uint8_t token{GLOBAL_NO_TOKEN};
   std::array<DependencyReference, MAX_DEPENDENCIES_PER_RULE> dependencies;
   std::uint8_t dependency_count;
 };
@@ -232,13 +253,32 @@ struct GlobalRule {
 struct DirectoryRule {
   std::string_view name;
   bool namespaced;
+  // Whether this is the tree a leaf is identified by. Exactly one tree is, and
+  // its paths are what the build reads a leaf's identity and its edges to other
+  // leaves off, so a leaf is the same leaf to every tree that describes it
+  bool identity{false};
+};
+
+// Which tree a recorded key belongs to, the leaf it describes, and which
+// artifact of that leaf it is. A key outside every tree names no leaf, which is
+// what an empty relative path says
+struct LeafBase {
+  std::size_t tree;
+  std::string_view relative_path;
+  std::string_view filename;
+};
+
+// Where one tree's artifacts for a leaf begin, as a key is read back against it
+struct TreePrefix {
+  std::string prefix;
+  bool namespaced;
 };
 
 class SOURCEMETA_ONE_BUILD_EXPORT BuildState {
 public:
   // A fingerprint of everything a build was asked to apply. Not a
   // cryptographic digest: this decides whether an output may be reused, and
-  // anybody able to craft a colliding configuration can already write to the
+  // anybody able to craft colliding inputs can already write to the
   // output directory, so the only collisions worth ruling out are accidental
   // ones. It is the same hash the state keys its own table by, which keeps a
   // cryptography backend off the indexing path, where initialising one costs
@@ -254,14 +294,18 @@ public:
     std::vector<std::filesystem::path> dependencies;
   };
 
-  struct ResolverEntry {
+  // How many fields a sidecar entry holds. Fixed, so that an entry costs
+  // nothing beyond the fields themselves, and bounded like every other shape
+  // the rules are written in
+  static constexpr std::size_t SIDECAR_FIELDS{6};
+
+  // What a caller remembers about a source file, beside the record of what was
+  // produced from it. The state keeps the fields and hands them back without
+  // reading any of them, so which field holds what is settled where they are
+  // packed and nowhere here
+  struct SidecarEntry {
     std::filesystem::file_time_type file_mark;
-    std::string new_identifier;
-    std::string original_identifier;
-    std::string dialect;
-    std::string relative_path;
-    bool vocabularies{false};
-    LeafKind kind{LeafKind::Schema};
+    std::array<std::string, SIDECAR_FIELDS> fields;
   };
 
   BuildState() = default;
@@ -303,23 +347,26 @@ public:
 
   [[nodiscard]] auto contains(std::string_view key) const -> bool;
   [[nodiscard]] auto entry(std::string_view key) const -> const Entry *;
-  [[nodiscard]] auto
-  is_stale(std::string_view key,
-           std::filesystem::file_time_type source_mtime) const -> bool;
   auto commit(const std::filesystem::path &path,
               std::vector<std::filesystem::path> dependencies) -> void;
-  auto commit(const std::string &source_path, ResolverEntry entry) -> void;
+  auto commit(const std::string &source_path, SidecarEntry entry) -> void;
   auto forget(const std::string &key) -> void;
   auto emplace(const std::filesystem::path &path, Entry entry) -> void;
   [[nodiscard]] auto keys() const -> const std::vector<std::string_view> &;
 
-  [[nodiscard]] auto resolve(const std::string &source_path,
+  // What was recorded about a source file, where the record is no older than
+  // the file itself
+  [[nodiscard]] auto sidecar(const std::string &source_path,
                              std::filesystem::file_time_type mtime) const
-      -> const ResolverEntry *;
+      -> const SidecarEntry *;
 
-  [[nodiscard]] auto in_overlay(std::string_view key) const -> bool;
-  [[nodiscard]] auto disk_entry(std::string_view key) const -> const Entry *;
-  [[nodiscard]] auto raw_disk_entry(std::string_view key) const
+  // Whether this run committed the key
+  [[nodiscard]] auto committed_this_run(std::string_view key) const -> bool;
+  // What the previous build recorded for the key, unless this run forgot it
+  [[nodiscard]] auto previous_entry(std::string_view key) const
+      -> const Entry *;
+  // What the previous build recorded for a key this run forgot
+  [[nodiscard]] auto forgotten_entry(std::string_view key) const
       -> const Entry *;
 
   struct TransparentHash {
@@ -339,7 +386,7 @@ public:
     }
   };
 
-  [[nodiscard]] auto deleted_keys() const -> const
+  [[nodiscard]] auto forgotten_keys() const -> const
       std::unordered_set<std::string, TransparentHash, TransparentEqual> &;
 
   struct LeafStateEntry {
@@ -349,8 +396,8 @@ public:
   };
 
   [[nodiscard]] auto leaf_state(const std::string &output,
-                                const std::string &relative_path, bool evaluate,
-                                bool web) const -> const LeafStateEntry *;
+                                const std::string &relative_path) const
+      -> const LeafStateEntry *;
 
   [[nodiscard]] auto leaf_relative_paths(const std::string &output) const
       -> std::vector<std::string>;
@@ -365,7 +412,7 @@ private:
               std::unordered_set<std::string, TransparentHash, TransparentEqual>
                   &overlay_updates,
               std::unordered_set<std::string, TransparentHash, TransparentEqual>
-                  &resolver_updates) const -> void;
+                  &sidecar_updates) const -> void;
 
   // Where a key or a string of the pool is read from, as a patched table
   // addresses what it kept apart from what this build appended
@@ -386,8 +433,7 @@ private:
   auto collect_leaf_index(
       const std::string &pool, std::uint32_t old_pool_size, bool can_patch,
       const std::vector<std::uint8_t> &slots, std::uint32_t capacity,
-      const std::string &primary_prefix, const std::string &secondary_prefix,
-      bool secondary_namespaced,
+      std::span<const TreePrefix> trees,
       std::unordered_map<std::string, LeafStateEntry, TransparentHash,
                          TransparentEqual> &save_leaf_index) const -> void;
   // Writing the table and the pool out, which is the whole of the file a
@@ -396,24 +442,27 @@ private:
                    const std::vector<std::uint8_t> &slots,
                    std::uint32_t capacity, std::uint32_t old_pool_size,
                    std::uint32_t total_pool_size, std::uint32_t output_count,
-                   std::uint32_t resolver_count, bool can_patch) const -> void;
+                   std::uint32_t sidecar_count, bool can_patch) const -> void;
   auto rebuild_table(std::string &pool, std::vector<std::uint8_t> &slots,
                      std::uint32_t &capacity, std::uint32_t total_count) const
       -> void;
+  // What every tree holds for a leaf begins with one of these, which is what a
+  // recorded key is read back against
+  [[nodiscard]] auto tree_prefixes(const std::string &output) const
+      -> std::vector<TreePrefix>;
   auto index_leaf_target(std::filesystem::file_time_type mtime,
-                         bool is_explorer, std::string_view relative_path,
+                         std::size_t tree, std::string_view relative_path,
                          std::string_view filename) const -> void;
   auto flag_cross_leaf_dependencies(
       std::string_view owner_relative,
       const std::vector<std::filesystem::path> &dependencies,
-      std::string_view primary_prefix, std::string_view secondary_prefix,
-      bool secondary_namespaced) const -> void;
+      std::span<const TreePrefix> trees) const -> void;
   auto build_leaf_index(const std::string &output) const -> void;
   auto probe_slot(std::string_view key, std::uint8_t kind) const
       -> const std::uint8_t *;
   auto parse_slot_entry(const std::uint8_t *slot) const -> const Entry &;
-  auto parse_slot_resolver_entry(const std::uint8_t *slot) const
-      -> const ResolverEntry &;
+  auto parse_slot_sidecar_entry(const std::uint8_t *slot) const
+      -> const SidecarEntry &;
 
   std::unique_ptr<sourcemeta::core::FileView> view_;
   const std::uint8_t *view_data_{nullptr};
@@ -429,17 +478,17 @@ private:
                              TransparentEqual>
       lazy_cache_;
 
-  std::unordered_map<std::string, ResolverEntry, TransparentHash,
+  std::unordered_map<std::string, SidecarEntry, TransparentHash,
                      TransparentEqual>
-      resolver_overlay_;
-  mutable std::unordered_map<std::string, ResolverEntry, TransparentHash,
+      sidecar_overlay_;
+  mutable std::unordered_map<std::string, SidecarEntry, TransparentHash,
                              TransparentEqual>
-      resolver_lazy_cache_;
+      sidecar_lazy_cache_;
 
   mutable std::mutex mutex_;
   std::filesystem::path loaded_path_;
   std::size_t entry_count_{0};
-  std::size_t resolver_entry_count_{0};
+  std::size_t sidecar_entry_count_{0};
   bool dirty_{false};
   mutable bool keys_stale_{true};
   mutable std::vector<std::string_view> cached_keys_;
@@ -460,11 +509,11 @@ private:
   // identified the same way whichever tree an artifact of it sits in
   std::span<const DirectoryRule> directories_{};
   std::uint32_t rules_fingerprint_{0};
-  // The configuration and version the outputs beside this state were built
-  // from. The state is written once a build has finished, so it is the only
-  // honest record of what was actually applied. Both belong here because both
-  // are recorded in files written before the outputs derived from them, so
-  // neither file can vouch for itself
+  // The inputs the outputs beside this state were built from. The state is
+  // written once a build has finished, so it is the only honest record of what
+  // was actually applied. They belong here because whatever records them
+  // elsewhere is written before the outputs derived from them, so it cannot
+  // vouch for itself
   InputsFingerprint inputs_fingerprint_{};
   // Whether the state on disk was built from the same inputs. A run that died
   // partway leaves outputs derived from inputs it never finished applying,

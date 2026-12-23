@@ -23,10 +23,9 @@ struct TestLeafEntry {
   std::filesystem::path path;
   std::filesystem::path relative_path;
   std::filesystem::file_time_type mtime;
-  bool evaluate{true};
-  std::string dialect{};
+  std::string declares{};
   std::uint32_t selected{0};
-  sourcemeta::one::LeafKind kind{sourcemeta::one::LeafKind::Schema};
+  sourcemeta::one::LeafClass kind{0};
 };
 
 class TestLeaves {
@@ -42,8 +41,7 @@ public:
           sourcemeta::one::LeafView{.path = &entry.path,
                                     .relative_path = &entry.relative_path,
                                     .mtime = entry.mtime,
-                                    .evaluate = entry.evaluate,
-                                    .dialect = entry.dialect,
+                                    .declares = entry.declares,
                                     .selected = entry.selected,
                                     .kind = entry.kind});
     }

@@ -2,10 +2,28 @@
 #define SOURCEMETA_ONE_RULES_H_
 
 #include <sourcemeta/one/build.h>
+#include <sourcemeta/one/shared_leaf.h>
 
 #include <cstddef> // std::size_t
+#include <cstdint> // std::uint8_t
 
 namespace sourcemeta::one {
+
+// What this build hands the globals that write a token, in the order the engine
+// reads them. The library knows nothing of what any of them holds
+// NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+enum : std::uint8_t { TOKEN_VERSION, TOKEN_COMMENT, TOKEN_MODE, TOKEN_COUNT };
+
+// The build library numbers the classes of leaf it writes for opaquely, so what
+// this project means by each of them is said once here and read by every rule
+inline constexpr LeafClass CLASS_SCHEMA{
+    static_cast<LeafClass>(LeafKind::Schema)};
+inline constexpr LeafClass CLASS_OPENAPI{
+    static_cast<LeafClass>(LeafKind::OpenAPI)};
+
+// The selection bit of the schemas this project evaluates, kept clear of the
+// conversion bits, which are numbered from zero
+inline constexpr std::uint8_t SELECTOR_EVALUATE{31};
 
 // The value of an entry is what a rule records as the action to take, so these
 // stand in for an integer wherever a rule asks for one
@@ -84,11 +102,11 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::ExternalSource,
                             .base = 0,
                             .filename = nullptr},
-                           {.source = DependencySource::ExternalConfig,
+                           {.source = DependencySource::GlobalOutput,
                             .base = 0,
-                            .filename = nullptr}}},
+                            .filename = "configuration.json"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_OPENAPI_MATERIALISE,
          .base = 0,
@@ -102,11 +120,11 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::ExternalSource,
                             .base = 0,
                             .filename = nullptr},
-                           {.source = DependencySource::ExternalConfig,
+                           {.source = DependencySource::GlobalOutput,
                             .base = 0,
-                            .filename = nullptr}}},
+                            .filename = "configuration.json"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_POSITIONS,
          .base = 0,
@@ -121,7 +139,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_POSITIONS,
          .base = 0,
@@ -136,7 +154,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_LOCATIONS,
          .base = 0,
@@ -151,7 +169,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_LOCATIONS,
          .base = 0,
@@ -166,7 +184,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_DEPENDENCIES,
          .base = 0,
@@ -184,7 +202,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "authentication.bin"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_OPENAPI_DEPENDENCIES,
          .base = 0,
@@ -202,7 +220,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "authentication.bin"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_STATS,
          .base = 0,
@@ -217,7 +235,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_STATS,
          .base = 0,
@@ -232,7 +250,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_HEALTH,
          .base = 0,
@@ -250,7 +268,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "dependencies.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_HEALTH,
          .base = 0,
@@ -268,7 +286,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "dependencies.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_BUNDLE,
          .base = 0,
@@ -286,7 +304,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "dependencies.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_OPENAPI_BUNDLE,
          .base = 0,
@@ -304,7 +322,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "dependencies.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_EDITOR,
          .base = 0,
@@ -319,12 +337,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "bundle.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_BLAZE_EXHAUSTIVE,
          .base = 0,
          .filename = "blaze-exhaustive.metapack",
-         .gate = TargetGate::IfEvaluate,
+         .gate = TargetGate::IfSelected,
          .dirty = DirtyOverride::Normal,
          .is_root = false,
          .combine_only = false,
@@ -334,12 +352,13 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "bundle.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .selector = SELECTOR_EVALUATE,
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_BLAZE_FAST,
          .base = 0,
          .filename = "blaze-fast.metapack",
-         .gate = TargetGate::IfEvaluate,
+         .gate = TargetGate::IfSelected,
          .dirty = DirtyOverride::Normal,
          .is_root = false,
          .combine_only = false,
@@ -349,7 +368,8 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "bundle.metapack"}}},
          .dependency_count = 1,
-         .kind = LeafKind::Schema},
+         .selector = SELECTOR_EVALUATE,
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_SCHEMA_METADATA,
          .base = 1,
@@ -375,11 +395,11 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                            {.source = DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "authentication.bin"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 6,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_OPENAPI_METADATA,
          .base = 1,
@@ -406,7 +426,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "authentication.bin"}}},
          .dependency_count = 5,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_DEPENDENTS,
          .base = 1,
@@ -424,7 +444,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "authentication.bin"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_OPENAPI_DEPENDENTS,
          .base = 1,
@@ -442,7 +462,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "authentication.bin"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 
         {.action = ACTION_WEB_SCHEMA,
          .base = 1,
@@ -460,7 +480,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "health.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_WEB_OPENAPI,
          .base = 1,
@@ -478,7 +498,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "health.metapack"}}},
          .dependency_count = 2,
-         .kind = LeafKind::OpenAPI},
+         .kind = CLASS_OPENAPI},
 #if defined(SOURCEMETA_ONE_ENTERPRISE)
         {.action = ACTION_CONVERSION_DRAFT4,
          .base = 0,
@@ -492,12 +512,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 0,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_DRAFT6,
          .base = 0,
@@ -511,12 +531,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 1,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_DRAFT7,
          .base = 0,
@@ -530,12 +550,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 2,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_2019_09,
          .base = 0,
@@ -549,12 +569,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 3,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_2020_12,
          .base = 0,
@@ -568,12 +588,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 4,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_OPENAPI_3_1,
          .base = 0,
@@ -587,12 +607,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 5,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 
         {.action = ACTION_CONVERSION_OPENAPI_3_2,
          .base = 0,
@@ -606,12 +626,12 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .dependencies = {{{.source = DependencySource::Base,
                             .base = 0,
                             .filename = "bundle.metapack"},
-                           {.source = DependencySource::DialectDependents,
+                           {.source = DependencySource::DeclaringLeaves,
                             .base = 0,
                             .filename = "data.metapack"}}},
          .dependency_count = 2,
          .selector = 6,
-         .kind = LeafKind::Schema},
+         .kind = CLASS_SCHEMA},
 #endif
     }},
     .containers = {{
@@ -649,14 +669,15 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .scope = ContainerScope::RootOnly,
          .only_full_rebuild = false,
          .is_listing = false,
-         .dependencies =
-             {{{.kind = ContainerDependencyKind::SameContainerTarget,
-                .filename = "search.metapack"},
-               {.kind = ContainerDependencyKind::ExternalConfig,
-                .filename = nullptr},
-               {.kind = ContainerDependencyKind::Global, .filename = nullptr},
-               {.kind = ContainerDependencyKind::Global,
-                .filename = "authentication.bin"}}},
+         .dependencies = {{{.kind =
+                                ContainerDependencyKind::SameContainerTarget,
+                            .filename = "search.metapack"},
+                           {.kind = ContainerDependencyKind::Global,
+                            .filename = "configuration.json"},
+                           {.kind = ContainerDependencyKind::Global,
+                            .filename = "routes.bin"},
+                           {.kind = ContainerDependencyKind::Global,
+                            .filename = "authentication.bin"}}},
          .dependency_count = 4},
 
         {.action = ACTION_WEB_INDEX,
@@ -690,26 +711,26 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
          .scope = ContainerScope::RootOnly,
          .only_full_rebuild = true,
          .is_listing = false,
-         .dependencies = {{{.kind = ContainerDependencyKind::ExternalConfig,
-                            .filename = nullptr}}},
+         .dependencies = {{{.kind = ContainerDependencyKind::Global,
+                            .filename = "configuration.json"}}},
          .dependency_count = 1},
 
         {.action = ACTION_LOGIN,
          .base = 1,
          .filename = "login.metapack",
          .gate = TargetGate::Always,
-         .scope = ContainerScope::PrimaryRootOnly,
+         .scope = ContainerScope::RootOnlyOnce,
          .only_full_rebuild = true,
          .is_listing = false,
-         .dependencies = {{{.kind = ContainerDependencyKind::ExternalConfig,
-                            .filename = nullptr}}},
+         .dependencies = {{{.kind = ContainerDependencyKind::Global,
+                            .filename = "configuration.json"}}},
          .dependency_count = 1},
 
         {.action = ACTION_WEB_LOGIN,
          .base = 1,
          .filename = "login-html.metapack",
          .gate = TargetGate::OnlyInFullMode,
-         .scope = ContainerScope::PrimaryRootOnly,
+         .scope = ContainerScope::RootOnlyOnce,
          .only_full_rebuild = true,
          .is_listing = false,
          .dependencies = {{{.kind =
@@ -720,38 +741,38 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
     .globals = {{
         {.action = ACTION_VERSION,
          .filename = "version.json",
-         .trigger = GlobalTrigger::WithVersion,
-         .external_config_anchor = false,
+         .trigger = GlobalTrigger::FullRebuild,
+         .token = TOKEN_VERSION,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_CONFIGURATION,
          .filename = "configuration.json",
          .trigger = GlobalTrigger::FullRebuild,
-         .external_config_anchor = true,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_COMMENT,
          .filename = "comment.json",
-         .trigger = GlobalTrigger::WithComment,
-         .external_config_anchor = false,
+         .trigger = GlobalTrigger::OnTokenPresence,
+         .token = TOKEN_COMMENT,
          .dependencies = {},
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
          .trigger = GlobalTrigger::OnModeChange,
-         .external_config_anchor = false,
-         .dependencies = {},
-         .dependency_count = 0},
+         .token = TOKEN_MODE,
+         .dependencies = {{{.source = DependencySource::GlobalOutput,
+                            .base = 0,
+                            .filename = "configuration.json"}}},
+         .dependency_count = 1},
         {.action = ACTION_AUTHENTICATION,
          .filename = "authentication.bin",
          .trigger = GlobalTrigger::FullRebuild,
-         .external_config_anchor = false,
          .dependencies = {{{.source = DependencySource::GlobalOutput,
                             .base = 0,
                             .filename = "routes.bin"}}},
          .dependency_count = 1},
     }},
-    .directories = {{{.name = "schemas", .namespaced = false},
+    .directories = {{{.name = "schemas", .namespaced = false, .identity = true},
                      {.name = "explorer", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,

@@ -293,8 +293,7 @@ TEST(round_trip_target_bitmap_beyond_sixteen_bits) {
 
   // The last target sits past the sixteenth bit, which has to survive the state
   // being written and read back
-  const auto *leaf_entry{
-      loaded_entries.leaf_state("/output", "foo", true, true)};
+  const auto *leaf_entry{loaded_entries.leaf_state("/output", "foo")};
   EXPECT_NE(leaf_entry, nullptr);
   EXPECT_EQ(leaf_entry->target_bitmap,
             (std::uint32_t{1} << 0) | (std::uint32_t{1} << 17));
