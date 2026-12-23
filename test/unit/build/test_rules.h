@@ -467,6 +467,18 @@ inline constexpr auto UNLISTED_KIND_RULES{
 inline constexpr auto SHARED_FILENAME_RULES{
     rules_with_a_full_only_filename_in_both_trees()};
 
+// The same set with the global reading another global's output reading the
+// global that writes a token instead
+[[nodiscard]] consteval auto rules_with_a_global_reading_a_token_global()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.globals[4].dependencies[0].filename = "comment.json";
+  return result;
+}
+
+inline constexpr auto TOKEN_READER_RULES{
+    rules_with_a_global_reading_a_token_global()};
+
 // The same set with the global reading another global's output also writing
 // a token
 [[nodiscard]] consteval auto rules_with_a_dependent_global_token()

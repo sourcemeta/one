@@ -8,7 +8,7 @@
 #include <sourcemeta/one/build_error.h>
 #include <sourcemeta/one/build_state.h>
 
-#include <algorithm>  // std::ranges::all_of, std::ranges::none_of
+#include <algorithm> // std::ranges::all_of, std::ranges::any_of, std::ranges::none_of
 #include <array>      // std::array
 #include <cstdint>    // std::uint8_t, std::uint32_t, std::uint64_t, std::size_t
 #include <filesystem> // std::filesystem::path, std::filesystem::file_time_type
@@ -21,6 +21,31 @@
 
 namespace sourcemeta::one {
 
+// How a build is run. The engine plans and the caller executes, in this order:
+//
+// 1. Load the state the previous build left beside its outputs, or configure an
+//    empty one, with the same rules and a fingerprint of the inputs being
+//    applied. Plan incrementally only where the state was built from these
+//    inputs
+// 2. Plan the produce phase and execute it
+// 3. Plan the combine phase against the same state and execute it, as it reads
+//    what the produce phase recorded
+// 4. Save the state once both phases finished, since a state saved any earlier
+//    vouches for outputs that were never written
+//
+// Executing a plan runs its waves in order. The actions of a wave are
+// independent of each other and may run at once, and no wave starts before the
+// one before it finished. A removal deletes its destination and everything
+// under it and then has the state forget it. Any other action writes its
+// destination and then commits it with the dependencies the plan gave it and
+// every file it reported reading. Concurrent actions commit, forget and read
+// the state only while holding its lock
+//
+// A dependency an action reports on another leaf's artifact must be in the tree
+// leaves are identified by, which is the only tree the graph between leaves is
+// read from
+
+// What an action reports reading, beyond the dependencies its plan gave it
 using BuildDynamicCallback = std::function<void(const std::filesystem::path &)>;
 
 struct BuildLimits {
@@ -33,7 +58,6 @@ struct LeafView {
   const std::filesystem::path *path;
   const std::filesystem::path *relative_path;
   std::filesystem::file_time_type mtime;
-  bool evaluate{true};
   // The key of the leaf this one declares, where it declares one. What a
   // declaration means is the caller's, and all the engine does with it is
   // gather the leaves that name each key
@@ -189,6 +213,48 @@ template <const auto &RuleSet>
           }
         }
       }
+    }
+  }
+
+  return true;
+}
+
+// Whether every dependency on the leaves declaring a leaf names the tree leaves
+// are identified by, which is the only tree they are read from
+template <const auto &RuleSet>
+[[nodiscard]] consteval auto declaring_leaves_read_identity() -> bool {
+  const auto identity{find_identity_directory_index<RuleSet>()};
+  for (const auto &rule : RuleSet.leaves) {
+    for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
+      const auto &dependency{rule.dependencies[index]};
+      if (dependency.source == DependencySource::DeclaringLeaves &&
+          dependency.base != identity) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+// Whether the edges between leaves are recorded where they are read from. They
+// are read off the identity tree alone, and only where a rule derives
+// anything from them
+template <const auto &RuleSet>
+[[nodiscard]] consteval auto leaf_graph_in_identity_tree() -> bool {
+  const auto derives_from_graph{
+      std::ranges::any_of(RuleSet.leaves, [](const LeafRule &rule) -> bool {
+        return rule.combine_only ||
+               rule.dirty == DirtyOverride::ForceOnGraphChange;
+      })};
+  if (!derives_from_graph) {
+    return true;
+  }
+
+  for (const auto &rule : RuleSet.leaves) {
+    if (rule.tracks_dependencies &&
+        rule.base != find_identity_directory_index<RuleSet>()) {
+      return false;
     }
   }
 
@@ -405,27 +471,42 @@ struct DeltaRuleIndices {
 // where the policies are read and nowhere else
 using ViewFilter = std::function<bool(std::size_t, std::string_view)>;
 
+// What a caller asks a build for. Everything here outlives the call it is
+// handed to
+struct DeltaRequest {
+  BuildPhase phase;
+  BuildPlan::Type build_type;
+  const BuildState &entries;
+  const std::filesystem::path &output;
+  LeafSet leaves;
+  // Whether what the state records of a previous build may be reused
+  bool incremental;
+  // What the globals that write a token are handed, by the token they name
+  std::span<const std::string_view> tokens;
+  BuildLimits limits;
+  // The views a namespaced tree holds one copy per
+  std::span<const std::string_view> views;
+  const ViewFilter &visible;
+};
+
+// The rule set a build is planned against, as the engine reads it once the
+// invariants of its shape are settled
+struct DeltaRules {
+  std::span<const LeafRule> leaves;
+  std::span<const ContainerRule> containers;
+  std::span<const GlobalRule> globals;
+  std::span<const DirectoryRule> directories;
+  std::string_view sentinel;
+  BuildPlan::Action::Type remove_action;
+  BuildPlan::Type full_mode;
+};
+
 SOURCEMETA_ONE_BUILD_EXPORT
-auto delta_engine(
-    BuildPhase phase, BuildPlan::Type build_type, const BuildState &entries,
-    const std::filesystem::path &output, const LeafSet &leaves,
-    bool incremental, std::span<const std::string_view> tokens,
-    const BuildLimits &limits, std::span<const LeafRule> leaf_rules,
-    std::span<const ContainerRule> container_rules,
-    std::span<const GlobalRule> global_rules,
-    std::span<const DirectoryRule> directories,
-    std::span<const std::string_view> views, const ViewFilter &visible,
-    std::string_view sentinel, BuildPlan::Action::Type remove_action,
-    BuildPlan::Type full_mode, const DeltaRuleIndices &indices) -> BuildPlan;
+auto delta_engine(const DeltaRequest &request, const DeltaRules &rules,
+                  const DeltaRuleIndices &indices) -> BuildPlan;
 
 template <const auto &RuleSet>
-auto delta(const BuildPhase phase, const BuildPlan::Type build_type,
-           const BuildState &entries, const std::filesystem::path &output,
-           const LeafSet &leaves, const bool incremental,
-           const std::span<const std::string_view> tokens,
-           const BuildLimits &limits,
-           const std::span<const std::string_view> views,
-           const ViewFilter &visible) -> BuildPlan {
+auto delta(const DeltaRequest &request) -> BuildPlan {
   // A bit per artifact, so this bounds the rules only where each writes one of
   // its own
   static_assert(leaf_artifacts(RuleSet.leaves).count <= MAX_LEAF_ARTIFACTS,
@@ -441,6 +522,12 @@ auto delta(const BuildPhase phase, const BuildPlan::Type build_type,
   static_assert(tree_dependencies_resolvable<RuleSet>(),
                 "A rule in a tree holding one answer cannot depend on a tree "
                 "holding one per view");
+  static_assert(declaring_leaves_read_identity<RuleSet>(),
+                "The leaves declaring a leaf are read from the output tree "
+                "leaves are identified by");
+  static_assert(leaf_graph_in_identity_tree<RuleSet>(),
+                "The leaf recording what a leaf reaches must be in the output "
+                "tree leaves are identified by");
   static_assert(globals_read_earlier_layers<RuleSet>(),
                 "A global can only read a global written before it");
   // The roles every build reads, whatever the rule set describes. Without one
@@ -474,11 +561,15 @@ auto delta(const BuildPhase phase, const BuildPlan::Type build_type,
       .mode_global =
           find_global_index_by_trigger<RuleSet>(GlobalTrigger::OnModeChange)};
 
-  return delta_engine(phase, build_type, entries, output, leaves, incremental,
-                      tokens, limits, RuleSet.leaves, RuleSet.containers,
-                      RuleSet.globals, RuleSet.directories, views, visible,
-                      RuleSet.sentinel, RuleSet.remove_action,
-                      RuleSet.full_mode, INDICES);
+  return delta_engine(request,
+                      {.leaves = RuleSet.leaves,
+                       .containers = RuleSet.containers,
+                       .globals = RuleSet.globals,
+                       .directories = RuleSet.directories,
+                       .sentinel = RuleSet.sentinel,
+                       .remove_action = RuleSet.remove_action,
+                       .full_mode = RuleSet.full_mode},
+                      INDICES);
 }
 
 // NOLINTEND(readability-redundant-parentheses)

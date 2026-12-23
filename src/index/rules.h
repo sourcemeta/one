@@ -21,6 +21,10 @@ inline constexpr LeafClass CLASS_SCHEMA{
 inline constexpr LeafClass CLASS_OPENAPI{
     static_cast<LeafClass>(LeafKind::OpenAPI)};
 
+// The selection bit of the schemas this project evaluates, kept clear of the
+// conversion bits, which are numbered from zero
+inline constexpr std::uint8_t SELECTOR_EVALUATE{31};
+
 // The value of an entry is what a rule records as the action to take, so these
 // stand in for an integer wherever a rule asks for one
 // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
@@ -338,7 +342,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
         {.action = ACTION_BLAZE_EXHAUSTIVE,
          .base = 0,
          .filename = "blaze-exhaustive.metapack",
-         .gate = TargetGate::IfEvaluate,
+         .gate = TargetGate::IfSelected,
          .dirty = DirtyOverride::Normal,
          .is_root = false,
          .combine_only = false,
@@ -348,12 +352,13 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "bundle.metapack"}}},
          .dependency_count = 1,
+         .selector = SELECTOR_EVALUATE,
          .kind = CLASS_SCHEMA},
 
         {.action = ACTION_BLAZE_FAST,
          .base = 0,
          .filename = "blaze-fast.metapack",
-         .gate = TargetGate::IfEvaluate,
+         .gate = TargetGate::IfSelected,
          .dirty = DirtyOverride::Normal,
          .is_root = false,
          .combine_only = false,
@@ -363,6 +368,7 @@ inline constexpr DeltaRuleSet<INDEX_LEAF_RULES, 8, 5, 2> INDEX_RULES{
                             .base = 0,
                             .filename = "bundle.metapack"}}},
          .dependency_count = 1,
+         .selector = SELECTOR_EVALUATE,
          .kind = CLASS_SCHEMA},
 
         {.action = ACTION_SCHEMA_METADATA,

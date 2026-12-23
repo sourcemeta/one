@@ -27,7 +27,7 @@
 #include <atomic>        // std::atomic
 #include <cassert>       // assert
 #include <chrono>        // std::chrono
-#include <cstdint>       // std::uint8_t
+#include <cstdint>       // std::uint8_t, std::uint32_t
 #include <cstdlib>       // EXIT_FAILURE, EXIT_SUCCESS
 #include <exception>     // std::exception
 #include <filesystem>    // std::filesystem
@@ -177,6 +177,28 @@ static auto parse_numeric_option(const sourcemeta::core::Options &app,
     throw sourcemeta::one::OptionInvalidNumericValueError(std::string{option},
                                                           std::string{raw});
   }
+}
+
+// The selection bits of the rules a leaf gets beyond those every leaf of its
+// class gets
+static auto
+leaf_selection(const sourcemeta::one::Resolver::Entry &entry,
+               [[maybe_unused]] const std::string_view uri,
+               [[maybe_unused]] const sourcemeta::one::Resolver &resolver)
+    -> std::uint32_t {
+  std::uint32_t result{0};
+  if (entry.evaluate) {
+    result |= std::uint32_t{1} << sourcemeta::one::SELECTOR_EVALUATE;
+  }
+
+#if defined(SOURCEMETA_ONE_ENTERPRISE)
+  result |= sourcemeta::one::conversion_selection(
+      entry.dialect,
+      sourcemeta::one::is_metaschema(entry.dialect, entry.vocabularies,
+                                     resolver.is_dialect(uri)));
+#endif
+
+  return result;
 }
 
 static auto print_progress(const std::size_t threads,
@@ -925,14 +947,8 @@ static auto index_main(const std::string_view &program,
             .path = &entry.path,
             .relative_path = &entry.relative_path,
             .mtime = entry.mtime,
-            .evaluate = entry.evaluate,
             .declares = entry.dialect,
-#if defined(SOURCEMETA_ONE_ENTERPRISE)
-            .selected = sourcemeta::one::conversion_selection(
-                entry.dialect, sourcemeta::one::is_metaschema(
-                                   entry.dialect, entry.vocabularies,
-                                   resolver.is_dialect(uri))),
-#endif
+            .selected = leaf_selection(entry, uri, resolver),
             .kind = static_cast<sourcemeta::one::LeafClass>(entry.kind),
         });
   }
@@ -981,8 +997,16 @@ static auto index_main(const std::string_view &program,
       {this_version, comment, mode_label}};
 
   auto produce_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
-      sourcemeta::one::BuildPhase::Produce, build_type, entries,
-      canonical_output, leaves, incremental, tokens, limits, views, visible)};
+      {.phase = sourcemeta::one::BuildPhase::Produce,
+       .build_type = build_type,
+       .entries = entries,
+       .output = canonical_output,
+       .leaves = leaves,
+       .incremental = incremental,
+       .tokens = tokens,
+       .limits = limits,
+       .views = views,
+       .visible = visible})};
   PROFILE_END(profiling, "Producing (Delta)");
   execute_plan(entries, canonical_output, resolver, configuration,
                raw_configuration, concurrency, produce_plan, "Producing",
@@ -990,8 +1014,16 @@ static auto index_main(const std::string_view &program,
   PROFILE_END(profiling, "Producing (Build)");
 
   auto combine_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
-      sourcemeta::one::BuildPhase::Combine, build_type, entries,
-      canonical_output, leaves, incremental, tokens, limits, views, visible)};
+      {.phase = sourcemeta::one::BuildPhase::Combine,
+       .build_type = build_type,
+       .entries = entries,
+       .output = canonical_output,
+       .leaves = leaves,
+       .incremental = incremental,
+       .tokens = tokens,
+       .limits = limits,
+       .views = views,
+       .visible = visible})};
   PROFILE_END(profiling, "Combining (Delta)");
   execute_plan(entries, canonical_output, resolver, configuration,
                raw_configuration, concurrency, combine_plan, "Combining",

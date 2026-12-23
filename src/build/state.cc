@@ -381,30 +381,6 @@ auto BuildState::entry(std::string_view key) const -> const Entry * {
   return &this->parse_slot_entry(slot);
 }
 
-auto BuildState::is_stale(
-    std::string_view key,
-    const std::filesystem::file_time_type source_mtime) const -> bool {
-  const auto overlay_match{this->overlay_.find(key)};
-  if (overlay_match != this->overlay_.end()) {
-    return source_mtime > overlay_match->second.file_mark;
-  }
-
-  if (this->deleted_.contains(key)) {
-    return true;
-  }
-
-  const auto *slot{this->probe_slot(key, KIND_OUTPUT)};
-  if (slot == nullptr) {
-    return true;
-  }
-
-  const auto nanoseconds{read_field<std::int64_t>(slot, SLOT_TIMESTAMP)};
-  const auto file_mark{
-      mark_type{std::chrono::duration_cast<mark_type::duration>(
-          std::chrono::nanoseconds{nanoseconds})}};
-  return source_mtime > file_mark;
-}
-
 auto BuildState::commit(const std::filesystem::path &path,
                         std::vector<std::filesystem::path> dependencies)
     -> void {
@@ -556,11 +532,11 @@ auto BuildState::commit(const std::string &source_path, SidecarEntry entry)
   this->dirty_ = true;
 }
 
-auto BuildState::in_overlay(std::string_view key) const -> bool {
+auto BuildState::committed_this_run(std::string_view key) const -> bool {
   return this->overlay_.contains(key);
 }
 
-auto BuildState::disk_entry(std::string_view key) const -> const Entry * {
+auto BuildState::previous_entry(std::string_view key) const -> const Entry * {
   if (this->deleted_.contains(key)) {
     return nullptr;
   }
@@ -573,7 +549,7 @@ auto BuildState::disk_entry(std::string_view key) const -> const Entry * {
   return &this->parse_slot_entry(slot);
 }
 
-auto BuildState::raw_disk_entry(std::string_view key) const -> const Entry * {
+auto BuildState::forgotten_entry(std::string_view key) const -> const Entry * {
   const auto *slot{this->probe_slot(key, KIND_OUTPUT)};
   if (slot == nullptr) {
     return nullptr;
@@ -582,7 +558,7 @@ auto BuildState::raw_disk_entry(std::string_view key) const -> const Entry * {
   return &this->parse_slot_entry(slot);
 }
 
-auto BuildState::deleted_keys() const -> const
+auto BuildState::forgotten_keys() const -> const
     std::unordered_set<std::string, TransparentHash, TransparentEqual> & {
   return this->deleted_;
 }
@@ -725,8 +701,8 @@ auto BuildState::build_leaf_index(const std::string &output) const -> void {
 }
 
 auto BuildState::leaf_state(const std::string &output,
-                            const std::string &relative_path, const bool,
-                            const bool) const -> const LeafStateEntry * {
+                            const std::string &relative_path) const
+    -> const LeafStateEntry * {
   if (this->leaf_index_stale_ || this->leaf_index_output_ != output) {
     this->build_leaf_index(output);
   }

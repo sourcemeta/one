@@ -125,17 +125,51 @@ missing_mode_global_wave(const std::vector<bool> &missing_globals,
   return wave;
 }
 
-static auto
-missing_dependent_global_wave(const std::vector<bool> &missing_globals,
-                              std::span<const GlobalRule> global_rules,
-                              const std::filesystem::path &output,
-                              const std::span<const std::string_view> tokens)
+// Whether a global reads what an earlier wave of the plan writes or removes
+static auto reads_rewritten_global(
+    const GlobalRule &rule, const std::filesystem::path &output,
+    const std::span<const std::vector<BuildPlan::Action>> earlier_waves)
+    -> bool {
+  for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
+    const auto &dependency{rule.dependencies[index]};
+    if (dependency.source != DependencySource::GlobalOutput) {
+      continue;
+    }
+
+    const auto path{output / dependency.filename};
+    for (const auto &wave : earlier_waves) {
+      if (std::ranges::any_of(wave,
+                              [&path](const BuildPlan::Action &action) -> bool {
+                                return action.destination == path;
+                              })) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+// The globals reading another global that this plan owes a write, which is all
+// of them on a full rebuild, and otherwise those missing and those reading a
+// global an earlier wave rewrites
+static auto dependent_global_wave(
+    const std::vector<bool> &missing_globals, const bool everything,
+    std::span<const GlobalRule> global_rules,
+    const std::filesystem::path &output,
+    const std::span<const std::string_view> tokens,
+    const std::span<const std::vector<BuildPlan::Action>> earlier_waves)
     -> std::vector<BuildPlan::Action> {
   std::vector<BuildPlan::Action> wave;
   for (std::size_t index{0}; index < global_rules.size(); index++) {
     const auto &rule{global_rules[index]};
-    if (!missing_globals[index] || rule.trigger != GlobalTrigger::FullRebuild ||
+    if (rule.trigger != GlobalTrigger::FullRebuild ||
         rule.dependency_count == 0) {
+      continue;
+    }
+
+    if (!everything && !missing_globals[index] &&
+        !reads_rewritten_global(rule, output, earlier_waves)) {
       continue;
     }
 
@@ -262,7 +296,7 @@ static auto combine_only_rule(std::span<const LeafRule> rules,
 static auto declare_leaf_targets(
     TargetMap &targets, std::span<const std::string_view> bases,
     const std::string &output_string, const std::string &source_string,
-    const bool evaluate, const std::uint32_t selected, const LeafClass kind,
+    const std::uint32_t selected, const LeafClass kind,
     const BuildPlan::Type build_type, const BuildPlan::Type full_mode,
     const std::string_view uri, const BuildPhase phase,
     std::span<const LeafRule> leaf_rules,
@@ -277,10 +311,6 @@ static auto declare_leaf_targets(
     }
 
     if (rule.kind != kind) {
-      continue;
-    }
-
-    if (rule.gate == TargetGate::IfEvaluate && !evaluate) {
       continue;
     }
 
@@ -316,7 +346,6 @@ static auto declare_leaf_targets(
           target.dependencies.push_back(source_string);
           break;
         case DependencySource::DeclaringLeaves:
-          assert(dependency.base == 0);
           // What a declaration says is the same whoever asks, so every view
           // reads every one of them, including those it cannot see
           for (const auto *dependent : declaring_leaves) {
@@ -749,6 +778,23 @@ settle_dependents_wave(const DeltaScope &scope,
   plan.waves.push_back(std::move(dependents_wave));
 }
 
+// Whether every edge a leaf records into another leaf lands in the tree leaves
+// are identified by, which is the only tree the graph between leaves is read
+// from. An edge anywhere else would be dropped without a word
+[[maybe_unused]] static auto
+edges_stay_in_identity_tree(const DeltaScope &scope,
+                            const BuildState::Entry &entry,
+                            const std::string_view owner_base) -> bool {
+  return std::ranges::all_of(
+      entry.dependencies,
+      [&scope, owner_base](const std::filesystem::path &dependency) -> bool {
+        const auto owner{split_path_owner(scope, dependency.native())};
+        return owner.relative_path.empty() ||
+               owner.tree == scope.identity_tree ||
+               owner.relative_path == owner_base;
+      });
+}
+
 // The combine phase settles one wave, over the rules that read what other
 // leaves produced rather than what their own leaf holds
 static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
@@ -758,12 +804,12 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
       continue;
     }
 
-    if (!scope.entries.in_overlay(key)) {
+    if (!scope.entries.committed_this_run(key)) {
       continue;
     }
 
     const auto *new_entry{scope.entries.entry(key)};
-    const auto *old_entry{scope.entries.disk_entry(key)};
+    const auto *old_entry{scope.entries.previous_entry(key)};
 
     const auto owner_sentinel{
         key.find(scope.sentinel_separator, scope.owner_start)};
@@ -773,6 +819,8 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
 
     const auto owner_base{
         key.substr(scope.owner_start, owner_sentinel - scope.owner_start)};
+    assert(new_entry == nullptr ||
+           edges_stay_in_identity_tree(scope, *new_entry, owner_base));
     const auto old_references{cross_leaf_references(old_entry, owner_base,
                                                     scope.identity_prefix,
                                                     scope.sentinel_separator)};
@@ -797,7 +845,7 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
     }
   }
 
-  for (const auto &deleted_key : scope.entries.deleted_keys()) {
+  for (const auto &deleted_key : scope.entries.forgotten_keys()) {
     if (!deleted_key.ends_with(scope.dependencies_suffix)) {
       continue;
     }
@@ -806,7 +854,7 @@ static auto settle_combine_plan(const DeltaScope &scope) -> BuildPlan {
       continue;
     }
 
-    const auto *old_entry{scope.entries.raw_disk_entry(deleted_key)};
+    const auto *old_entry{scope.entries.forgotten_entry(deleted_key)};
     if (old_entry == nullptr) {
       continue;
     }
@@ -1255,7 +1303,7 @@ settle_stale_removals(const DeltaScope &scope,
   }
 }
 
-// What every leaf of the catalog contributes, which is where this build
+// What every leaf of the inputs contributes, which is where this build
 // learns which of them it still has work for
 static auto collect_active_leaves(
     const DeltaScope &scope,
@@ -1295,10 +1343,9 @@ static auto collect_active_leaves(
                         scope.leaf_rules[scope.indices->root].filename)};
 
     const auto *cached_leaf_state{
-        scope.is_full ? nullptr
-                      : scope.entries.leaf_state(
-                            scope.output_string, relative_string, info.evaluate,
-                            scope.build_type == scope.full_mode)};
+        scope.is_full
+            ? nullptr
+            : scope.entries.leaf_state(scope.output_string, relative_string)};
 
     bool leaf_dirty{scope.is_full || cached_leaf_state == nullptr};
     if (!leaf_dirty) {
@@ -1312,9 +1359,6 @@ static auto collect_active_leaves(
            rule_index++) {
         const auto &rule{scope.leaf_rules[rule_index]};
         if (rule.kind != info.kind) {
-          continue;
-        }
-        if (rule.gate == TargetGate::IfEvaluate && !info.evaluate) {
           continue;
         }
         if (is_deselected(rule, info.selected)) {
@@ -1380,9 +1424,9 @@ static auto collect_active_leaves(
 
           declare_leaf_targets(
               targets, context, scope.output_string, info.path->native(),
-              info.evaluate, info.selected, info.kind, scope.build_type,
-              scope.full_mode, uri, scope.phase, scope.leaf_rules,
-              scope.identity_directory, scope.sentinel, leaf_declaring_leaves,
+              info.selected, info.kind, scope.build_type, scope.full_mode, uri,
+              scope.phase, scope.leaf_rules, scope.identity_directory,
+              scope.sentinel, leaf_declaring_leaves,
               scope.tree_views[tree][view], tree);
         }
       }
@@ -1395,8 +1439,8 @@ static auto collect_active_leaves(
   }
 }
 
-// The plan an incremental build settles on when nothing of the catalog
-// itself changed, which answers with nothing where that is not the case
+// The plan an incremental build settles on when nothing of the inputs
+// themselves changed, which answers with nothing where that is not the case
 static auto settle_fast_path(const DeltaScope &scope)
     -> std::optional<BuildPlan> {
   bool fast_path_dirty{false};
@@ -1429,9 +1473,8 @@ static auto settle_fast_path(const DeltaScope &scope)
       base_buffer += scope.sentinel;
       current_bases.push_back(base_buffer);
 
-      const auto *leaf_entry{scope.entries.leaf_state(
-          scope.output_string, relative_string, info.evaluate,
-          scope.build_type == scope.full_mode)};
+      const auto *leaf_entry{
+          scope.entries.leaf_state(scope.output_string, relative_string)};
       if (leaf_entry == nullptr) {
         fast_path_dirty = true;
         break;
@@ -1447,10 +1490,6 @@ static auto settle_fast_path(const DeltaScope &scope)
            rule_index++) {
         const auto &rule{scope.leaf_rules[rule_index]};
         if (rule.kind != info.kind) {
-          continue;
-        }
-
-        if (rule.gate == TargetGate::IfEvaluate && !info.evaluate) {
           continue;
         }
 
@@ -1524,13 +1563,13 @@ static auto settle_fast_path(const DeltaScope &scope)
       if (!mode_wave.empty()) {
         plan.waves.push_back(std::move(mode_wave));
       }
+    }
 
-      auto dependent_wave{missing_dependent_global_wave(
-          scope.missing_globals, scope.global_rules, scope.output,
-          scope.tokens)};
-      if (!dependent_wave.empty()) {
-        plan.waves.push_back(std::move(dependent_wave));
-      }
+    auto dependent_wave{dependent_global_wave(scope.missing_globals, false,
+                                              scope.global_rules, scope.output,
+                                              scope.tokens, plan.waves)};
+    if (!dependent_wave.empty()) {
+      plan.waves.push_back(std::move(dependent_wave));
     }
 
     for (auto &wave : plan.waves) {
@@ -1605,13 +1644,23 @@ settle_unchanged_plan(const DeltaScope &scope,
       BuildPlan plan;
       plan.output = scope.output;
       plan.type = scope.build_type;
-      plan.size = token_globals.writes.size() + token_globals.removals.size();
       if (!token_globals.writes.empty()) {
         plan.waves.push_back(std::move(token_globals.writes));
       }
 
       if (!token_globals.removals.empty()) {
         plan.waves.push_back(std::move(token_globals.removals));
+      }
+
+      auto dependent_wave{dependent_global_wave(
+          scope.missing_globals, false, scope.global_rules, scope.output,
+          scope.tokens, plan.waves)};
+      if (!dependent_wave.empty()) {
+        plan.waves.push_back(std::move(dependent_wave));
+      }
+
+      for (const auto &wave : plan.waves) {
+        plan.size += wave.size();
       }
 
       return plan;
@@ -1675,7 +1724,7 @@ static auto compute_dag_waves(TargetMap &targets,
 }
 
 // What a leaf no longer gets, which goes away whether the leaf stopped
-// evaluating, changed kind, or left the catalog
+// selecting it, changed kind, or left the inputs
 static auto
 collect_leaf_removals(const DeltaScope &scope,
                       const std::vector<ActiveLeaf> &active_leaves,
@@ -1687,17 +1736,16 @@ collect_leaf_removals(const DeltaScope &scope,
       continue;
     }
 
-    // What a leaf no longer gets goes away, whether it stopped evaluating, it
-    // stopped selecting it, or it is held by a kind the leaf no longer is.
-    // Asked of the artifact rather than of the rule, since two rules may write
-    // one artifact under disjoint kinds, and a rule that does not apply is then
-    // no evidence that what it would have written is not there to stay
+    // What a leaf no longer gets goes away, whether it stopped selecting it or
+    // it is held by a kind the leaf no longer is. Asked of the artifact rather
+    // than of the rule, since two rules may write one artifact under disjoint
+    // kinds, and a rule that does not apply is then no evidence that what it
+    // would have written is not there to stay
     std::uint32_t retained{0};
     for (std::size_t rule_index{0}; rule_index < scope.leaf_rules.size();
          rule_index++) {
       const auto &rule{scope.leaf_rules[rule_index]};
       if (rule.kind != leaf.info->kind ||
-          (rule.gate == TargetGate::IfEvaluate && !leaf.info->evaluate) ||
           is_deselected(rule, leaf.info->selected)) {
         continue;
       }
@@ -1844,32 +1892,12 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
   }
 
   // Globals that depend on another global's output run after it, in their own
-  // wave between the dependency-free globals above and the per-leaf work
-  // below. They regenerate on a full rebuild, when the configuration changes
-  if (scope.is_full) {
-    std::vector<BuildPlan::Action> dependent_global_wave;
-    for (const auto &rule : scope.global_rules) {
-      if (rule.trigger != GlobalTrigger::FullRebuild ||
-          rule.dependency_count == 0) {
-        continue;
-      }
-
-      dependent_global_wave.push_back(
-          {.type = rule.action,
-           .destination = scope.output / rule.filename,
-           .dependencies = global_rule_dependencies(rule, scope.output),
-           .data = global_token(rule, scope.tokens)});
-    }
-
-    if (!dependent_global_wave.empty()) {
-      plan.waves.push_back(std::move(dependent_global_wave));
-    }
-  } else if (scope.has_missing_globals) {
-    auto dependent_global_wave{missing_dependent_global_wave(
-        scope.missing_globals, scope.global_rules, scope.output, scope.tokens)};
-    if (!dependent_global_wave.empty()) {
-      plan.waves.push_back(std::move(dependent_global_wave));
-    }
+  // wave between the globals above and the per-leaf work below
+  auto dependent_wave{dependent_global_wave(
+      scope.missing_globals, scope.is_full, scope.global_rules, scope.output,
+      scope.tokens, plan.waves)};
+  if (!dependent_wave.empty()) {
+    plan.waves.push_back(std::move(dependent_wave));
   }
 
   for (auto &wave : dag_waves) {
@@ -1930,10 +1958,6 @@ static auto collect_dirty_targets(
 
     for (std::size_t index{0}; index < scope.leaf_rules.size(); index++) {
       const auto &rule{scope.leaf_rules[index]};
-      if (rule.gate == TargetGate::IfEvaluate && !leaf.info->evaluate) {
-        continue;
-      }
-
       if (is_deselected(rule, leaf.info->selected)) {
         continue;
       }
@@ -1967,7 +1991,7 @@ static auto collect_dirty_targets(
     const auto owner{split_path_owner(scope, target_path)};
     if (!owner.relative_path.empty()) {
       const auto *leaf_entry{scope.entries.leaf_state(
-          scope.output_string, std::string{owner.relative_path}, true, true)};
+          scope.output_string, std::string{owner.relative_path})};
       if (leaf_entry != nullptr && !leaf_entry->has_cross_leaf_deps) {
         bool target_known{false};
         for (std::size_t rule_index{0}; rule_index < scope.leaf_rules.size();
@@ -2047,21 +2071,25 @@ static auto collect_dirty_targets(
 // The plan is settled in one pass over every rule kind, since what a wave holds
 // depends on what the waves before it decided
 // NOLINTNEXTLINE(google-readability-function-size,hicpp-function-size,readability-function-size)
-auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
-                  const BuildState &entries,
-                  const std::filesystem::path &output, const LeafSet &leaves,
-                  const bool incremental,
-                  const std::span<const std::string_view> tokens,
-                  const BuildLimits &limits,
-                  std::span<const LeafRule> leaf_rules,
-                  std::span<const ContainerRule> container_rules,
-                  std::span<const GlobalRule> global_rules,
-                  std::span<const DirectoryRule> directories,
-                  const std::span<const std::string_view> views,
-                  const ViewFilter &visible, const std::string_view sentinel,
-                  const BuildPlan::Action::Type remove_action,
-                  const BuildPlan::Type full_mode,
+auto delta_engine(const DeltaRequest &request, const DeltaRules &rules,
                   const DeltaRuleIndices &indices) -> BuildPlan {
+  const auto phase{request.phase};
+  const auto build_type{request.build_type};
+  const auto &entries{request.entries};
+  const auto &output{request.output};
+  const auto &leaves{request.leaves};
+  const auto incremental{request.incremental};
+  const auto tokens{request.tokens};
+  const auto &limits{request.limits};
+  const auto views{request.views};
+  const auto &visible{request.visible};
+  const auto leaf_rules{rules.leaves};
+  const auto container_rules{rules.containers};
+  const auto global_rules{rules.globals};
+  const auto directories{rules.directories};
+  const auto sentinel{rules.sentinel};
+  const auto remove_action{rules.remove_action};
+  const auto full_mode{rules.full_mode};
   assert(output.is_absolute());
   assert(std::ranges::all_of(leaves, [](const auto &entry) -> bool {
     return entry.second.path->is_absolute() &&
@@ -2100,6 +2128,12 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
   const auto artifacts{leaf_artifacts(leaf_rules)};
   const auto metadata_kinds{container_target_kinds(leaf_rules)};
 
+  std::vector<std::string> tree_prefixes;
+  tree_prefixes.reserve(directories.size());
+  for (const auto &directory : directories) {
+    tree_prefixes.push_back((output / directory.name).string() + "/");
+  }
+
   auto scope_identity_prefix{output.native() + "/" +
                              std::string{identity_directory} + "/"};
   const auto scope_owner_start{scope_identity_prefix.size()};
@@ -2119,7 +2153,7 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
                    .dependencies_suffix = dependencies_suffix,
                    .output_string = output.native(),
                    .identity_prefix = std::move(scope_identity_prefix),
-                   .tree_prefixes = {},
+                   .tree_prefixes = std::move(tree_prefixes),
                    .owner_start = scope_owner_start};
 
   if (phase == BuildPhase::Combine) {
@@ -2151,16 +2185,9 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
     }
   }
 
-  std::vector<std::string> tree_prefixes;
-  tree_prefixes.reserve(directories.size());
-  for (const auto &directory : directories) {
-    tree_prefixes.push_back((output / directory.name).string() + "/");
-  }
-
   scope.is_full = is_full;
   scope.identity_path = output / identity_directory;
   scope.tree_paths = std::move(tree_paths);
-  scope.tree_prefixes = std::move(tree_prefixes);
   scope.mode_only_filenames.resize(directories.size());
   for (const auto &rule : leaf_rules) {
     if (rule.gate == TargetGate::OnlyInFullMode) {
@@ -2262,8 +2289,7 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
       }
 
       const auto *cached_leaf_state{
-          entries.leaf_state(output_string, info.relative_path->native(),
-                             info.evaluate, build_type == full_mode)};
+          entries.leaf_state(output_string, info.relative_path->native())};
       if (cached_leaf_state == nullptr ||
           info.mtime > cached_leaf_state->root_mtime) {
         changed_declarations.insert(info.declares);
@@ -2298,7 +2324,7 @@ auto delta_engine(const BuildPhase phase, const BuildPlan::Type build_type,
         continue;
       }
 
-      // A leaf that left the catalog took its artifacts in every tree and
+      // A leaf that left the inputs took its artifacts in every tree and
       // every view with it, so each copy is named here rather than only one
       for (const auto &rule : leaf_rules) {
         const auto tree{std::size_t{rule.base}};

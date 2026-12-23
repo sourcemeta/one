@@ -1395,10 +1395,11 @@ struct GenerateMCP {
 
 // The mutable build state is only safe to read while holding its lock, as
 // these reads run concurrently with commits from sibling actions
-static auto in_overlay_synchronised(const sourcemeta::one::BuildState &state,
-                                    const std::string &key) -> bool {
+static auto
+committed_this_run_synchronised(const sourcemeta::one::BuildState &state,
+                                const std::string &key) -> bool {
   const auto lock{state.take_lock()};
-  return state.in_overlay(key);
+  return state.committed_this_run(key);
 }
 
 // What a listing says of an OpenAPI description, which is what its metadata
@@ -1472,7 +1473,7 @@ struct GenerateExplorerDirectoryList {
       std::int64_t &child_schemas_total, std::int64_t &child_openapi_total,
       std::vector<SortableEntry> &directory_entries) -> void {
     if (old_listing.has_value() &&
-        !in_overlay_synchronised(state, dependency.native())) {
+        !committed_this_run_synchronised(state, dependency.native())) {
       const auto match{old_directory_entries.find(child_name)};
       if (match != old_directory_entries.end()) {
         const auto &old_entry{*match->second};
@@ -1698,7 +1699,7 @@ struct GenerateExplorerDirectoryList {
                                 directory_entries);
       } else if (filename == "metadata.metapack") {
         if (old_listing.has_value() &&
-            !in_overlay_synchronised(state, dependency.native())) {
+            !committed_this_run_synchronised(state, dependency.native())) {
           const auto match{old_schema_entries.find(child_name)};
           if (match != old_schema_entries.end()) {
             const auto &old_entry{*match->second};

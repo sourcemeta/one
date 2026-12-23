@@ -54,7 +54,6 @@ struct BuildPlan {
 enum class TargetGate : std::uint8_t {
   Always,
   OnlyInFullMode,
-  IfEvaluate,
   // Only for the leaves setting the selection bit the rule reads
   IfSelected
 };
@@ -279,7 +278,7 @@ class SOURCEMETA_ONE_BUILD_EXPORT BuildState {
 public:
   // A fingerprint of everything a build was asked to apply. Not a
   // cryptographic digest: this decides whether an output may be reused, and
-  // anybody able to craft a colliding configuration can already write to the
+  // anybody able to craft colliding inputs can already write to the
   // output directory, so the only collisions worth ruling out are accidental
   // ones. It is the same hash the state keys its own table by, which keeps a
   // cryptography backend off the indexing path, where initialising one costs
@@ -348,9 +347,6 @@ public:
 
   [[nodiscard]] auto contains(std::string_view key) const -> bool;
   [[nodiscard]] auto entry(std::string_view key) const -> const Entry *;
-  [[nodiscard]] auto
-  is_stale(std::string_view key,
-           std::filesystem::file_time_type source_mtime) const -> bool;
   auto commit(const std::filesystem::path &path,
               std::vector<std::filesystem::path> dependencies) -> void;
   auto commit(const std::string &source_path, SidecarEntry entry) -> void;
@@ -364,9 +360,13 @@ public:
                              std::filesystem::file_time_type mtime) const
       -> const SidecarEntry *;
 
-  [[nodiscard]] auto in_overlay(std::string_view key) const -> bool;
-  [[nodiscard]] auto disk_entry(std::string_view key) const -> const Entry *;
-  [[nodiscard]] auto raw_disk_entry(std::string_view key) const
+  // Whether this run committed the key
+  [[nodiscard]] auto committed_this_run(std::string_view key) const -> bool;
+  // What the previous build recorded for the key, unless this run forgot it
+  [[nodiscard]] auto previous_entry(std::string_view key) const
+      -> const Entry *;
+  // What the previous build recorded for a key this run forgot
+  [[nodiscard]] auto forgotten_entry(std::string_view key) const
       -> const Entry *;
 
   struct TransparentHash {
@@ -386,7 +386,7 @@ public:
     }
   };
 
-  [[nodiscard]] auto deleted_keys() const -> const
+  [[nodiscard]] auto forgotten_keys() const -> const
       std::unordered_set<std::string, TransparentHash, TransparentEqual> &;
 
   struct LeafStateEntry {
@@ -396,8 +396,8 @@ public:
   };
 
   [[nodiscard]] auto leaf_state(const std::string &output,
-                                const std::string &relative_path, bool evaluate,
-                                bool web) const -> const LeafStateEntry *;
+                                const std::string &relative_path) const
+      -> const LeafStateEntry *;
 
   [[nodiscard]] auto leaf_relative_paths(const std::string &output) const
       -> std::vector<std::string>;
@@ -509,11 +509,11 @@ private:
   // identified the same way whichever tree an artifact of it sits in
   std::span<const DirectoryRule> directories_{};
   std::uint32_t rules_fingerprint_{0};
-  // The configuration and version the outputs beside this state were built
-  // from. The state is written once a build has finished, so it is the only
-  // honest record of what was actually applied. Both belong here because both
-  // are recorded in files written before the outputs derived from them, so
-  // neither file can vouch for itself
+  // The inputs the outputs beside this state were built from. The state is
+  // written once a build has finished, so it is the only honest record of what
+  // was actually applied. They belong here because whatever records them
+  // elsewhere is written before the outputs derived from them, so it cannot
+  // vouch for itself
   InputsFingerprint inputs_fingerprint_{};
   // Whether the state on disk was built from the same inputs. A run that died
   // partway leaves outputs derived from inputs it never finished applying,
