@@ -29,8 +29,6 @@ namespace sourcemeta::one {
 using LeafClass = std::uint8_t;
 
 struct BuildPlan {
-  using Type = std::uint8_t;
-
   struct Action {
     using Type = std::uint8_t;
     using Dependencies = std::vector<std::filesystem::path>;
@@ -46,23 +44,22 @@ struct BuildPlan {
   };
 
   std::filesystem::path output;
-  Type type;
   std::vector<std::vector<Action>> waves;
   std::size_t size{0};
 };
 
 enum class TargetGate : std::uint8_t {
   Always,
-  OnlyInFullMode,
+  // Only for the builds setting the feature bit the rule reads
+  IfFeature,
   // Only for the leaves setting the selection bit the rule reads
   IfSelected
 };
 
-enum class DirtyOverride : std::uint8_t {
-  Normal,
-  ForceIfAffected,
-  ForceOnGraphChange
-};
+// A feature is a bit of what a build is handed, so the features a caller may
+// number are bounded by its width
+inline constexpr std::size_t MAX_FEATURES =
+    std::numeric_limits<std::uint32_t>::digits;
 
 enum class DependencySource : std::uint8_t {
   Base,
@@ -85,9 +82,9 @@ struct LeafRule {
   std::uint8_t base;
   const char *filename;
   TargetGate gate;
-  DirtyOverride dirty;
   bool is_root;
-  bool combine_only;
+  // Whether this rule reads the leaves that reach its leaf rather than its leaf
+  bool from_dependents;
   bool container_target;
   bool tracks_dependencies;
   std::array<DependencyReference, MAX_DEPENDENCIES_PER_RULE> dependencies;
@@ -97,6 +94,8 @@ struct LeafRule {
   // Which class of leaf this rule writes for, which is a dimension of its own
   // rather than one of the gates above, since a rule may be gated on both
   LeafClass kind{0};
+  // Which feature bit a rule gated on a feature reads
+  std::uint8_t feature{0};
 };
 
 inline constexpr std::size_t MAX_LEAF_RULES = 64;
@@ -165,7 +164,7 @@ leaf_artifacts_agree(std::span<const LeafRule> rules) -> bool {
       }
 
       if (rules[other].is_root != rules[index].is_root ||
-          rules[other].combine_only != rules[index].combine_only ||
+          rules[other].from_dependents != rules[index].from_dependents ||
           rules[other].container_target != rules[index].container_target ||
           rules[other].tracks_dependencies !=
               rules[index].tracks_dependencies) {
@@ -213,19 +212,20 @@ struct ContainerRule {
   bool is_listing;
   std::array<ContainerDependency, MAX_CONTAINER_DEPENDENCIES> dependencies;
   std::uint8_t dependency_count;
+  // Which feature bit a rule gated on a feature reads
+  std::uint8_t feature{0};
 };
 
 // What a global answers to, which is what decides when it is written again
 enum class GlobalTrigger : std::uint8_t {
-  // Written whenever the build is not incremental
+  // Written whenever the build is not incremental, whenever it is missing, and
+  // whenever a global it reads is written again
   FullRebuild,
   // Written while the token it carries is set, and disposed of once it is not,
   // so what it holds answers to that token rather than to the state. The state
   // cannot vouch for it either way, so it is left out of the probe for globals
   // a build must produce again
-  OnTokenPresence,
-  // Written on a full build, and on any build that changes the mode
-  OnModeChange
+  OnTokenPresence
 };
 
 // A global carrying no token is derived from its dependencies alone, so there

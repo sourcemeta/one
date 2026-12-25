@@ -41,7 +41,7 @@ TEST(full_empty_registry) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -51,7 +51,7 @@ TEST(full_empty_registry) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 5);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -89,7 +89,7 @@ TEST(full_leaf_rule_of_another_kind_is_not_declared) {
       test_rules::KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -99,7 +99,7 @@ TEST(full_leaf_rule_of_another_kind_is_not_declared) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 7);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 7);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -148,7 +148,7 @@ TEST(full_single_leaf) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -158,7 +158,7 @@ TEST(full_single_leaf) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 8);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 8);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -215,7 +215,7 @@ TEST(a_leaf_no_view_holds_is_written_outside_the_namespaced_tree_alone) {
   // The second view cannot see this leaf, so it holds nothing describing it
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -227,7 +227,7 @@ TEST(a_leaf_no_view_holds_is_written_outside_the_namespaced_tree_alone) {
          return view == 0;
        }})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 9);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 9);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -289,7 +289,7 @@ TEST(full_single_leaf_across_two_views) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -299,7 +299,7 @@ TEST(full_single_leaf_across_two_views) {
        .views = TWO_VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 11);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -363,7 +363,7 @@ TEST(full_single_leaf_across_two_views) {
       output / "secondary" / "private" / "%" / "listing.bin");
 }
 
-TEST(full_single_leaf_headless_skips_full_only) {
+TEST(full_single_leaf_without_a_feature_skips_what_it_gates) {
   const std::filesystem::path output{"/output"};
   sourcemeta::one::BuildState entries;
   const TestLeaves schemas{{.identifier = "https://example.com/foo",
@@ -376,7 +376,7 @@ TEST(full_single_leaf_headless_skips_full_only) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_HEADLESS,
+       .features = test_rules::FEATURES_NONE,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -386,8 +386,7 @@ TEST(full_single_leaf_headless_skips_full_only) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_HEADLESS, 6,
-                         7);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 7);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -436,7 +435,7 @@ TEST(full_nested_leaf_path) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -446,7 +445,7 @@ TEST(full_nested_leaf_path) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 8, 10);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 8, 10);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -511,7 +510,7 @@ TEST(full_with_comment_emits_comment_global) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -521,7 +520,7 @@ TEST(full_with_comment_emits_comment_global) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 6);
 
   EXPECT_ACTION(plan, 0, 0, 3, test_rules::ACTION_COMMENT,
                 output / "comment.json", "hello world");
@@ -557,7 +556,7 @@ TEST(full_without_comment_removes_stale_comment) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -567,7 +566,104 @@ TEST(full_without_comment_removes_stale_comment) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 5, 6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 6);
+
+  // The stale comment goes with the globals it sits beside, so that a global
+  // reading it would follow it
+  EXPECT_ACTION(plan, 0, 0, 3, test_rules::ACTION_REMOVE,
+                output / "comment.json", "");
+  EXPECT_ACTION(plan, 0, 1, 3, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 2, 3, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Full", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "");
+
+  EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
+                     output / "version.json", output / "routes.bin",
+                     output / "gate.bin",
+                     output / "secondary" / "public" / "%" / "listing.bin");
+}
+
+TEST(full_without_a_feature_removes_what_a_container_held_under_it) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas;
+
+  entries.emplace(output / "secondary" / "public" / "%" / "page.bin",
+                  {.file_mark = MTIME(50), .dependencies = {}});
+  entries.configure(
+      test_rules::WEB_CONTAINER_RULES.leaves,
+      test_rules::WEB_CONTAINER_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::WEB_CONTAINER_RULES>(),
+      INPUTS, test_rules::WEB_CONTAINER_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::WEB_CONTAINER_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Produce,
+       .features = test_rules::FEATURES_NONE,
+       .entries = entries,
+       .output = output,
+       .leaves = schemas,
+       .incremental = false,
+       .tokens = test_rules::tokens("1.0.0", "", "Headless"),
+       .limits = {},
+       .views = VIEWS,
+       .visible = everything()})};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 5, 6);
+
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Headless", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "");
+
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_REMOVE,
+                output / "secondary" / "public" / "%" / "page.bin", "");
+
+  EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
+                     output / "version.json", output / "routes.bin",
+                     output / "gate.bin",
+                     output / "secondary" / "public" / "%" / "listing.bin");
+}
+
+TEST(full_with_a_feature_writes_what_a_container_holds_under_it) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas;
+
+  entries.configure(
+      test_rules::WEB_CONTAINER_RULES.leaves,
+      test_rules::WEB_CONTAINER_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::WEB_CONTAINER_RULES>(),
+      INPUTS, test_rules::WEB_CONTAINER_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::WEB_CONTAINER_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Produce,
+       .features = test_rules::FEATURES_WEB,
+       .entries = entries,
+       .output = output,
+       .leaves = schemas,
+       .incremental = false,
+       .tokens = test_rules::tokens("1.0.0", "", "Full"),
+       .limits = {},
+       .views = VIEWS,
+       .visible = everything()})};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 5, 6);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -583,13 +679,15 @@ TEST(full_without_comment_removes_stale_comment) {
   EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_LISTING,
                 output / "secondary" / "public" / "%" / "listing.bin", "");
 
-  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_REMOVE,
-                output / "comment.json", "");
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_WEB,
+                output / "secondary" / "public" / "%" / "page.bin", "",
+                output / "secondary" / "public" / "%" / "listing.bin");
 
   EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
                      output / "version.json", output / "routes.bin",
                      output / "gate.bin",
-                     output / "secondary" / "public" / "%" / "listing.bin");
+                     output / "secondary" / "public" / "%" / "listing.bin",
+                     output / "secondary" / "public" / "%" / "page.bin");
 }
 
 TEST(full_multiple_leaves_emits_per_leaf_actions) {
@@ -609,7 +707,7 @@ TEST(full_multiple_leaves_emits_per_leaf_actions) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -619,7 +717,7 @@ TEST(full_multiple_leaves_emits_per_leaf_actions) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 11);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -698,7 +796,7 @@ TEST(incremental_cached_globals_are_omitted) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -708,7 +806,7 @@ TEST(incremental_cached_globals_are_omitted) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 4);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
@@ -754,7 +852,7 @@ TEST(incremental_unchanged_leaf_is_not_dirtied_by_a_rule_of_another_kind) {
       test_rules::KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -764,7 +862,7 @@ TEST(incremental_unchanged_leaf_is_not_dirtied_by_a_rule_of_another_kind) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
@@ -792,7 +890,7 @@ TEST(full_shared_artifact_is_written_by_the_rule_of_its_kind) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -802,7 +900,7 @@ TEST(full_shared_artifact_is_written_by_the_rule_of_its_kind) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 7);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 7);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -865,7 +963,7 @@ TEST(incremental_unchanged_leaf_sharing_an_artifact_is_not_dirtied) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -875,7 +973,7 @@ TEST(incremental_unchanged_leaf_sharing_an_artifact_is_not_dirtied) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
@@ -915,7 +1013,7 @@ TEST(incremental_leaves_of_both_kinds_sharing_artifacts_are_not_dirtied) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = leaves,
@@ -925,7 +1023,7 @@ TEST(incremental_leaves_of_both_kinds_sharing_artifacts_are_not_dirtied) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
@@ -963,7 +1061,7 @@ TEST(incremental_a_dirty_leaf_keeps_an_artifact_another_kind_also_writes) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -973,28 +1071,20 @@ TEST(incremental_a_dirty_leaf_keeps_an_artifact_another_kind_also_writes) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 5, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 3);
 
-  // The only leaf this registry holds is of a kind that holds no page, so the
-  // build reads the one kind that does as the whole registry gaining pages
-  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
-                "Full", output / "configuration.json");
-
-  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
-                output / "routes.bin");
-
-  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_VARIANT,
+  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_VARIANT,
                 output / "primary" / "foo" / "%" / "primary.bin",
                 "https://example.com/foo",
                 std::filesystem::path{"/"} / "src" / "foo.json",
                 output / "configuration.json");
 
-  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_REFERENCES,
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_REFERENCES,
                 output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
                 "https://example.com/foo",
                 output / "primary" / "foo" / "%" / "primary.bin");
 
-  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_LISTING,
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_LISTING,
                 output / "secondary" / "public" / "%" / "listing.bin", "",
                 output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
 
@@ -1031,7 +1121,7 @@ TEST(incremental_a_dirty_leaf_disposes_of_what_its_kind_does_not_write) {
       INPUTS, test_rules::SHARED_ARTIFACT_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_ARTIFACT_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -1041,7 +1131,7 @@ TEST(incremental_a_dirty_leaf_disposes_of_what_its_kind_does_not_write) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 4);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_VARIANT,
                 output / "primary" / "foo" / "%" / "primary.bin",
@@ -1093,7 +1183,7 @@ TEST(full_a_mixed_directory_names_the_leaves_the_listing_can_read) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = leaves,
@@ -1103,7 +1193,7 @@ TEST(full_a_mixed_directory_names_the_leaves_the_listing_can_read) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 9);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 9);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -1169,7 +1259,7 @@ TEST(full_a_directory_the_listing_cannot_read_names_no_leaf) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -1179,7 +1269,7 @@ TEST(full_a_directory_the_listing_cannot_read_names_no_leaf) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 6);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -1233,7 +1323,7 @@ TEST(incremental_a_leaf_of_a_new_kind_sheds_what_that_kind_is_without) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = descriptions,
@@ -1243,7 +1333,7 @@ TEST(incremental_a_leaf_of_a_new_kind_sheds_what_that_kind_is_without) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 2, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 2, 4);
 
   // The artifact both kinds write stays, written now by the rule of the kind
   // the leaf became
@@ -1293,7 +1383,7 @@ TEST(incremental_a_leaf_turning_back_gains_what_its_kind_holds) {
       INPUTS, test_rules::UNLISTED_KIND_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::UNLISTED_KIND_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1303,33 +1393,25 @@ TEST(incremental_a_leaf_turning_back_gains_what_its_kind_holds) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 5, 6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 4);
 
-  // The only leaf this registry holds held no page, so the build reads one
-  // arriving as the whole registry gaining pages
-  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
-                "Full", output / "configuration.json");
-
-  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
-                output / "routes.bin");
-
-  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_PRIMARY,
+  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
                 "https://example.com/foo",
                 std::filesystem::path{"/"} / "src" / "foo.json",
                 output / "configuration.json");
 
-  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_METADATA,
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_METADATA,
                 output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
                 "https://example.com/foo",
                 output / "primary" / "foo" / "%" / "primary.bin");
 
   EXPECT_ACTION_UNORDERED(
-      plan, 4, 0, 2, test_rules::ACTION_LISTING,
+      plan, 2, 0, 2, test_rules::ACTION_LISTING,
       output / "secondary" / "public" / "%" / "listing.bin", "",
       output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
   EXPECT_ACTION_UNORDERED(
-      plan, 4, 1, 2, test_rules::ACTION_WEB,
+      plan, 2, 1, 2, test_rules::ACTION_WEB,
       output / "secondary" / "public" / "foo" / "%" / "web.bin",
       "https://example.com/foo",
       output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
@@ -1365,7 +1447,7 @@ TEST(incremental_only_the_new_leaf_is_built_beside_an_unchanged_one) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1375,7 +1457,7 @@ TEST(incremental_only_the_new_leaf_is_built_beside_an_unchanged_one) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 4);
 
   // Only the leaf that is new is built. The one already recorded is left alone,
   // which is the whole of what an incremental build buys
@@ -1434,7 +1516,7 @@ TEST(incremental_missing_version_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1444,7 +1526,7 @@ TEST(incremental_missing_version_global_is_repaired) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   // The repair is the whole plan, since nothing else fell behind
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_VERSION,
@@ -1477,7 +1559,7 @@ TEST(incremental_missing_configuration_anchor_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1487,11 +1569,19 @@ TEST(incremental_missing_configuration_anchor_is_repaired) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 3);
 
-  // The repair is the whole plan, since nothing else fell behind
+  // The repair reaches the globals reading what it writes, and nothing else
+  // fell behind
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Full", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
       output / "routes.bin", output / "gate.bin",
@@ -1501,7 +1591,7 @@ TEST(incremental_missing_configuration_anchor_is_repaired) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(incremental_missing_mode_global_is_repaired) {
+TEST(incremental_missing_global_reading_a_global_is_repaired) {
   const auto output{delta_path("missing_routes")};
   WRITE_GLOBAL_OUTPUTS(output);
   std::filesystem::remove(output / "routes.bin");
@@ -1520,7 +1610,7 @@ TEST(incremental_missing_mode_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1530,7 +1620,7 @@ TEST(incremental_missing_mode_global_is_repaired) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 2, 2);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 2, 2);
 
   // The repair is the whole plan, since nothing else fell behind
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
@@ -1566,7 +1656,7 @@ TEST(incremental_missing_dependent_global_is_repaired) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1576,7 +1666,7 @@ TEST(incremental_missing_dependent_global_is_repaired) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   // The repair is the whole plan, since nothing else fell behind
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
@@ -1611,7 +1701,7 @@ TEST(incremental_missing_globals_repair_in_dependency_order) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1621,7 +1711,7 @@ TEST(incremental_missing_globals_repair_in_dependency_order) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 3);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 3);
 
   // Each repair waits for the one it reads, so the order is the dependency
   // order rather than the order they were found missing in
@@ -1667,7 +1757,7 @@ TEST(incremental_unrecorded_missing_global_is_not_demanded) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1677,7 +1767,7 @@ TEST(incremental_unrecorded_missing_global_is_not_demanded) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 4);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
@@ -1713,7 +1803,7 @@ TEST(incremental_missing_global_repairs_alone_when_nothing_else_changed) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto clean_plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1728,7 +1818,7 @@ TEST(incremental_missing_global_repairs_alone_when_nothing_else_changed) {
   std::filesystem::remove(output / "version.json");
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1738,7 +1828,7 @@ TEST(incremental_missing_global_repairs_alone_when_nothing_else_changed) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_VERSION,
                 output / "version.json", "1.0.0");
 }
@@ -1768,7 +1858,7 @@ TEST(limits_zero_disables_check) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1797,7 +1887,7 @@ TEST(limits_within_threshold_succeeds) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1823,7 +1913,7 @@ TEST(a_named_view_is_a_segment_of_the_namespaced_tree_alone) {
                     INPUTS, test_rules::RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1833,7 +1923,7 @@ TEST(a_named_view_is_a_segment_of_the_namespaced_tree_alone) {
        .views = NAMED,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 8);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 8);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -1878,8 +1968,8 @@ TEST(a_named_view_is_a_segment_of_the_namespaced_tree_alone) {
       output / "secondary" / "alpha" / "%" / "listing.bin");
 }
 
-TEST(combine_leaf_without_previous_references_rebuilds_its_own_reverse) {
-  const auto output{delta_path("combine_new_leaf")};
+TEST(dependents_leaf_without_previous_references_rebuilds_its_own_reverse) {
+  const auto output{delta_path("dependents_new_leaf")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   sourcemeta::one::BuildState entries;
@@ -1891,12 +1981,13 @@ TEST(combine_leaf_without_previous_references_rebuilds_its_own_reverse) {
                   {.file_mark = MTIME(150), .dependencies = {}});
 
   entries.configure(
-      test_rules::COMBINE_RULES.leaves, test_rules::COMBINE_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(), INPUTS,
-      test_rules::COMBINE_RULES.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
+      test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENTS_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1906,7 +1997,7 @@ TEST(combine_leaf_without_previous_references_rebuilds_its_own_reverse) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_REVERSE,
                 output / "primary" / "foo" / "%" / "reverse.bin",
@@ -1917,8 +2008,49 @@ TEST(combine_leaf_without_previous_references_rebuilds_its_own_reverse) {
                      output / "primary" / "foo" / "%" / "reverse.bin");
 }
 
-TEST(combine_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
-  const auto output{delta_path("combine_added_reference")};
+TEST(dependents_phase_of_rules_reading_no_dependents_is_empty) {
+  const auto output{delta_path("dependents_none_read")};
+  std::filesystem::remove_all(output);
+  std::filesystem::create_directories(output);
+  const TestLeaves schemas{{.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)},
+                           {.identifier = "https://example.com/bar",
+                            .path = "/src/bar.json",
+                            .relative_path = "bar",
+                            .mtime = MTIME(100)}};
+
+  sourcemeta::one::BuildState entries;
+  entries.configure(
+      test_rules::NO_DEPENDENTS_RULES.leaves,
+      test_rules::NO_DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::NO_DEPENDENTS_RULES>(),
+      INPUTS, test_rules::NO_DEPENDENTS_RULES.sentinel);
+  // A leaf reaching another, which no rule of this set reads
+  entries.commit(output / "primary" / "bar" / "%" / "primary.bin",
+                 {output / "primary" / "foo" / "%" / "primary.bin"});
+
+  const auto plan{sourcemeta::one::delta<test_rules::NO_DEPENDENTS_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = test_rules::FEATURES_WEB,
+       .entries = entries,
+       .output = output,
+       .leaves = schemas,
+       .incremental = true,
+       .tokens = test_rules::tokens("1.0.0", "", "Full"),
+       .limits = {},
+       .views = VIEWS,
+       .visible = everything()})};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
+
+  EXPECT_TOTAL_FILES(plan, entries,
+                     output / "primary" / "bar" / "%" / "primary.bin");
+}
+
+TEST(dependents_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
+  const auto output{delta_path("dependents_added_reference")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   const auto state{output / "state.bin"};
@@ -1937,22 +2069,24 @@ TEST(combine_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
   previous.emplace(output / "primary" / "bar" / "%" / "references.bin",
                    {.file_mark = MTIME(150), .dependencies = {}});
   previous.configure(
-      test_rules::COMBINE_RULES.leaves, test_rules::COMBINE_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(), INPUTS,
-      test_rules::COMBINE_RULES.sentinel);
+      test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   previous.save(state);
 
   sourcemeta::one::BuildState entries;
-  entries.load(state, test_rules::COMBINE_RULES.leaves,
-               test_rules::COMBINE_RULES.directories,
-               sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(),
-               INPUTS, test_rules::COMBINE_RULES.sentinel);
+  entries.load(
+      state, test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   entries.commit(output / "primary" / "bar" / "%" / "references.bin",
                  {output / "primary" / "foo" / "%" / "primary.bin"});
 
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENTS_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -1962,7 +2096,7 @@ TEST(combine_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_REVERSE,
                 output / "primary" / "foo" / "%" / "reverse.bin",
@@ -1975,8 +2109,8 @@ TEST(combine_new_reference_rebuilds_the_reverse_of_what_it_points_at) {
                      output / "primary" / "foo" / "%" / "reverse.bin");
 }
 
-TEST(combine_unchanged_references_rebuild_nothing) {
-  const auto output{delta_path("combine_unchanged_reference")};
+TEST(dependents_unchanged_references_rebuild_nothing) {
+  const auto output{delta_path("dependents_unchanged_reference")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   const auto state{output / "state.bin"};
@@ -1997,22 +2131,24 @@ TEST(combine_unchanged_references_rebuild_nothing) {
       {.file_mark = MTIME(150),
        .dependencies = {output / "primary" / "foo" / "%" / "primary.bin"}});
   previous.configure(
-      test_rules::COMBINE_RULES.leaves, test_rules::COMBINE_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(), INPUTS,
-      test_rules::COMBINE_RULES.sentinel);
+      test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   previous.save(state);
 
   sourcemeta::one::BuildState entries;
-  entries.load(state, test_rules::COMBINE_RULES.leaves,
-               test_rules::COMBINE_RULES.directories,
-               sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(),
-               INPUTS, test_rules::COMBINE_RULES.sentinel);
+  entries.load(
+      state, test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   entries.commit(output / "primary" / "bar" / "%" / "references.bin",
                  {output / "primary" / "foo" / "%" / "primary.bin"});
 
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENTS_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2022,15 +2158,15 @@ TEST(combine_unchanged_references_rebuild_nothing) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(plan, entries,
                      output / "primary" / "foo" / "%" / "references.bin",
                      output / "primary" / "bar" / "%" / "references.bin");
 }
 
-TEST(combine_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
-  const auto output{delta_path("combine_dropped_reference")};
+TEST(dependents_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
+  const auto output{delta_path("dependents_dropped_reference")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   const auto state{output / "state.bin"};
@@ -2051,21 +2187,23 @@ TEST(combine_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
       {.file_mark = MTIME(150),
        .dependencies = {output / "primary" / "foo" / "%" / "primary.bin"}});
   previous.configure(
-      test_rules::COMBINE_RULES.leaves, test_rules::COMBINE_RULES.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(), INPUTS,
-      test_rules::COMBINE_RULES.sentinel);
+      test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   previous.save(state);
 
   sourcemeta::one::BuildState entries;
-  entries.load(state, test_rules::COMBINE_RULES.leaves,
-               test_rules::COMBINE_RULES.directories,
-               sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES>(),
-               INPUTS, test_rules::COMBINE_RULES.sentinel);
+  entries.load(
+      state, test_rules::DEPENDENTS_RULES.leaves,
+      test_rules::DEPENDENTS_RULES.directories,
+      sourcemeta::one::rules_fingerprint<test_rules::DEPENDENTS_RULES>(),
+      INPUTS, test_rules::DEPENDENTS_RULES.sentinel);
   entries.commit(output / "primary" / "bar" / "%" / "references.bin", {});
 
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
+  const auto plan{sourcemeta::one::delta<test_rules::DEPENDENTS_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2075,7 +2213,7 @@ TEST(combine_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_REVERSE,
                 output / "primary" / "foo" / "%" / "reverse.bin",
@@ -2087,8 +2225,8 @@ TEST(combine_dropped_reference_rebuilds_the_reverse_of_what_it_left) {
                      output / "primary" / "foo" / "%" / "reverse.bin");
 }
 
-TEST(combine_destination_follows_the_tree_the_rule_names) {
-  const auto output{delta_path("combine_secondary_destination")};
+TEST(dependents_destination_follows_the_tree_the_rule_names) {
+  const auto output{delta_path("dependents_secondary_destination")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   sourcemeta::one::BuildState entries;
@@ -2099,24 +2237,25 @@ TEST(combine_destination_follows_the_tree_the_rule_names) {
   entries.emplace(output / "primary" / "foo" / "%" / "references.bin",
                   {.file_mark = MTIME(150), .dependencies = {}});
 
-  entries.configure(
-      test_rules::COMBINE_RULES_SECONDARY.leaves,
-      test_rules::COMBINE_RULES_SECONDARY.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES_SECONDARY>(),
-      INPUTS, test_rules::COMBINE_RULES_SECONDARY.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES_SECONDARY>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
-       .entries = entries,
-       .output = output,
-       .leaves = schemas,
-       .incremental = true,
-       .tokens = test_rules::tokens("1.0.0", "", "Full"),
-       .limits = {},
-       .views = VIEWS,
-       .visible = everything()})};
+  entries.configure(test_rules::DEPENDENTS_RULES_SECONDARY.leaves,
+                    test_rules::DEPENDENTS_RULES_SECONDARY.directories,
+                    sourcemeta::one::rules_fingerprint<
+                        test_rules::DEPENDENTS_RULES_SECONDARY>(),
+                    INPUTS, test_rules::DEPENDENTS_RULES_SECONDARY.sentinel);
+  const auto plan{
+      sourcemeta::one::delta<test_rules::DEPENDENTS_RULES_SECONDARY>(
+          {.phase = sourcemeta::one::BuildPhase::Dependents,
+           .features = test_rules::FEATURES_WEB,
+           .entries = entries,
+           .output = output,
+           .leaves = schemas,
+           .incremental = true,
+           .tokens = test_rules::tokens("1.0.0", "", "Full"),
+           .limits = {},
+           .views = VIEWS,
+           .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_REVERSE,
                 output / "secondary" / "public" / "foo" / "%" / "reverse.bin",
@@ -2127,11 +2266,11 @@ TEST(combine_destination_follows_the_tree_the_rule_names) {
       output / "secondary" / "public" / "foo" / "%" / "reverse.bin");
 }
 
-// The combine phase read the rule deriving reverse edges once and applied it to
-// every leaf, so a leaf of a kind no rule derives any for was given them all
+// The dependents phase read the rule deriving reverse edges once and applied it
+// to every leaf, so a leaf of a kind no rule derives any for was given them all
 // the same. The rule is now resolved per leaf kind
-TEST(combine_a_leaf_of_a_kind_no_rule_derives_edges_for_gets_none) {
-  const auto output{delta_path("combine_foreign_kind")};
+TEST(dependents_a_leaf_of_a_kind_no_rule_derives_edges_for_gets_none) {
+  const auto output{delta_path("dependents_foreign_kind")};
   std::filesystem::remove_all(output);
   std::filesystem::create_directories(output);
   sourcemeta::one::BuildState entries;
@@ -2145,24 +2284,25 @@ TEST(combine_a_leaf_of_a_kind_no_rule_derives_edges_for_gets_none) {
                            .mtime = MTIME(100),
                            .kind = test_rules::FOREIGN_KIND}};
 
-  entries.configure(
-      test_rules::COMBINE_RULES_SECONDARY.leaves,
-      test_rules::COMBINE_RULES_SECONDARY.directories,
-      sourcemeta::one::rules_fingerprint<test_rules::COMBINE_RULES_SECONDARY>(),
-      INPUTS, test_rules::COMBINE_RULES_SECONDARY.sentinel);
-  const auto plan{sourcemeta::one::delta<test_rules::COMBINE_RULES_SECONDARY>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = test_rules::MODE_FULL,
-       .entries = entries,
-       .output = output,
-       .leaves = leaves,
-       .incremental = true,
-       .tokens = test_rules::tokens("1.0.0", "", "Full"),
-       .limits = {},
-       .views = VIEWS,
-       .visible = everything()})};
+  entries.configure(test_rules::DEPENDENTS_RULES_SECONDARY.leaves,
+                    test_rules::DEPENDENTS_RULES_SECONDARY.directories,
+                    sourcemeta::one::rules_fingerprint<
+                        test_rules::DEPENDENTS_RULES_SECONDARY>(),
+                    INPUTS, test_rules::DEPENDENTS_RULES_SECONDARY.sentinel);
+  const auto plan{
+      sourcemeta::one::delta<test_rules::DEPENDENTS_RULES_SECONDARY>(
+          {.phase = sourcemeta::one::BuildPhase::Dependents,
+           .features = test_rules::FEATURES_WEB,
+           .entries = entries,
+           .output = output,
+           .leaves = leaves,
+           .incremental = true,
+           .tokens = test_rules::tokens("1.0.0", "", "Full"),
+           .limits = {},
+           .views = VIEWS,
+           .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_REVERSE,
                 output / "secondary" / "public" / "foo" / "%" / "reverse.bin",
@@ -2195,7 +2335,7 @@ TEST(limits_exceeded_throws) {
   try {
     sourcemeta::one::delta<test_rules::RULES>(
         {.phase = sourcemeta::one::BuildPhase::Produce,
-         .build_type = test_rules::MODE_FULL,
+         .features = test_rules::FEATURES_WEB,
          .entries = entries,
          .output = output,
          .leaves = schemas,
@@ -2233,7 +2373,7 @@ TEST(full_declaring_leaves_are_read_by_the_leaf_they_name) {
       test_rules::DECLARING_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2243,7 +2383,7 @@ TEST(full_declaring_leaves_are_read_by_the_leaf_they_name) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 11);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 11);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -2328,7 +2468,7 @@ TEST(full_declaring_leaves_are_read_in_every_view) {
   // what that declaration says is the same whoever asks
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2339,7 +2479,7 @@ TEST(full_declaring_leaves_are_read_in_every_view) {
        .visible = [](const std::size_t view, const std::string_view relative)
            -> bool { return view == 1 || relative != "user"; }})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 14);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 14);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -2447,7 +2587,7 @@ TEST(incremental_new_declaring_leaf_rebuilds_the_leaf_it_names) {
       test_rules::DECLARING_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2457,7 +2597,7 @@ TEST(incremental_new_declaring_leaf_rebuilds_the_leaf_it_names) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 6);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "user" / "%" / "primary.bin",
@@ -2540,7 +2680,7 @@ TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
       test_rules::DECLARING_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2550,7 +2690,7 @@ TEST(incremental_unrelated_change_leaves_the_named_leaf_alone) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 4);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 4);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "other" / "%" / "primary.bin",
@@ -2628,7 +2768,7 @@ TEST(incremental_declaration_switching_rebuilds_both_leaves) {
       test_rules::DECLARING_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2638,7 +2778,7 @@ TEST(incremental_declaration_switching_rebuilds_both_leaves) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 8);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 8);
 
   // The leaf it left no longer reads it, so it has nothing to wait on
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_PRIMARY,
@@ -2724,7 +2864,7 @@ TEST(incremental_removed_declaring_leaf_rebuilds_the_leaf_it_named) {
       test_rules::DECLARING_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DECLARING_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2734,7 +2874,7 @@ TEST(incremental_removed_declaring_leaf_rebuilds_the_leaf_it_named) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 3, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 3, 5);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_METADATA,
                 output / "secondary" / "public" / "meta" / "%" / "metadata.bin",
@@ -2790,7 +2930,7 @@ TEST(full_selected_leaves_are_declared_only_where_selected) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2800,7 +2940,7 @@ TEST(full_selected_leaves_are_declared_only_where_selected) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 16);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 16);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -2910,7 +3050,7 @@ TEST(incremental_deselected_leaf_removes_its_target_once_dirty) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2920,7 +3060,7 @@ TEST(incremental_deselected_leaf_removes_its_target_once_dirty) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 5);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
@@ -2974,7 +3114,7 @@ TEST(incremental_unselected_target_is_not_expected_by_the_fast_path) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -2984,7 +3124,7 @@ TEST(incremental_unselected_target_is_not_expected_by_the_fast_path) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
@@ -3019,7 +3159,7 @@ TEST(incremental_unchanged_leaf_no_longer_selecting_removes_its_target) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3029,7 +3169,7 @@ TEST(incremental_unchanged_leaf_no_longer_selecting_removes_its_target) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 5);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
@@ -3085,7 +3225,7 @@ TEST(incremental_newly_selected_target_is_planned_for_an_unchanged_leaf) {
       test_rules::SELECTED_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SELECTED_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3095,7 +3235,7 @@ TEST(incremental_newly_selected_target_is_planned_for_an_unchanged_leaf) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 2);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 2);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_VARIANT,
                 output / "primary" / "foo" / "%" / "variant-a.bin",
@@ -3165,7 +3305,7 @@ TEST(incremental_targets_beyond_sixteen_bits_are_recorded) {
       test_rules::WIDE_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::WIDE_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3177,7 +3317,7 @@ TEST(incremental_targets_beyond_sixteen_bits_are_recorded) {
 
   // Every target is recorded, including those past the sixteenth, so there is
   // nothing to do
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 0, 0);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 0, 0);
 
   EXPECT_TOTAL_FILES(
       plan, entries, output / "configuration.json", output / "version.json",
@@ -3250,7 +3390,7 @@ TEST(incremental_missing_target_beyond_sixteen_bits_is_planned) {
       test_rules::WIDE_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::WIDE_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3261,7 +3401,7 @@ TEST(incremental_missing_target_beyond_sixteen_bits_is_planned) {
        .visible = everything()})};
 
   // Only the one target past the sixteenth that was never recorded is built
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 2);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 2);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_VARIANT,
                 output / "primary" / "foo" / "%" / "wide-17.bin",
@@ -3296,7 +3436,7 @@ TEST(incremental_missing_target_beyond_sixteen_bits_is_planned) {
       output / "secondary" / "public" / "%" / "listing.bin");
 }
 
-TEST(incremental_headless_disposes_of_the_full_only_artifact_alone) {
+TEST(full_without_a_feature_disposes_of_its_leaf_artifact_alone) {
   const auto output{delta_path("shared_filename")};
   WRITE_GLOBAL_OUTPUTS(output);
   sourcemeta::one::BuildState entries;
@@ -3318,42 +3458,46 @@ TEST(incremental_headless_disposes_of_the_full_only_artifact_alone) {
       INPUTS, test_rules::SHARED_FILENAME_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::SHARED_FILENAME_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_HEADLESS,
+       .features = test_rules::FEATURES_NONE,
        .entries = entries,
        .output = output,
        .leaves = schemas,
-       .incremental = true,
+       .incremental = false,
        .tokens = test_rules::tokens("1.0.0", "", "Headless"),
        .limits = {},
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_HEADLESS, 6,
-                         6);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 7, 8);
 
-  EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
                 "Headless", output / "configuration.json");
 
-  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
                 output / "routes.bin");
 
-  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_PRIMARY,
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_PRIMARY,
                 output / "primary" / "foo" / "%" / "primary.bin",
                 "https://example.com/foo",
                 std::filesystem::path{"/"} / "src" / "foo.json",
                 output / "configuration.json");
 
-  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_METADATA,
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_METADATA,
                 output / "secondary" / "public" / "foo" / "%" / "metadata.bin",
                 "https://example.com/foo",
                 output / "primary" / "foo" / "%" / "primary.bin");
 
-  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_LISTING,
+  EXPECT_ACTION(plan, 5, 0, 1, test_rules::ACTION_LISTING,
                 output / "secondary" / "public" / "%" / "listing.bin", "",
                 output / "secondary" / "public" / "foo" / "%" / "metadata.bin");
 
-  // What shares a filename with it in the other tree is not the full mode's
-  EXPECT_ACTION(plan, 5, 0, 1, test_rules::ACTION_REMOVE,
+  // What shares a filename with it in the other tree is not the feature's
+  EXPECT_ACTION(plan, 6, 0, 1, test_rules::ACTION_REMOVE,
                 output / "secondary" / "public" / "foo" / "%" / "primary.bin",
                 "");
 
@@ -3377,7 +3521,7 @@ TEST(full_dependent_global_writes_its_token) {
       INPUTS, test_rules::DEPENDENT_TOKEN_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DEPENDENT_TOKEN_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3387,7 +3531,7 @@ TEST(full_dependent_global_writes_its_token) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 4, 5);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 4, 5);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -3430,7 +3574,7 @@ TEST(incremental_missing_dependent_global_is_repaired_with_its_token) {
       INPUTS, test_rules::DEPENDENT_TOKEN_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::DEPENDENT_TOKEN_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3440,7 +3584,7 @@ TEST(incremental_missing_dependent_global_is_repaired_with_its_token) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 1, 1);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 1, 1);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_GATE, output / "gate.bin",
                 "1.0.0", output / "routes.bin");
@@ -3474,7 +3618,7 @@ TEST(incremental_a_global_reading_a_token_global_follows_it) {
       INPUTS, test_rules::TOKEN_READER_RULES.sentinel);
   const auto plan{sourcemeta::one::delta<test_rules::TOKEN_READER_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = test_rules::MODE_FULL,
+       .features = test_rules::FEATURES_WEB,
        .entries = entries,
        .output = output,
        .leaves = schemas,
@@ -3484,7 +3628,7 @@ TEST(incremental_a_global_reading_a_token_global_follows_it) {
        .views = VIEWS,
        .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 2, 2);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 2, 2);
 
   EXPECT_ACTION(plan, 0, 0, 1, test_rules::ACTION_COMMENT,
                 output / "comment.json", "Hello");
@@ -3517,7 +3661,7 @@ TEST(full_a_container_reads_listings_from_the_tree_they_are_written_into) {
   const auto plan{
       sourcemeta::one::delta<test_rules::OTHER_TREE_CONTAINER_RULES>(
           {.phase = sourcemeta::one::BuildPhase::Produce,
-           .build_type = test_rules::MODE_FULL,
+           .features = test_rules::FEATURES_WEB,
            .entries = entries,
            .output = output,
            .leaves = schemas,
@@ -3527,7 +3671,7 @@ TEST(full_a_container_reads_listings_from_the_tree_they_are_written_into) {
            .views = VIEWS,
            .visible = everything()})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 8, 10);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 8, 10);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");
@@ -3610,7 +3754,7 @@ TEST(full_a_listing_in_a_tree_holding_one_answer_names_every_leaf) {
   const auto plan{
       sourcemeta::one::delta<test_rules::UNNAMESPACED_LISTING_RULES>(
           {.phase = sourcemeta::one::BuildPhase::Produce,
-           .build_type = test_rules::MODE_FULL,
+           .features = test_rules::FEATURES_WEB,
            .entries = entries,
            .output = output,
            .leaves = schemas,
@@ -3621,7 +3765,7 @@ TEST(full_a_listing_in_a_tree_holding_one_answer_names_every_leaf) {
            .visible = [](const std::size_t, const std::string_view leaf)
                -> bool { return leaf != "bar"; }})};
 
-  EXPECT_CONSISTENT_PLAN(plan, entries, output, test_rules::MODE_FULL, 6, 10);
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 6, 10);
 
   EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
                 output / "configuration.json", "");

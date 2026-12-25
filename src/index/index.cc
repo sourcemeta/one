@@ -679,6 +679,10 @@ static auto index_main(const std::string_view &program,
       build_type == sourcemeta::one::MODE_EXPERIMENTAL ? "Experimental"
       : build_type == sourcemeta::one::MODE_FULL       ? "Full"
                                                        : "Headless"};
+  const std::uint32_t features{build_type == sourcemeta::one::MODE_FULL
+                                   ? std::uint32_t{1}
+                                         << sourcemeta::one::FEATURE_WEB
+                                   : std::uint32_t{0}};
 
   // Mainly to not screw up the logs
   std::mutex mutex;
@@ -998,7 +1002,7 @@ static auto index_main(const std::string_view &program,
 
   auto produce_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
       {.phase = sourcemeta::one::BuildPhase::Produce,
-       .build_type = build_type,
+       .features = features,
        .entries = entries,
        .output = canonical_output,
        .leaves = leaves,
@@ -1013,9 +1017,9 @@ static auto index_main(const std::string_view &program,
                timings_target);
   PROFILE_END(profiling, "Producing (Build)");
 
-  auto combine_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
-      {.phase = sourcemeta::one::BuildPhase::Combine,
-       .build_type = build_type,
+  auto dependents_plan{sourcemeta::one::delta<sourcemeta::one::INDEX_RULES>(
+      {.phase = sourcemeta::one::BuildPhase::Dependents,
+       .features = features,
        .entries = entries,
        .output = canonical_output,
        .leaves = leaves,
@@ -1026,7 +1030,7 @@ static auto index_main(const std::string_view &program,
        .visible = visible})};
   PROFILE_END(profiling, "Combining (Delta)");
   execute_plan(entries, canonical_output, resolver, configuration,
-               raw_configuration, concurrency, combine_plan, "Combining",
+               raw_configuration, concurrency, dependents_plan, "Combining",
                timings_target);
   PROFILE_END(profiling, "Combining (Build)");
 
