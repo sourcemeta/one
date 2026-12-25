@@ -5,7 +5,7 @@
 
 #include <array>       // std::array
 #include <cstddef>     // std::size_t
-#include <cstdint>     // std::uint8_t
+#include <cstdint>     // std::uint8_t, std::uint32_t
 #include <string_view> // std::string_view
 
 namespace test_rules {
@@ -27,7 +27,12 @@ enum : sourcemeta::one::BuildPlan::Action::Type {
   ACTION_REMOVE
 };
 
-enum : sourcemeta::one::BuildPlan::Type { MODE_HEADLESS, MODE_FULL };
+// The one feature a build may set, and the two sets of features a build is
+// handed
+enum : std::uint8_t { FEATURE_WEB };
+
+inline constexpr std::uint32_t FEATURES_NONE{0};
+inline constexpr std::uint32_t FEATURES_WEB{std::uint32_t{1} << FEATURE_WEB};
 
 // What a build hands the globals that write a token
 enum : std::uint8_t { TOKEN_VERSION, TOKEN_COMMENT, TOKEN_MODE, TOKEN_COUNT };
@@ -45,9 +50,8 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
          .base = 0,
          .filename = "primary.bin",
          .gate = sourcemeta::one::TargetGate::Always,
-         .dirty = sourcemeta::one::DirtyOverride::Normal,
          .is_root = true,
-         .combine_only = false,
+         .from_dependents = false,
          .container_target = false,
          .tracks_dependencies = false,
          .dependencies =
@@ -63,9 +67,8 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
          .base = 1,
          .filename = "metadata.bin",
          .gate = sourcemeta::one::TargetGate::Always,
-         .dirty = sourcemeta::one::DirtyOverride::Normal,
          .is_root = false,
-         .combine_only = false,
+         .from_dependents = false,
          .container_target = true,
          .tracks_dependencies = true,
          .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -76,16 +79,16 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
         {.action = ACTION_WEB,
          .base = 1,
          .filename = "web.bin",
-         .gate = sourcemeta::one::TargetGate::OnlyInFullMode,
-         .dirty = sourcemeta::one::DirtyOverride::Normal,
+         .gate = sourcemeta::one::TargetGate::IfFeature,
          .is_root = false,
-         .combine_only = false,
+         .from_dependents = false,
          .container_target = false,
          .tracks_dependencies = false,
          .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
                             .base = 1,
                             .filename = "metadata.bin"}}},
-         .dependency_count = 1},
+         .dependency_count = 1,
+         .feature = FEATURE_WEB},
     }},
     .containers = {{
         {.action = ACTION_LISTING,
@@ -123,7 +126,7 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
-         .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
          .token = TOKEN_MODE,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
@@ -143,22 +146,20 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> RULES{
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
-    .full_mode = MODE_FULL,
 };
 
-// The combine phase reads a slice of a rule set that the one above cannot
+// The dependents phase reads a slice of a rule set that the one above cannot
 // express: the leaf recording what a leaf points at, which the engine expects
 // in the primary tree, and the leaf derived from those records alone. It stays
 // a separate set so that the produce-phase expectations above are untouched
-inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
+inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> DEPENDENTS_RULES{
     .leaves = {{
         {.action = ACTION_PRIMARY,
          .base = 0,
          .filename = "primary.bin",
          .gate = sourcemeta::one::TargetGate::Always,
-         .dirty = sourcemeta::one::DirtyOverride::Normal,
          .is_root = true,
-         .combine_only = false,
+         .from_dependents = false,
          .container_target = false,
          .tracks_dependencies = false,
          .dependencies =
@@ -174,9 +175,8 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
          .base = 0,
          .filename = "references.bin",
          .gate = sourcemeta::one::TargetGate::Always,
-         .dirty = sourcemeta::one::DirtyOverride::Normal,
          .is_root = false,
-         .combine_only = false,
+         .from_dependents = false,
          .container_target = false,
          .tracks_dependencies = true,
          .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -188,9 +188,8 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
          .base = 0,
          .filename = "reverse.bin",
          .gate = sourcemeta::one::TargetGate::Always,
-         .dirty = sourcemeta::one::DirtyOverride::ForceOnGraphChange,
          .is_root = false,
-         .combine_only = true,
+         .from_dependents = true,
          .container_target = false,
          .tracks_dependencies = false,
          .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -234,7 +233,7 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
          .dependency_count = 0},
         {.action = ACTION_ROUTES,
          .filename = "routes.bin",
-         .trigger = sourcemeta::one::GlobalTrigger::OnModeChange,
+         .trigger = sourcemeta::one::GlobalTrigger::FullRebuild,
          .token = TOKEN_MODE,
          .dependencies = {{{.source =
                                 sourcemeta::one::DependencySource::GlobalOutput,
@@ -254,21 +253,61 @@ inline constexpr sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> COMBINE_RULES{
                      {.name = "secondary", .namespaced = true}}},
     .sentinel = "%",
     .remove_action = ACTION_REMOVE,
-    .full_mode = MODE_FULL,
 };
 
 // The same set with the derived leaf homed in the other tree, so that a pair
-// of expectations differing in exactly one input answers where a combine
+// of expectations differing in exactly one input answers where a dependents
 // destination comes from
-[[nodiscard]] consteval auto combine_rules_with_reverse_in_secondary()
+[[nodiscard]] consteval auto dependents_rules_with_reverse_in_secondary()
     -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
-  auto result{COMBINE_RULES};
+  auto result{DEPENDENTS_RULES};
   result.leaves[2].base = 1;
   return result;
 }
 
-inline constexpr auto COMBINE_RULES_SECONDARY{
-    combine_rules_with_reverse_in_secondary()};
+inline constexpr auto DEPENDENTS_RULES_SECONDARY{
+    dependents_rules_with_reverse_in_secondary()};
+
+// The first set with nothing recording what a leaf reaches, which a rule set
+// where no rule reads the leaves that reach a leaf can do without
+[[nodiscard]] consteval auto rules_without_dependents()
+    -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
+  auto result{RULES};
+  result.leaves[1].tracks_dependencies = false;
+  return result;
+}
+
+inline constexpr auto NO_DEPENDENTS_RULES{rules_without_dependents()};
+
+// The first set with a page at the root of the view tree that only builds
+// setting the web feature write
+[[nodiscard]] consteval auto rules_with_a_web_container()
+    -> sourcemeta::one::DeltaRuleSet<3, 2, 5, 2> {
+  sourcemeta::one::DeltaRuleSet<3, 2, 5, 2> result{};
+  result.leaves = RULES.leaves;
+  result.containers[0] = RULES.containers[0];
+  result.containers[1] = {
+      .action = ACTION_WEB,
+      .base = 1,
+      .filename = "page.bin",
+      .gate = sourcemeta::one::TargetGate::IfFeature,
+      .scope = sourcemeta::one::ContainerScope::RootOnly,
+      .only_full_rebuild = false,
+      .is_listing = false,
+      .dependencies =
+          {{{.kind =
+                 sourcemeta::one::ContainerDependencyKind::SameContainerTarget,
+             .filename = "listing.bin"}}},
+      .dependency_count = 1,
+      .feature = FEATURE_WEB};
+  result.globals = RULES.globals;
+  result.directories = RULES.directories;
+  result.sentinel = RULES.sentinel;
+  result.remove_action = RULES.remove_action;
+  return result;
+}
+
+inline constexpr auto WEB_CONTAINER_RULES{rules_with_a_web_container()};
 
 // The same set with the metadata leaf also reading every leaf that declares it
 
@@ -298,9 +337,8 @@ inline constexpr auto DECLARING_RULES{rules_with_declaring_leaves()};
       .base = 0,
       .filename = "variant-a.bin",
       .gate = sourcemeta::one::TargetGate::IfSelected,
-      .dirty = sourcemeta::one::DirtyOverride::Normal,
       .is_root = false,
-      .combine_only = false,
+      .from_dependents = false,
       .container_target = false,
       .tracks_dependencies = false,
       .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -313,9 +351,8 @@ inline constexpr auto DECLARING_RULES{rules_with_declaring_leaves()};
       .base = 0,
       .filename = "variant-b.bin",
       .gate = sourcemeta::one::TargetGate::IfSelected,
-      .dirty = sourcemeta::one::DirtyOverride::Normal,
       .is_root = false,
-      .combine_only = false,
+      .from_dependents = false,
       .container_target = false,
       .tracks_dependencies = false,
       .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -328,7 +365,6 @@ inline constexpr auto DECLARING_RULES{rules_with_declaring_leaves()};
   result.directories = RULES.directories;
   result.sentinel = RULES.sentinel;
   result.remove_action = RULES.remove_action;
-  result.full_mode = RULES.full_mode;
   return result;
 }
 
@@ -355,9 +391,8 @@ inline constexpr std::array<const char *, 18> WIDE_FILENAMES{
         .base = 0,
         .filename = WIDE_FILENAMES[index],
         .gate = sourcemeta::one::TargetGate::Always,
-        .dirty = sourcemeta::one::DirtyOverride::Normal,
         .is_root = false,
-        .combine_only = false,
+        .from_dependents = false,
         .container_target = false,
         .tracks_dependencies = false,
         .dependencies = {{{.source = sourcemeta::one::DependencySource::Base,
@@ -371,7 +406,6 @@ inline constexpr std::array<const char *, 18> WIDE_FILENAMES{
   result.directories = RULES.directories;
   result.sentinel = RULES.sentinel;
   result.remove_action = RULES.remove_action;
-  result.full_mode = RULES.full_mode;
   return result;
 }
 
@@ -385,7 +419,7 @@ inline constexpr auto WIDE_RULES{rules_with_eighteen_leaves()};
 inline constexpr sourcemeta::one::LeafClass FOREIGN_KIND{2};
 
 // The same set with the web leaf applying to another kind of leaf. That leaf
-// is gated on the full mode already, so this also says that a kind and a gate
+// is gated on the web feature already, so this also says that a kind and a gate
 // are two dimensions rather than one
 [[nodiscard]] consteval auto rules_with_a_leaf_of_another_kind()
     -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
@@ -421,7 +455,6 @@ inline constexpr auto KIND_RULES{rules_with_a_leaf_of_another_kind()};
   result.directories = RULES.directories;
   result.sentinel = RULES.sentinel;
   result.remove_action = RULES.remove_action;
-  result.full_mode = RULES.full_mode;
   return result;
 }
 
@@ -447,7 +480,6 @@ inline constexpr auto SHARED_ARTIFACT_RULES{rules_with_a_shared_artifact()};
   result.directories = RULES.directories;
   result.sentinel = RULES.sentinel;
   result.remove_action = RULES.remove_action;
-  result.full_mode = RULES.full_mode;
   return result;
 }
 
@@ -456,8 +488,8 @@ inline constexpr auto UNLISTED_KIND_RULES{
 
 // The same set with the web leaf writing the filename the primary leaf writes,
 // in the other tree. One name, two artifacts, and only the second of them is
-// written in the full mode alone
-[[nodiscard]] consteval auto rules_with_a_full_only_filename_in_both_trees()
+// written under the web feature alone
+[[nodiscard]] consteval auto rules_with_a_feature_filename_in_both_trees()
     -> sourcemeta::one::DeltaRuleSet<3, 1, 5, 2> {
   auto result{RULES};
   result.leaves[2].filename = "primary.bin";
@@ -465,7 +497,7 @@ inline constexpr auto UNLISTED_KIND_RULES{
 }
 
 inline constexpr auto SHARED_FILENAME_RULES{
-    rules_with_a_full_only_filename_in_both_trees()};
+    rules_with_a_feature_filename_in_both_trees()};
 
 // The same set with the global reading another global's output reading the
 // global that writes a token instead
@@ -517,7 +549,6 @@ inline constexpr auto DEPENDENT_TOKEN_RULES{
                          {.name = "search", .namespaced = true}}};
   result.sentinel = RULES.sentinel;
   result.remove_action = RULES.remove_action;
-  result.full_mode = RULES.full_mode;
   return result;
 }
 
