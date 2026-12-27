@@ -197,6 +197,12 @@ be ingested and served.
     `tag:spec.openapis.org,2024-10-18:oas/3.0/dialect`, or to the equivalent
     `tag:spec.openapis.org,2021-09-28:oas/3.0/dialect`.
 
+!!! warning "Collections cannot contain symlinks"
+
+    For security reasons, Sourcemeta One does not follow symlinks inside a
+    schema collection. Copy the file into the collection instead, or declare
+    another collection that points at its directory.
+
 !!! note "Why ingested schemas get a new `$id`"
 
     Sourcemeta One always serves a schema under an identifier rooted at the

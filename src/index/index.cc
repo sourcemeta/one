@@ -481,7 +481,12 @@ detect_schemas(const sourcemeta::one::Configuration &configuration,
         continue;
       }
 
-      if (!entry.is_regular_file()) {
+      const auto is_symlink{entry.is_symlink()};
+      if (is_symlink && entry.is_directory()) {
+        throw sourcemeta::one::CollectionSymlinkError{entry.path()};
+      }
+
+      if (!is_symlink && !entry.is_regular_file()) {
         continue;
       }
 
@@ -493,6 +498,10 @@ detect_schemas(const sourcemeta::one::Configuration &configuration,
                                             : entry_path.ends_with(extension);
                                })) {
         continue;
+      }
+
+      if (is_symlink) {
+        throw sourcemeta::one::CollectionSymlinkError{entry.path()};
       }
 
       // Only schema-extension files can be configuration files, so the
@@ -1215,6 +1224,13 @@ auto main(int argc, char *argv[]) noexcept -> int {
         error.what(), error.dialect(), error.path().string(), error.reason());
     return EXIT_FAILURE;
 #endif
+  } catch (const sourcemeta::one::CollectionSymlinkError &error) {
+    std::print(stderr,
+               "error: {}\n  at path {}\n\n"
+               "For security reasons, Sourcemeta One does not follow "
+               "symlinks\n",
+               error.what(), error.path().string());
+    return EXIT_FAILURE;
   } catch (const sourcemeta::one::CrossPolicyReferenceError &error) {
     std::print(
         stderr,
