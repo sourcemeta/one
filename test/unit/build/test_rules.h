@@ -309,6 +309,18 @@ inline constexpr auto NO_DEPENDENTS_RULES{rules_without_dependents()};
 
 inline constexpr auto WEB_CONTAINER_RULES{rules_with_a_web_container()};
 
+// The same set with a leaf of the view tree writing what that page is named
+[[nodiscard]] consteval auto rules_with_a_leaf_named_as_the_web_container()
+    -> sourcemeta::one::DeltaRuleSet<3, 2, 5, 2> {
+  auto result{WEB_CONTAINER_RULES};
+  result.leaves[1].filename = "page.bin";
+  result.leaves[2].dependencies[0].filename = "page.bin";
+  return result;
+}
+
+inline constexpr auto WEB_CONTAINER_LEAF_NAMESAKE_RULES{
+    rules_with_a_leaf_named_as_the_web_container()};
+
 // The same set with the metadata leaf also reading every leaf that declares it
 
 [[nodiscard]] consteval auto rules_with_declaring_leaves()

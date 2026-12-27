@@ -1550,57 +1550,68 @@ collect_leaf_removals(const DeltaScope &scope,
 
 // What a container holds only under a feature this build does not set. Every
 // leaf answers for its own, so only the containers are asked here, and only a
-// full build asks, since the features a build sets are among its inputs
-static auto settle_feature_removals(const DeltaScope &scope,
-                                    std::vector<BuildPlan::Action> &remove_wave)
-    -> void {
-  std::vector<std::unordered_set<std::string_view>> disposed(
-      scope.directories.size());
-  for (const auto &rule : scope.container_rules) {
-    if (lacks_feature(rule.gate, rule.feature, scope.features)) {
-      disposed[rule.base].insert(rule.filename);
-    }
-  }
-
-  // An artifact some other rule of its tree still writes stays
-  for (const auto &rule : scope.container_rules) {
-    if (!lacks_feature(rule.gate, rule.feature, scope.features)) {
-      disposed[rule.base].erase(rule.filename);
-    }
-  }
-
-  for (const auto &rule : scope.leaf_rules) {
-    disposed[rule.base].erase(rule.filename);
-  }
-
-  if (std::ranges::all_of(
-          disposed,
-          [](const std::unordered_set<std::string_view> &filenames) -> bool {
-            return filenames.empty();
+// full build asks, since the features a build sets are among its inputs. What
+// a directory that is gone held answers as stale instead
+static auto
+settle_feature_removals(const DeltaScope &scope,
+                        const std::vector<ActiveLeaf> &active_leaves,
+                        const std::unordered_set<std::string> &dirty_set,
+                        std::vector<BuildPlan::Action> &remove_wave) -> void {
+  if (std::ranges::none_of(
+          scope.container_rules, [&scope](const ContainerRule &rule) -> bool {
+            return lacks_feature(rule.gate, rule.feature, scope.features);
           })) {
     return;
   }
 
-  for (const auto key : scope.entries.keys()) {
-    const auto last_slash{key.rfind('/')};
-    if (last_slash == std::string_view::npos) {
+  std::unordered_set<std::string> relative_directories{"."};
+  for (const auto &leaf : active_leaves) {
+    auto current{leaf.info->relative_path->parent_path()};
+    while (!current.empty() &&
+           relative_directories.insert(current.string()).second) {
+      current = current.parent_path();
+    }
+  }
+
+  std::unordered_set<std::string> disposed;
+  for (const auto &rule : scope.container_rules) {
+    if (!lacks_feature(rule.gate, rule.feature, scope.features)) {
       continue;
     }
 
-    const auto filename{key.substr(last_slash + 1)};
-    for (std::size_t tree{0}; tree < scope.tree_prefixes.size(); tree++) {
-      if (!key.starts_with(scope.tree_prefixes[tree])) {
+    const auto width{rule.scope == ContainerScope::RootOnlyOnce
+                         ? std::size_t{1}
+                         : tree_width(scope, rule.base)};
+    for (const auto &relative : relative_directories) {
+      const auto is_root_directory{relative == "."};
+      if ((rule.scope == ContainerScope::RootOnly ||
+           rule.scope == ContainerScope::RootOnlyOnce) &&
+          !is_root_directory) {
         continue;
       }
 
-      if (disposed[tree].contains(filename)) {
-        remove_wave.push_back({.type = scope.remove_action,
-                               .destination = std::filesystem::path{key},
-                               .dependencies = {},
-                               .data = {}});
+      if (rule.scope == ContainerScope::NonRoot && is_root_directory) {
+        continue;
       }
 
-      break;
+      for (std::size_t view{0}; view < width; view++) {
+        auto destination{(tree_path(scope, rule.base, view) / relative /
+                          scope.sentinel / rule.filename)
+                             .lexically_normal()
+                             .string()};
+        // An artifact another rule still writes stays
+        if (dirty_set.contains(destination) ||
+            !scope.entries.contains(destination) ||
+            !disposed.insert(destination).second) {
+          continue;
+        }
+
+        remove_wave.push_back(
+            {.type = scope.remove_action,
+             .destination = std::filesystem::path{std::move(destination)},
+             .dependencies = {},
+             .data = {}});
+      }
     }
   }
 }
@@ -1624,7 +1635,7 @@ static auto assemble_plan(const DeltaScope &scope, TargetMap &targets,
   }
 
   if (scope.is_full) {
-    settle_feature_removals(scope, remove_wave);
+    settle_feature_removals(scope, active_leaves, dirty_set, remove_wave);
   }
 
   BuildPlan plan;

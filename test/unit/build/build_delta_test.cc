@@ -641,6 +641,74 @@ TEST(full_without_a_feature_removes_what_a_container_held_under_it) {
                      output / "secondary" / "public" / "%" / "listing.bin");
 }
 
+TEST(
+    full_without_a_feature_removes_what_a_container_held_despite_a_leaf_namesake) {
+  const std::filesystem::path output{"/output"};
+  sourcemeta::one::BuildState entries;
+  const TestLeaves schemas{{.identifier = "https://example.com/foo",
+                            .path = "/src/foo.json",
+                            .relative_path = "foo",
+                            .mtime = MTIME(100)}};
+
+  entries.emplace(output / "secondary" / "public" / "%" / "page.bin",
+                  {.file_mark = MTIME(50), .dependencies = {}});
+  entries.configure(test_rules::WEB_CONTAINER_LEAF_NAMESAKE_RULES.leaves,
+                    test_rules::WEB_CONTAINER_LEAF_NAMESAKE_RULES.directories,
+                    sourcemeta::one::rules_fingerprint<
+                        test_rules::WEB_CONTAINER_LEAF_NAMESAKE_RULES>(),
+                    INPUTS,
+                    test_rules::WEB_CONTAINER_LEAF_NAMESAKE_RULES.sentinel);
+  const auto plan{
+      sourcemeta::one::delta<test_rules::WEB_CONTAINER_LEAF_NAMESAKE_RULES>(
+          {.phase = sourcemeta::one::BuildPhase::Produce,
+           .features = test_rules::FEATURES_NONE,
+           .entries = entries,
+           .output = output,
+           .leaves = schemas,
+           .incremental = false,
+           .tokens = test_rules::tokens("1.0.0", "", "Headless"),
+           .limits = {},
+           .views = VIEWS,
+           .visible = everything()})};
+
+  EXPECT_CONSISTENT_PLAN(plan, entries, output, 7, 8);
+
+  EXPECT_ACTION(plan, 0, 0, 2, test_rules::ACTION_CONFIGURATION,
+                output / "configuration.json", "");
+  EXPECT_ACTION(plan, 0, 1, 2, test_rules::ACTION_VERSION,
+                output / "version.json", "1.0.0");
+
+  EXPECT_ACTION(plan, 1, 0, 1, test_rules::ACTION_ROUTES, output / "routes.bin",
+                "Headless", output / "configuration.json");
+
+  EXPECT_ACTION(plan, 2, 0, 1, test_rules::ACTION_GATE, output / "gate.bin", "",
+                output / "routes.bin");
+
+  EXPECT_ACTION(plan, 3, 0, 1, test_rules::ACTION_PRIMARY,
+                output / "primary" / "foo" / "%" / "primary.bin",
+                "https://example.com/foo", "/src/foo.json",
+                output / "configuration.json");
+
+  EXPECT_ACTION(plan, 4, 0, 1, test_rules::ACTION_METADATA,
+                output / "secondary" / "public" / "foo" / "%" / "page.bin",
+                "https://example.com/foo",
+                output / "primary" / "foo" / "%" / "primary.bin");
+
+  EXPECT_ACTION(plan, 5, 0, 1, test_rules::ACTION_LISTING,
+                output / "secondary" / "public" / "%" / "listing.bin", "",
+                output / "secondary" / "public" / "foo" / "%" / "page.bin");
+
+  EXPECT_ACTION(plan, 6, 0, 1, test_rules::ACTION_REMOVE,
+                output / "secondary" / "public" / "%" / "page.bin", "");
+
+  EXPECT_TOTAL_FILES(plan, entries, output / "configuration.json",
+                     output / "version.json", output / "routes.bin",
+                     output / "gate.bin",
+                     output / "primary" / "foo" / "%" / "primary.bin",
+                     output / "secondary" / "public" / "foo" / "%" / "page.bin",
+                     output / "secondary" / "public" / "%" / "listing.bin");
+}
+
 TEST(full_with_a_feature_writes_what_a_container_holds_under_it) {
   const std::filesystem::path output{"/output"};
   sourcemeta::one::BuildState entries;
