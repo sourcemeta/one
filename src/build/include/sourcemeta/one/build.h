@@ -8,7 +8,7 @@
 #include <sourcemeta/one/build_error.h>
 #include <sourcemeta/one/build_state.h>
 
-#include <algorithm> // std::ranges::all_of, std::ranges::any_of, std::ranges::none_of
+#include <algorithm> // std::ranges::all_of, std::ranges::any_of, std::ranges::none_of, std::max
 #include <array>      // std::array
 #include <cstdint>    // std::uint8_t, std::uint32_t, std::uint64_t, std::size_t
 #include <filesystem> // std::filesystem::path, std::filesystem::file_time_type
@@ -25,12 +25,14 @@ namespace sourcemeta::one {
 //
 // 1. Load the state the previous build left beside its outputs, or configure an
 //    empty one, with the same rules and a fingerprint of the inputs being
-//    applied. Plan incrementally only where the state was built from these
-//    inputs
+//    applied. The features a build has are among its inputs. Plan
+//    incrementally only where the state was built from these inputs
 // 2. Plan the produce phase and execute it
-// 3. Plan the combine phase against the same state and execute it, as it reads
-//    what the produce phase recorded
-// 4. Save the state once both phases finished, since a state saved any earlier
+// 3. Plan the dependents phase against the same state and execute it, as it
+//    reads the edges between leaves that the produce phase recorded. A rule
+//    set with no rule reading the leaves that reach a leaf has nothing to plan
+//    here
+// 4. Save the state once every phase finished, since a state saved any earlier
 //    vouches for outputs that were never written
 //
 // Executing a plan runs its waves in order. The actions of a wave are
@@ -52,7 +54,7 @@ struct BuildLimits {
   std::uint64_t maximum_direct_directory_entries{0};
 };
 
-enum class BuildPhase : std::uint8_t { Produce, Combine };
+enum class BuildPhase : std::uint8_t { Produce, Dependents };
 
 struct LeafView {
   const std::filesystem::path *path;
@@ -84,7 +86,6 @@ struct DeltaRuleSet {
   std::array<DirectoryRule, B> directories;
   std::string_view sentinel;
   BuildPlan::Action::Type remove_action;
-  BuildPlan::Type full_mode;
 };
 
 // The answer for a role no rule carries. A rule set is free to leave one out
@@ -237,17 +238,21 @@ template <const auto &RuleSet>
   return true;
 }
 
+// Whether a rule reads the leaves that reach its leaf, which is what the edges
+// between leaves are recorded for
+template <const auto &RuleSet>
+[[nodiscard]] consteval auto reads_dependents() -> bool {
+  return std::ranges::any_of(RuleSet.leaves, [](const LeafRule &rule) -> bool {
+    return rule.from_dependents;
+  });
+}
+
 // Whether the edges between leaves are recorded where they are read from. They
 // are read off the identity tree alone, and only where a rule derives
 // anything from them
 template <const auto &RuleSet>
 [[nodiscard]] consteval auto leaf_graph_in_identity_tree() -> bool {
-  const auto derives_from_graph{
-      std::ranges::any_of(RuleSet.leaves, [](const LeafRule &rule) -> bool {
-        return rule.combine_only ||
-               rule.dirty == DirtyOverride::ForceOnGraphChange;
-      })};
-  if (!derives_from_graph) {
+  if (!reads_dependents<RuleSet>()) {
     return true;
   }
 
@@ -261,41 +266,43 @@ template <const auto &RuleSet>
   return true;
 }
 
-// Which wave a global is written in, relative to the others. The globals of a
-// layer are written at once, so a global can read only what an earlier layer
-// writes
-[[nodiscard]] constexpr auto global_layer(const GlobalRule &rule)
-    -> std::uint8_t {
-  switch (rule.trigger) {
-    case GlobalTrigger::FullRebuild:
-      return rule.dependency_count == 0 ? 0 : 2;
-    case GlobalTrigger::OnTokenPresence:
-      return 0;
-    case GlobalTrigger::OnModeChange:
-      return 1;
+// Which wave a global is written in, relative to the others. A global reading
+// no other global is written first, and any other one after every global it
+// reads, so the globals of a layer are written at once. A global reaching
+// itself through others has no layer, which an answer past every global says
+[[nodiscard]] constexpr auto
+global_layer(const std::span<const GlobalRule> rules, const std::size_t index,
+             const std::size_t depth = 0) -> std::size_t {
+  if (depth > rules.size()) {
+    return depth;
   }
 
-  return 0;
+  std::size_t layer{0};
+  const auto &rule{rules[index]};
+  for (std::uint8_t dependency_index{0};
+       dependency_index < rule.dependency_count; dependency_index++) {
+    const auto &dependency{rule.dependencies[dependency_index]};
+    if (dependency.source != DependencySource::GlobalOutput) {
+      continue;
+    }
+
+    for (std::size_t other{0}; other < rules.size(); other++) {
+      if (std::string_view{rules[other].filename} ==
+          std::string_view{dependency.filename}) {
+        layer = std::max(layer, global_layer(rules, other, depth + 1) + 1);
+      }
+    }
+  }
+
+  return layer;
 }
 
-// Whether every global reads only globals written in an earlier layer than its
-// own
+// Whether no global reads itself, through any number of others
 template <const auto &RuleSet>
-[[nodiscard]] consteval auto globals_read_earlier_layers() -> bool {
-  for (const auto &rule : RuleSet.globals) {
-    for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
-      const auto &dependency{rule.dependencies[index]};
-      if (dependency.source != DependencySource::GlobalOutput) {
-        continue;
-      }
-
-      for (const auto &other : RuleSet.globals) {
-        if (std::string_view{other.filename} ==
-                std::string_view{dependency.filename} &&
-            global_layer(other) >= global_layer(rule)) {
-          return false;
-        }
-      }
+[[nodiscard]] consteval auto globals_acyclic() -> bool {
+  for (std::size_t index{0}; index < RuleSet.globals.size(); index++) {
+    if (global_layer(RuleSet.globals, index) >= RuleSet.globals.size()) {
+      return false;
     }
   }
 
@@ -306,18 +313,6 @@ template <const auto &RuleSet>
 [[nodiscard]] consteval auto find_listing_container_index() -> std::size_t {
   for (std::size_t index{0}; index < RuleSet.containers.size(); index++) {
     if (RuleSet.containers[index].is_listing) {
-      return index;
-    }
-  }
-
-  return MISSING_RULE;
-}
-
-template <const auto &RuleSet>
-[[nodiscard]] consteval auto
-find_global_index_by_trigger(const GlobalTrigger trigger) -> std::size_t {
-  for (std::size_t index{0}; index < RuleSet.globals.size(); index++) {
-    if (RuleSet.globals[index].trigger == trigger) {
       return index;
     }
   }
@@ -358,10 +353,10 @@ template <const auto &RuleSet>
     fingerprint_text(hash, rule.filename);
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.gate));
     fingerprint_mix(hash, rule.selector);
+    fingerprint_mix(hash, rule.feature);
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.kind));
-    fingerprint_mix(hash, static_cast<std::uint8_t>(rule.dirty));
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.is_root));
-    fingerprint_mix(hash, static_cast<std::uint8_t>(rule.combine_only));
+    fingerprint_mix(hash, static_cast<std::uint8_t>(rule.from_dependents));
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.container_target));
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.tracks_dependencies));
     fingerprint_mix(hash, rule.dependency_count);
@@ -380,6 +375,7 @@ template <const auto &RuleSet>
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.scope));
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.only_full_rebuild));
     fingerprint_mix(hash, static_cast<std::uint8_t>(rule.is_listing));
+    fingerprint_mix(hash, rule.feature);
     fingerprint_mix(hash, rule.dependency_count);
     for (std::uint8_t index{0}; index < rule.dependency_count; index++) {
       const auto &dependency{rule.dependencies[index]};
@@ -442,26 +438,12 @@ template <const auto &RuleSet>
   return count;
 }
 
-template <const auto &RuleSet>
-[[nodiscard]] consteval auto count_globals_with(const GlobalTrigger trigger)
-    -> std::size_t {
-  std::size_t count{0};
-  for (const auto &rule : RuleSet.globals) {
-    if (rule.trigger == trigger) {
-      count++;
-    }
-  }
-
-  return count;
-}
-
 struct DeltaRuleIndices {
   std::size_t identity_directory;
   std::size_t root;
   std::size_t metadata;
   std::size_t container_list;
   std::size_t dependencies;
-  std::size_t mode_global;
 };
 
 // Whether a view holds the artifacts describing a leaf. A build emits them only
@@ -475,7 +457,8 @@ using ViewFilter = std::function<bool(std::size_t, std::string_view)>;
 // handed to
 struct DeltaRequest {
   BuildPhase phase;
-  BuildPlan::Type build_type;
+  // The feature bits this build sets
+  std::uint32_t features;
   const BuildState &entries;
   const std::filesystem::path &output;
   LeafSet leaves;
@@ -498,7 +481,6 @@ struct DeltaRules {
   std::span<const DirectoryRule> directories;
   std::string_view sentinel;
   BuildPlan::Action::Type remove_action;
-  BuildPlan::Type full_mode;
 };
 
 SOURCEMETA_ONE_BUILD_EXPORT
@@ -528,17 +510,18 @@ auto delta(const DeltaRequest &request) -> BuildPlan {
   static_assert(leaf_graph_in_identity_tree<RuleSet>(),
                 "The leaf recording what a leaf reaches must be in the output "
                 "tree leaves are identified by");
-  static_assert(globals_read_earlier_layers<RuleSet>(),
-                "A global can only read a global written before it");
+  static_assert(globals_acyclic<RuleSet>(),
+                "A global cannot read itself through other globals");
   // The roles every build reads, whatever the rule set describes. Without one
   // the lookup would answer with whichever rule comes first, which writes a
   // different artifact and would be served quietly
   static_assert(count_leaf_role<RuleSet>(&LeafRule::is_root) >= 1,
                 "A leaf rule must be the one a leaf is marked by");
-  static_assert(count_leaf_role<RuleSet>(&LeafRule::tracks_dependencies) >= 1,
+  // And the record of what a leaf reaches, wherever a rule reads it
+  static_assert(!reads_dependents<RuleSet>() ||
+                    count_leaf_role<RuleSet>(&LeafRule::tracks_dependencies) >=
+                        1,
                 "A leaf rule must be the one recording what a leaf reaches");
-  static_assert(count_globals_with<RuleSet>(GlobalTrigger::OnModeChange) >= 1,
-                "A global must be the one answering to the build mode");
   // And the listing, wherever there are containers for it to describe
   static_assert(RuleSet.containers.empty() ||
                     count_listing_containers<RuleSet>() >= 1,
@@ -551,15 +534,22 @@ auto delta(const DeltaRequest &request) -> BuildPlan {
                                       return rule.kind < MAX_LEAF_CLASSES;
                                     }),
                 "A leaf class must fit the bitmap the container rules read");
+  static_assert(std::ranges::all_of(RuleSet.leaves,
+                                    [](const LeafRule &rule) -> bool {
+                                      return rule.feature < MAX_FEATURES;
+                                    }) &&
+                    std::ranges::all_of(RuleSet.containers,
+                                        [](const ContainerRule &rule) -> bool {
+                                          return rule.feature < MAX_FEATURES;
+                                        }),
+                "A feature must fit the bits a build is handed");
 
   constexpr DeltaRuleIndices INDICES{
       .identity_directory = find_identity_directory_index<RuleSet>(),
       .root = find_root_leaf_index<RuleSet>(),
       .metadata = find_container_target_leaf_index<RuleSet>(),
       .container_list = find_listing_container_index<RuleSet>(),
-      .dependencies = find_dependency_tracking_leaf_index<RuleSet>(),
-      .mode_global =
-          find_global_index_by_trigger<RuleSet>(GlobalTrigger::OnModeChange)};
+      .dependencies = find_dependency_tracking_leaf_index<RuleSet>()};
 
   return delta_engine(request,
                       {.leaves = RuleSet.leaves,
@@ -567,8 +557,7 @@ auto delta(const DeltaRequest &request) -> BuildPlan {
                        .globals = RuleSet.globals,
                        .directories = RuleSet.directories,
                        .sentinel = RuleSet.sentinel,
-                       .remove_action = RuleSet.remove_action,
-                       .full_mode = RuleSet.full_mode},
+                       .remove_action = RuleSet.remove_action},
                       INDICES);
 }
 
