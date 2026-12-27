@@ -9,6 +9,7 @@
 #include <format>     // std::format
 #include <sstream>    // std::ostringstream
 #include <string>     // std::string
+#include <utility>    // std::move
 
 namespace sourcemeta::one {
 
@@ -182,6 +183,21 @@ private:
   std::filesystem::path path_;
   std::string referrer_;
   std::string referent_;
+};
+
+class CollectionSymlinkError : public sourcemeta::core::Error {
+public:
+  CollectionSymlinkError(std::filesystem::path path)
+      : sourcemeta::core::Error{"Collections cannot contain symlinks"},
+        path_{std::move(path)} {
+  }
+
+  [[nodiscard]] auto path() const noexcept -> const std::filesystem::path & {
+    return this->path_;
+  }
+
+private:
+  std::filesystem::path path_;
 };
 
 } // namespace sourcemeta::one
