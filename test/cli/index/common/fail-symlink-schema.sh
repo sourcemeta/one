@@ -41,4 +41,4 @@ For security reasons, Sourcemeta One does not follow symlinks
 EOF
 
 diff "$TMP/output.txt" "$TMP/expected.txt"
-test ! -e "$TMP/output/schemas/example/secrets"
+test ! -e "$TMP/output/schemas/example"

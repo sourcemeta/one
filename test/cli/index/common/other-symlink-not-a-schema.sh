@@ -33,8 +33,8 @@ cat << 'EOF' > "$TMP/elsewhere/other.json"
 { "type": "integer" }
 EOF
 
-echo "Hello" > "$TMP/elsewhere/README.md"
-ln -s "$TMP/elsewhere/README.md" "$TMP/schemas/README.md"
+echo "Hello" > "$TMP/README.md"
+ln -s "$TMP/README.md" "$TMP/schemas/README.md"
 ln -s "$TMP/elsewhere" "$TMP/schemas/vendor"
 
 "$1" --skip-banner --deterministic "$TMP/one.json" "$TMP/output" \
